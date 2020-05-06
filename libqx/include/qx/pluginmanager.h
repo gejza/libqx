@@ -1,0 +1,2 @@
+#include "../../src/pluginmanager.h"
+
