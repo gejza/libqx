@@ -25,8 +25,13 @@ DEFINES += QT_DEPRECATED_WARNINGS
 # You can also select to disable deprecated APIs only up to a certain version of Qt.
 #DEFINES += QT_DISABLE_DEPRECATED_BEFORE=0x060000    # disables all the APIs deprecated before Qt 6.0.0
 
-unix:DESTDIR = $$OUT_PWD/../lib
-win32:DESTDIR = $$OUT_PWD/../bin
+isEmpty(PROJECT_TOP_BUILDDIR) {
+    PROJECT_TOP_BUILDDIR=$$shadowed($$PWD)/..
+}
+#message ( PROJECT_TOP_BUILDDIR: '$$PROJECT_TOP_BUILDDIR' )
+
+unix:DESTDIR = $$PROJECT_TOP_BUILDDIR/lib
+win32:DESTDIR = $$PROJECT_TOP_BUILDDIR/bin
 
 include(src/src.pri)
 
