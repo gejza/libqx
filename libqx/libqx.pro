@@ -1,4 +1,4 @@
-QT += gui widgets
+QT += gui
 
 TEMPLATE = lib
 TARGET = qx

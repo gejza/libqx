@@ -8,4 +8,3 @@ SOURCES += \
     $$PWD/pluginmanager.cpp
 
 include(ui/ui.pri)
-include(dialog/dialog.pri)

@@ -1,7 +1,7 @@
-#ifndef QX_DIALOG_RESOURCESELECTDIALOG_H
-#define QX_DIALOG_RESOURCESELECTDIALOG_H
+#ifndef QXWIDGETS_DIALOG_RESOURCESELECTDIALOG_H
+#define QXWIDGETS_DIALOG_RESOURCESELECTDIALOG_H
 
-#include "../libqx_global.h"
+#include "../libqxwidgets_global.h"
 #include <QDialog>
 
 class QTreeWidgetItem;
@@ -15,7 +15,7 @@ namespace Ui {
 class ResourceSelectDialog;
 }
 
-class LIBQX_EXPORT ResourceSelectDialog : public QDialog
+class LIBQXWIDGETS_EXPORT ResourceSelectDialog : public QDialog
 {
 	Q_OBJECT
 
@@ -42,4 +42,4 @@ private:
 } // namespace dialog
 } // namespace qx
 
-#endif // QX_DIALOG_RESOURCESELECTDIALOG_H
+#endif // QXWIDGETS_DIALOG_RESOURCESELECTDIALOG_H

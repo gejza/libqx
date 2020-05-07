@@ -1,0 +1,12 @@
+#ifndef LIBQXWIDGETS_GLOBAL_H
+#define LIBQXWIDGETS_GLOBAL_H
+
+#include <QtCore/qglobal.h>
+
+#if defined(LIBQXWIDGETS_LIBRARY)
+#  define LIBQXWIDGETS_EXPORT Q_DECL_EXPORT
+#else
+#  define LIBQXWIDGETS_EXPORT Q_DECL_IMPORT
+#endif
+
+#endif // LIBQXWIDGETS_GLOBAL_H
