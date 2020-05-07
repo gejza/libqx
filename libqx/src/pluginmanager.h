@@ -34,7 +34,7 @@ public:
 	/**
 	 * Scans the plugin directory for plugins and attempts to load them.
 	 */
-	void loadPlugins(const QDir& dir);
+	void loadPlugins(const QString &dir);
 
 	/**
 	 * Returns the list of plugins found by the plugin manager.

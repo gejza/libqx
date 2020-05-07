@@ -33,8 +33,28 @@ void PluginManager::addObject(QObject *object, const QString& fileName)
 	instance()->m_objects.append(o);
 }
 
-void PluginManager::loadPlugins(const QDir& dir)
+void PluginManager::loadPlugins(const QString& pluginsdir)
 {
+	QDir dir;
+	if (QDir::isAbsolutePath(pluginsdir)) {
+		dir.setPath(pluginsdir);
+	}
+	else {
+		dir.setPath(QCoreApplication::applicationDirPath());
+#if defined(Q_OS_WIN)
+		if (dir.dirName().toLower() == "debug" || dir.dirName().toLower() == "release") {
+			dir.cdUp();
+		}
+#elif defined(Q_OS_MAC)
+		if (dir.dirName() == "MacOS") {
+			dir.cdUp();
+			dir.cdUp();
+			dir.cdUp();
+		}
+#endif
+		dir.cd(pluginsdir);
+	}
+
 	qInfo() << "Load plugins from" << dir;
 	// Load static plugins
 	const QObjectList &staticPluginInstances = QPluginLoader::staticInstances();
