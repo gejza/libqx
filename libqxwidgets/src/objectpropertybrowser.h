@@ -2,15 +2,18 @@
 #define QX_OBJECTPROPERTYBROWSER_H
 
 #include "libqxwidgets_global.h"
+#include <QMap>
 #include <QWidget>
 
 QT_BEGIN_NAMESPACE
 class QToolBar;
 QT_END_NAMESPACE
+class QtProperty;
+class QtVariantProperty;
+class QtAbstractPropertyBrowser;
+class QtVariantPropertyManager;
 
 namespace qx {
-
-class ObjectPropertyBrowserPrivate;
 
 class LIBQXWIDGETS_EXPORT ObjectPropertyBrowser : public QWidget
 {
@@ -28,12 +31,25 @@ public:
 	Q_SLOT void updateValues();
 protected:
 	void onObjectDestroyed();
+	void addClassProperties(const QMetaObject *metaObject);
+	void updateClassProperties(const QMetaObject *metaObject, bool recursive);
+	void saveExpandedState();
+	void restoreExpandedState();
+	void onValueChanged(QtProperty *property, const QVariant &value);
+
+	QObject                  *m_object;
+
+	QMap<const QMetaObject *, QtProperty *> m_classToProperty;
+	QMap<QtProperty *, const QMetaObject *> m_propertyToClass;
+	QMap<QtProperty *, int>     m_propertyToIndex;
+	QMap<const QMetaObject *, QMap<int, QtVariantProperty *> > m_classToIndexToProperty;
+	QMap<QtProperty *, bool>    m_propertyToExpanded;
+	QList<QtProperty *>         m_topLevelProperties;
+	QtAbstractPropertyBrowser    *m_browser;
+	QtVariantPropertyManager *m_manager;
+	QtVariantPropertyManager *m_readOnlyManager;
 private:
 	QToolBar* m_tb = nullptr;
-	ObjectPropertyBrowserPrivate *d_ptr;
-	Q_DECLARE_PRIVATE(ObjectPropertyBrowser)
-	Q_DISABLE_COPY(ObjectPropertyBrowser)
-	Q_PRIVATE_SLOT(d_func(), void slotValueChanged(QtProperty *, const QVariant &))
 };
 
 } // namespace qx

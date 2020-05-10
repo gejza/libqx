@@ -15,42 +15,8 @@
 #include <QDebug>
 
 namespace qx {
-
-class ObjectPropertyBrowserPrivate
-{
-	ObjectPropertyBrowser *q_ptr;
-	Q_DECLARE_PUBLIC(ObjectPropertyBrowser)
-public:
-
-	void addClassProperties(const QMetaObject *metaObject);
-	void updateClassProperties(const QMetaObject *metaObject, bool recursive);
-	void saveExpandedState();
-	void restoreExpandedState();
-	void slotValueChanged(QtProperty *property, const QVariant &value);
-	int enumToInt(const QMetaEnum &metaEnum, int enumValue) const;
-	int intToEnum(const QMetaEnum &metaEnum, int intValue) const;
-	int flagToInt(const QMetaEnum &metaEnum, int flagValue) const;
-	int intToFlag(const QMetaEnum &metaEnum, int intValue) const;
-	bool isSubValue(int value, int subValue) const;
-	bool isPowerOf2(int value) const;
-
-	QObject                  *m_object;
-
-	QMap<const QMetaObject *, QtProperty *> m_classToProperty;
-	QMap<QtProperty *, const QMetaObject *> m_propertyToClass;
-	QMap<QtProperty *, int>     m_propertyToIndex;
-	QMap<const QMetaObject *, QMap<int, QtVariantProperty *> > m_classToIndexToProperty;
-
-	QMap<QtProperty *, bool>    m_propertyToExpanded;
-
-	QList<QtProperty *>         m_topLevelProperties;
-
-	QtAbstractPropertyBrowser    *m_browser;
-	QtVariantPropertyManager *m_manager;
-	QtVariantPropertyManager *m_readOnlyManager;
-};
-
-int ObjectPropertyBrowserPrivate::enumToInt(const QMetaEnum &metaEnum, int enumValue) const
+namespace  {
+int enumToInt(const QMetaEnum &metaEnum, int enumValue)
 {
 	QMap<int, int> valueMap; // dont show multiple enum values which have the same values
 	int pos = 0;
@@ -65,7 +31,7 @@ int ObjectPropertyBrowserPrivate::enumToInt(const QMetaEnum &metaEnum, int enumV
 	return -1;
 }
 
-int ObjectPropertyBrowserPrivate::intToEnum(const QMetaEnum &metaEnum, int intValue) const
+int intToEnum(const QMetaEnum &metaEnum, int intValue)
 {
 	QMap<int, bool> valueMap; // dont show multiple enum values which have the same values
 	QList<int> values;
@@ -81,7 +47,7 @@ int ObjectPropertyBrowserPrivate::intToEnum(const QMetaEnum &metaEnum, int intVa
 	return values.at(intValue);
 }
 
-bool ObjectPropertyBrowserPrivate::isSubValue(int value, int subValue) const
+bool isSubValue(int value, int subValue)
 {
 	if (value == subValue)
 		return true;
@@ -97,7 +63,7 @@ bool ObjectPropertyBrowserPrivate::isSubValue(int value, int subValue) const
 	return true;
 }
 
-bool ObjectPropertyBrowserPrivate::isPowerOf2(int value) const
+bool isPowerOf2(int value)
 {
 	while (value) {
 		if (value & 1) {
@@ -108,7 +74,7 @@ bool ObjectPropertyBrowserPrivate::isPowerOf2(int value) const
 	return false;
 }
 
-int ObjectPropertyBrowserPrivate::flagToInt(const QMetaEnum &metaEnum, int flagValue) const
+int flagToInt(const QMetaEnum &metaEnum, int flagValue)
 {
 	if (!flagValue)
 		return 0;
@@ -126,7 +92,7 @@ int ObjectPropertyBrowserPrivate::flagToInt(const QMetaEnum &metaEnum, int flagV
 	return intValue;
 }
 
-int ObjectPropertyBrowserPrivate::intToFlag(const QMetaEnum &metaEnum, int intValue) const
+int intToFlag(const QMetaEnum &metaEnum, int intValue)
 {
 	QMap<int, bool> valueMap; // dont show multiple enum values which have the same values
 	QList<int> values;
@@ -150,8 +116,128 @@ int ObjectPropertyBrowserPrivate::intToFlag(const QMetaEnum &metaEnum, int intVa
 	}
 	return flagValue;
 }
+}
 
-void ObjectPropertyBrowserPrivate::updateClassProperties(const QMetaObject *metaObject, bool recursive)
+///////////////////
+
+static ObjectPropertyBrowser* __instance = nullptr;
+
+ObjectPropertyBrowser::ObjectPropertyBrowser(QWidget *parent)
+	: QWidget(parent)
+{
+	__instance = this;
+	m_object = 0;
+
+/*	m_tb = new  QToolBar(this);
+	m_tb->setMovable(true);
+	m_tb->setAllowedAreas(Qt::AllToolBarAreas);
+	QAction *act = m_tb->addAction(QIcon::fromTheme("add-circle-outline"), tr("Add..."));
+	connect(m_tb, &QToolBar::actionTriggered, this, &ObjectPropertyBrowser::onAddProperty);
+
+	QScrollArea *scroll = new QScrollArea(this);
+	scroll->setWidgetResizable(true);
+
+	m_browser = new QtGroupBoxPropertyBrowser(this);
+	QVBoxLayout *layout = new QVBoxLayout(this);
+	layout->setMargin(0);
+	layout->addWidget(scroll);
+	scroll->setWidget(m_browser);*/
+
+	QtTreePropertyBrowser *browser = new QtTreePropertyBrowser(this);
+	browser->setRootIsDecorated(false);
+	m_browser = browser;
+	QVBoxLayout *layout = new QVBoxLayout(this);
+	layout->setMargin(0);
+	layout->setSpacing(0);
+	layout->addWidget(m_browser);
+	//layout->addWidget(m_tb);
+
+	m_readOnlyManager = new QtVariantPropertyManager(this);
+	m_manager = new QtVariantPropertyManager(this);
+	QtVariantEditorFactory *factory = new QtVariantEditorFactory(this);
+	m_browser->setFactoryForManager(m_manager, factory);
+
+	connect(m_manager, &QtVariantPropertyManager::valueChanged, this, &ObjectPropertyBrowser::onValueChanged);
+
+}
+
+ObjectPropertyBrowser::~ObjectPropertyBrowser()
+{
+}
+
+void ObjectPropertyBrowser::setObject(QObject *object)
+{
+	if (m_object == object)
+		return;
+
+	if (m_object) {
+		disconnect(m_object, nullptr, this, nullptr);
+		saveExpandedState();
+		QListIterator<QtProperty *> it(m_topLevelProperties);
+		while (it.hasNext()) {
+			m_browser->removeProperty(it.next());
+		}
+		m_topLevelProperties.clear();
+	}
+
+	m_object = object;
+
+	if (!m_object)
+		return;
+
+	addClassProperties(m_object->metaObject());
+
+	restoreExpandedState();
+
+	int mi = metaObject()->indexOfSlot(QMetaObject::normalizedSignature("updateValues()"));
+	for (int idx = 0; idx < m_object->metaObject()->propertyCount(); idx++) {
+		QMetaProperty metaProperty = m_object->metaObject()->property(idx);
+		if (metaProperty.hasNotifySignal()) {
+			connect(m_object, metaProperty.notifySignal(), this, metaObject()->method(mi));
+		}
+	}
+
+	connect(object, &QObject::destroyed, this, &ObjectPropertyBrowser::onObjectDestroyed);
+}
+
+QObject *ObjectPropertyBrowser::object() const
+{
+	return m_object;
+}
+
+void ObjectPropertyBrowser::onAddProperty()
+{
+
+}
+
+#ifndef Q_OS_ANDROID
+ObjectPropertyBrowser *ObjectPropertyBrowser::instance()
+{
+	return __instance;
+}
+
+void ObjectPropertyBrowser::updateValues()
+{
+	if (object()) {
+		updateClassProperties(object()->metaObject(), true);
+	}
+}
+
+void ObjectPropertyBrowser::onObjectDestroyed()
+{
+	if (!m_object)
+		return;
+	m_object = nullptr;
+	saveExpandedState();
+	QListIterator<QtProperty *> it(m_topLevelProperties);
+	while (it.hasNext()) {
+		m_browser->removeProperty(it.next());
+	}
+	m_topLevelProperties.clear();
+}
+#endif
+
+void ObjectPropertyBrowser::updateClassProperties(const QMetaObject *metaObject, bool recursive)
 {
 	if (!metaObject)
 		return;
@@ -181,7 +267,7 @@ void ObjectPropertyBrowserPrivate::updateClassProperties(const QMetaObject *meta
 	}
 }
 
-void ObjectPropertyBrowserPrivate::addClassProperties(const QMetaObject *metaObject)
+void ObjectPropertyBrowser::addClassProperties(const QMetaObject *metaObject)
 {
 	if (!metaObject)
 		return;
@@ -260,17 +346,17 @@ void ObjectPropertyBrowserPrivate::addClassProperties(const QMetaObject *metaObj
 	m_browser->addProperty(classProperty);
 }
 
-void ObjectPropertyBrowserPrivate::saveExpandedState()
+void ObjectPropertyBrowser::saveExpandedState()
 {
 
 }
 
-void ObjectPropertyBrowserPrivate::restoreExpandedState()
+void ObjectPropertyBrowser::restoreExpandedState()
 {
 
 }
 
-void ObjectPropertyBrowserPrivate::slotValueChanged(QtProperty *property, const QVariant &value)
+void ObjectPropertyBrowser::onValueChanged(QtProperty *property, const QVariant &value)
 {
 	if (!m_propertyToIndex.contains(property))
 		return;
@@ -291,129 +377,6 @@ void ObjectPropertyBrowserPrivate::slotValueChanged(QtProperty *property, const 
 	updateClassProperties(metaObject, true);
 }
 
-///////////////////
-
-static ObjectPropertyBrowser* __instance = nullptr;
-
-ObjectPropertyBrowser::ObjectPropertyBrowser(QWidget *parent)
-	: QWidget(parent)
-{
-	__instance = this;
-	d_ptr = new ObjectPropertyBrowserPrivate;
-	d_ptr->q_ptr = this;
-
-	d_ptr->m_object = 0;
-
-/*	m_tb = new  QToolBar(this);
-	m_tb->setMovable(true);
-	m_tb->setAllowedAreas(Qt::AllToolBarAreas);
-	QAction *act = m_tb->addAction(QIcon::fromTheme("add-circle-outline"), tr("Add..."));
-	connect(m_tb, &QToolBar::actionTriggered, this, &ObjectPropertyBrowser::onAddProperty);
-
-	QScrollArea *scroll = new QScrollArea(this);
-	scroll->setWidgetResizable(true);
-
-	d_ptr->m_browser = new QtGroupBoxPropertyBrowser(this);
-	QVBoxLayout *layout = new QVBoxLayout(this);
-	layout->setMargin(0);
-	layout->addWidget(scroll);
-	scroll->setWidget(d_ptr->m_browser);*/
-
-	QtTreePropertyBrowser *browser = new QtTreePropertyBrowser(this);
-	browser->setRootIsDecorated(false);
-	d_ptr->m_browser = browser;
-	QVBoxLayout *layout = new QVBoxLayout(this);
-	layout->setMargin(0);
-	layout->setSpacing(0);
-	layout->addWidget(d_ptr->m_browser);
-	//layout->addWidget(m_tb);
-
-	d_ptr->m_readOnlyManager = new QtVariantPropertyManager(this);
-	d_ptr->m_manager = new QtVariantPropertyManager(this);
-	QtVariantEditorFactory *factory = new QtVariantEditorFactory(this);
-	d_ptr->m_browser->setFactoryForManager(d_ptr->m_manager, factory);
-
-	connect(d_ptr->m_manager, SIGNAL(valueChanged(QtProperty *, const QVariant &)),
-				this, SLOT(slotValueChanged(QtProperty *, const QVariant &)));
-
-}
-
-ObjectPropertyBrowser::~ObjectPropertyBrowser()
-{
-	delete d_ptr;
-}
-
-void ObjectPropertyBrowser::setObject(QObject *object)
-{
-	if (d_ptr->m_object == object)
-		return;
-
-	if (d_ptr->m_object) {
-		disconnect(d_ptr->m_object, nullptr, this, nullptr);
-		d_ptr->saveExpandedState();
-		QListIterator<QtProperty *> it(d_ptr->m_topLevelProperties);
-		while (it.hasNext()) {
-			d_ptr->m_browser->removeProperty(it.next());
-		}
-		d_ptr->m_topLevelProperties.clear();
-	}
-
-	d_ptr->m_object = object;
-
-	if (!d_ptr->m_object)
-		return;
-
-	d_ptr->addClassProperties(d_ptr->m_object->metaObject());
-
-	d_ptr->restoreExpandedState();
-
-	int mi = metaObject()->indexOfSlot(QMetaObject::normalizedSignature("updateValues()"));
-	for (int idx = 0; idx < d_ptr->m_object->metaObject()->propertyCount(); idx++) {
-		QMetaProperty metaProperty = d_ptr->m_object->metaObject()->property(idx);
-		if (metaProperty.hasNotifySignal()) {
-			connect(d_ptr->m_object, metaProperty.notifySignal(), this, metaObject()->method(mi));
-		}
-	}
-
-	connect(object, &QObject::destroyed, this, &ObjectPropertyBrowser::onObjectDestroyed);
-}
-
-QObject *ObjectPropertyBrowser::object() const
-{
-	return d_ptr->m_object;
-}
-
-void ObjectPropertyBrowser::onAddProperty()
-{
-
-}
-
-#ifndef Q_OS_ANDROID
-ObjectPropertyBrowser *ObjectPropertyBrowser::instance()
-{
-	return __instance;
-}
-
-void ObjectPropertyBrowser::updateValues()
-{
-	if (object()) {
-		d_ptr->updateClassProperties(object()->metaObject(), true);
-	}
-}
-
-void ObjectPropertyBrowser::onObjectDestroyed()
-{
-	if (!d_ptr->m_object)
-		return;
-	d_ptr->m_object = nullptr;
-	d_ptr->saveExpandedState();
-	QListIterator<QtProperty *> it(d_ptr->m_topLevelProperties);
-	while (it.hasNext()) {
-		d_ptr->m_browser->removeProperty(it.next());
-	}
-	d_ptr->m_topLevelProperties.clear();
-}
-#endif
 
 } // namespace qx
 
