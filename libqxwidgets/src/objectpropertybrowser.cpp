@@ -116,6 +116,18 @@ int intToFlag(const QMetaEnum &metaEnum, int intValue)
 	}
 	return flagValue;
 }
+
+QVariant propValue(const QMetaProperty& prop, const QVariant& val)
+{
+	if (prop.isEnumType()) {
+		if (prop.isFlagType())
+			return intToFlag(prop.enumerator(), val.toInt());
+		else
+			return intToEnum(prop.enumerator(), val.toInt());
+	} else {
+		return val;
+	}
+}
 }
 
 ///////////////////
@@ -169,6 +181,7 @@ void ObjectPropertyBrowser::setObject(QObject *object)
 {
 	if (m_object == object)
 		return;
+	m_enableUpdate = false;
 
 	if (m_object) {
 		disconnect(m_object, nullptr, this, nullptr);
@@ -198,6 +211,7 @@ void ObjectPropertyBrowser::setObject(QObject *object)
 	}
 
 	connect(object, &QObject::destroyed, this, &ObjectPropertyBrowser::onObjectDestroyed);
+	m_enableUpdate = true;
 }
 
 QObject *ObjectPropertyBrowser::object() const
@@ -218,9 +232,11 @@ ObjectPropertyBrowser *ObjectPropertyBrowser::instance()
 
 void ObjectPropertyBrowser::updateValues()
 {
+	m_enableUpdate = false;
 	if (object()) {
 		updateClassProperties(object()->metaObject(), true);
 	}
+	m_enableUpdate = true;
 }
 
 void ObjectPropertyBrowser::onObjectDestroyed()
@@ -334,8 +350,8 @@ void ObjectPropertyBrowser::addClassProperties(const QMetaObject *metaObject)
 				subProperty->setValue(QLatin1String("< Unknown Type >"));
 				subProperty->setEnabled(false);
 			}
+			subProperty->setData(idx);
 			classProperty->addSubProperty(subProperty);
-			m_propertyToIndex[subProperty] = idx;
 			m_classToIndexToProperty[metaObject][idx] = subProperty;
 		}
 	} else {
@@ -356,25 +372,29 @@ void ObjectPropertyBrowser::restoreExpandedState()
 
 }
 
+
+
 void ObjectPropertyBrowser::onValueChanged(QtProperty *property, const QVariant &value)
 {
-	if (!m_propertyToIndex.contains(property))
+	if (!m_enableUpdate) {
 		return;
-
-	int idx = m_propertyToIndex.value(property);
+	}
+	if (!property->data().isValid()) {
+		return;
+	}
+	m_enableUpdate = false;
+	int idx = property->data().toInt();
 
 	const QMetaObject *metaObject = m_object->metaObject();
 	QMetaProperty metaProperty = metaObject->property(idx);
-	if (metaProperty.isEnumType()) {
-		if (metaProperty.isFlagType())
-			metaProperty.write(m_object, intToFlag(metaProperty.enumerator(), value.toInt()));
-		else
-			metaProperty.write(m_object, intToEnum(metaProperty.enumerator(), value.toInt()));
-	} else {
-		metaProperty.write(m_object, value);
+	if (m_updateFnc) {
+		m_updateFnc(m_object, idx, propValue(metaProperty, value));
 	}
-
+	else {
+		metaProperty.write(m_object, propValue(metaProperty, value));
+	}
 	updateClassProperties(metaObject, true);
+	m_enableUpdate = true;
 }
 
 
