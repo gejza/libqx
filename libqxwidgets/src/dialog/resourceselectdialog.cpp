@@ -73,6 +73,7 @@ void ResourceSelectDialog::loadImages(const QString &path)
 	while (it.hasNext()) {
 		it.next();
 		if (it.fileInfo().isFile()) {
+			qInfo() << "Find resource" << it.fileInfo().absoluteFilePath();
 			QImage img = loadImage(it.fileInfo().absoluteFilePath());
 			if (!img.isNull()) {
 				QIcon ico(QPixmap::fromImage(img));

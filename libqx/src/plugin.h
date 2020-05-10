@@ -17,6 +17,6 @@ public:
 	virtual QString localizationFile() const;
 };
 
-} // namespace higui
+} // namespace qx
 
 #endif // QX_PLUGIN_H
