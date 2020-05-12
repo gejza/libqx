@@ -1,11 +1,11 @@
 #include "settingsdialog.h"
-#include "ui_settingsdialog.h"
 
 #include "../ui/settingspanel.h"
 
 #include <qx/utils.h>
 
 #include <QDialogButtonBox>
+#include <QEvent>
 #include <QGridLayout>
 #include <QListWidget>
 #include <QMessageBox>

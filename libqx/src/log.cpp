@@ -18,14 +18,17 @@ Log::Log()
 
 }
 
+QLoggingCategory::CategoryFilter oldCategoryFilter;
+
 void myCategoryFilter(QLoggingCategory *category)
 {
 	// configure driver.usb category here, otherwise forward to to default filter.
-	if (qstrcmp(category->categoryName(), "driver.usb") == 0)
+	if (qstrcmp(category->categoryName(), "qx.net") == 0) {
 		category->setEnabled(QtDebugMsg, true);
-	//else
-	//	oldCategoryFilter(category);
-
+	}
+	else if (oldCategoryFilter) {
+		oldCategoryFilter(category);
+	}
 }
 
 //#if !defined(QT_NO_INFO_OUTPUT)
@@ -38,6 +41,7 @@ void myCategoryFilter(QLoggingCategory *category)
 
 void Log::init()
 {
+
 	qSetMessagePattern("\033[32m%{time h:mm:ss.zzz}"
 					   "%{if-category}\033[32m %{category}:%{endif} "
 					   "%{if-debug}\033[34m%{function}%{endif}"
@@ -47,7 +51,7 @@ void Log::init()
 					   "\033[0m %{message}"
 					   " \e[33m%{function}");
 	qInstallMessageHandler(qx::Log::debugHandler);
-	QLoggingCategory::installFilter(myCategoryFilter);
+	oldCategoryFilter = QLoggingCategory::installFilter(myCategoryFilter);
 	QLoggingCategory category("driver.usb");
 	QMessageLogger(QT_MESSAGELOG_FILE, QT_MESSAGELOG_LINE, QT_MESSAGELOG_FUNC, category().categoryName()).info(category).verbosity(5)
 			<< "test1";

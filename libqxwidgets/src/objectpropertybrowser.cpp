@@ -239,6 +239,59 @@ void ObjectPropertyBrowser::updateValues()
 	m_enableUpdate = true;
 }
 
+QtVariantProperty *ObjectPropertyBrowser::propertyFromMetaProperty(const QMetaProperty &metaProperty, const QVariant &val)
+{
+	int type = metaProperty.userType();
+	QtVariantProperty *subProperty = nullptr;
+	if (!metaProperty.isReadable()) {
+		subProperty = m_readOnlyManager->addProperty(QVariant::String, QLatin1String(metaProperty.name()));
+		subProperty->setValue(QLatin1String("< Non Readable >"));
+	} else if (metaProperty.isEnumType()) {
+		if (metaProperty.isFlagType()) {
+			subProperty = m_manager->addProperty(QtVariantPropertyManager::flagTypeId(), QLatin1String(metaProperty.name()));
+			QMetaEnum metaEnum = metaProperty.enumerator();
+			QMap<int, bool> valueMap;
+			QStringList flagNames;
+			for (int i = 0; i < metaEnum.keyCount(); i++) {
+				int value = metaEnum.value(i);
+				if (!valueMap.contains(value) && isPowerOf2(value)) {
+					valueMap[value] = true;
+					flagNames.append(QLatin1String(metaEnum.key(i)));
+				}
+			subProperty->setAttribute(QLatin1String("flagNames"), flagNames);
+			subProperty->setValue(flagToInt(metaEnum, val.toInt()));
+			}
+		} else {
+			subProperty = m_manager->addProperty(QtVariantPropertyManager::enumTypeId(), QLatin1String(metaProperty.name()));
+			QMetaEnum metaEnum = metaProperty.enumerator();
+			QMap<int, bool> valueMap; // dont show multiple enum values which have the same values
+			QStringList enumNames;
+			for (int i = 0; i < metaEnum.keyCount(); i++) {
+				int value = metaEnum.value(i);
+				if (!valueMap.contains(value)) {
+					valueMap[value] = true;
+					enumNames.append(QLatin1String(metaEnum.key(i)));
+				}
+			}
+			subProperty->setAttribute(QLatin1String("enumNames"), enumNames);
+			subProperty->setValue(enumToInt(metaEnum, val.toInt()));
+		}
+	} else if (m_manager->isPropertyTypeSupported(type)) {
+		if (!metaProperty.isWritable())
+			subProperty = m_readOnlyManager->addProperty(type, QLatin1String(metaProperty.name()) + QLatin1String(" (Non Writable)"));
+		if (!metaProperty.isDesignable())
+			subProperty = m_readOnlyManager->addProperty(type, QLatin1String(metaProperty.name()) + QLatin1String(" (Non Designable)"));
+		else
+			subProperty = m_manager->addProperty(type, QLatin1String(metaProperty.name()));
+		subProperty->setValue(val);
+	} else {
+		subProperty = m_readOnlyManager->addProperty(QVariant::String, QLatin1String(metaProperty.name()));
+		subProperty->setValue(QLatin1String("< Unknown Type >"));
+		subProperty->setEnabled(false);
+	}
+	return subProperty;
+}
+
 void ObjectPropertyBrowser::onObjectDestroyed()
 {
 	if (!m_object)
@@ -302,54 +355,9 @@ void ObjectPropertyBrowser::addClassProperties(const QMetaObject *metaObject)
 
 		for (int idx = metaObject->propertyOffset(); idx < metaObject->propertyCount(); idx++) {
 			QMetaProperty metaProperty = metaObject->property(idx);
-			int type = metaProperty.userType();
 			QtVariantProperty *subProperty = 0;
-			if (!metaProperty.isReadable()) {
-				subProperty = m_readOnlyManager->addProperty(QVariant::String, QLatin1String(metaProperty.name()));
-				subProperty->setValue(QLatin1String("< Non Readable >"));
-			} else if (metaProperty.isEnumType()) {
-				if (metaProperty.isFlagType()) {
-					subProperty = m_manager->addProperty(QtVariantPropertyManager::flagTypeId(), QLatin1String(metaProperty.name()));
-					QMetaEnum metaEnum = metaProperty.enumerator();
-					QMap<int, bool> valueMap;
-					QStringList flagNames;
-					for (int i = 0; i < metaEnum.keyCount(); i++) {
-						int value = metaEnum.value(i);
-						if (!valueMap.contains(value) && isPowerOf2(value)) {
-							valueMap[value] = true;
-							flagNames.append(QLatin1String(metaEnum.key(i)));
-						}
-					subProperty->setAttribute(QLatin1String("flagNames"), flagNames);
-					subProperty->setValue(flagToInt(metaEnum, metaProperty.read(m_object).toInt()));
-					}
-				} else {
-					subProperty = m_manager->addProperty(QtVariantPropertyManager::enumTypeId(), QLatin1String(metaProperty.name()));
-					QMetaEnum metaEnum = metaProperty.enumerator();
-					QMap<int, bool> valueMap; // dont show multiple enum values which have the same values
-					QStringList enumNames;
-					for (int i = 0; i < metaEnum.keyCount(); i++) {
-						int value = metaEnum.value(i);
-						if (!valueMap.contains(value)) {
-							valueMap[value] = true;
-							enumNames.append(QLatin1String(metaEnum.key(i)));
-						}
-					}
-					subProperty->setAttribute(QLatin1String("enumNames"), enumNames);
-					subProperty->setValue(enumToInt(metaEnum, metaProperty.read(m_object).toInt()));
-				}
-			} else if (m_manager->isPropertyTypeSupported(type)) {
-				if (!metaProperty.isWritable())
-					subProperty = m_readOnlyManager->addProperty(type, QLatin1String(metaProperty.name()) + QLatin1String(" (Non Writable)"));
-				if (!metaProperty.isDesignable())
-					subProperty = m_readOnlyManager->addProperty(type, QLatin1String(metaProperty.name()) + QLatin1String(" (Non Designable)"));
-				else
-					subProperty = m_manager->addProperty(type, QLatin1String(metaProperty.name()));
-				subProperty->setValue(metaProperty.read(m_object));
-			} else {
-				subProperty = m_readOnlyManager->addProperty(QVariant::String, QLatin1String(metaProperty.name()));
-				subProperty->setValue(QLatin1String("< Unknown Type >"));
-				subProperty->setEnabled(false);
-			}
+			subProperty = propertyFromMetaProperty(metaProperty, metaProperty.read(m_object));
+
 			subProperty->setData(idx);
 			classProperty->addSubProperty(subProperty);
 			m_classToIndexToProperty[metaObject][idx] = subProperty;

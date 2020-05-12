@@ -33,6 +33,7 @@ public:
 	static ObjectPropertyBrowser* instance();
 	Q_SLOT void updateValues();
 protected:
+	QtVariantProperty* propertyFromMetaProperty(const QMetaProperty& mprop, const QVariant& val);
 	void onObjectDestroyed();
 	void addClassProperties(const QMetaObject *metaObject);
 	void updateClassProperties(const QMetaObject *metaObject, bool recursive);
