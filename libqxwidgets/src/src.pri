@@ -1,5 +1,6 @@
 HEADERS += \
-    $$PWD/libqxwidgets_global.h \
+    $$PWD/libqxwidgets_global.h \ \
+    $$PWD/mainwindow.h
 
 include(ui/ui.pri)
 include(dialog/dialog.pri)
@@ -13,3 +14,6 @@ SOURCES += \
 
 include(qtpropertybrowser/qtpropertybrowser.pri)
 }
+
+SOURCES += \
+    $$PWD/mainwindow.cpp

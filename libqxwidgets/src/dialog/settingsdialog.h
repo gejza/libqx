@@ -20,6 +20,7 @@ class LIBQXWIDGETS_EXPORT SettingsDialog : public QDialog
 public:
 	explicit SettingsDialog(QWidget *parent = nullptr);
 	~SettingsDialog();
+	void addSettingsPanel(ui::SettingsPanel* panel);
 private slots:
 	// Saves settings into global configuration.
 	void saveSettings();
@@ -27,7 +28,6 @@ private slots:
 	void cancelSettings();
 protected:
 	void changeEvent(QEvent *e);
-	void addSettingsPanel(ui::SettingsPanel* panel);
 private:
 	QListWidget *m_listSettings;
 	QStackedWidget *m_stackedSettings;
