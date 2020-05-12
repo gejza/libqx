@@ -13,9 +13,8 @@ MainWindow::MainWindow(QWidget *parent)
 	setUnifiedTitleAndToolBarOnMac(true);
 }
 
-void MainWindow::readSettings()
+void MainWindow::readSettings(QSettings &settings)
 {
-	QSettings settings;
 	const QByteArray geometry = settings.value("geometry", QByteArray()).toByteArray();
 	if (geometry.isEmpty()) {
 		const QRect availableGeometry = screen()->availableGeometry();
@@ -31,16 +30,16 @@ void MainWindow::readSettings()
 	}
 }
 
-void MainWindow::writeSettings()
+void MainWindow::writeSettings(QSettings& settings)
 {
-	QSettings settings;
 	settings.setValue("geometry", saveGeometry());
 	settings.setValue("windowState", saveState());
 }
 
 void MainWindow::closeEvent(QCloseEvent *event)
 {
-	writeSettings();
+	QSettings settings;
+	writeSettings(settings);
 	Super::closeEvent(event);
 }
 

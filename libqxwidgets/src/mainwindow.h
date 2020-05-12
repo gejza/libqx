@@ -4,6 +4,8 @@
 #include "libqxwidgets_global.h"
 #include <QMainWindow>
 
+class QSettings;
+
 namespace qx {
 
 class LIBQXWIDGETS_EXPORT MainWindow : public QMainWindow
@@ -13,8 +15,8 @@ class LIBQXWIDGETS_EXPORT MainWindow : public QMainWindow
 public:
 	explicit MainWindow(QWidget *parent = nullptr);
 protected:
-	virtual void readSettings();
-	virtual void writeSettings();
+	virtual void readSettings(QSettings &settings);
+	virtual void writeSettings(QSettings &settings);
 	void closeEvent(QCloseEvent *event) override;
 	QDockWidget *dockIt2(QWidget* widget, Qt::DockWidgetArea area);
 private:

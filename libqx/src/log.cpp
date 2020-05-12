@@ -50,11 +50,11 @@ void Log::init()
 					   "%{if-fatal}\033[31m%{backtrace depth=3}%{endif}"
 					   "\033[0m %{message}"
 					   " \e[33m%{function}");
-	qInstallMessageHandler(qx::Log::debugHandler);
-	oldCategoryFilter = QLoggingCategory::installFilter(myCategoryFilter);
-	QLoggingCategory category("driver.usb");
-	QMessageLogger(QT_MESSAGELOG_FILE, QT_MESSAGELOG_LINE, QT_MESSAGELOG_FUNC, category().categoryName()).info(category).verbosity(5)
-			<< "test1";
+	//qInstallMessageHandler(qx::Log::debugHandler);
+	//oldCategoryFilter = QLoggingCategory::installFilter(myCategoryFilter);
+	//QLoggingCategory category("driver.usb");
+	//QMessageLogger(QT_MESSAGELOG_FILE, QT_MESSAGELOG_LINE, QT_MESSAGELOG_FUNC, category().categoryName()).info(category).verbosity(5)
+	//		<< "test1";
 
 }
 
