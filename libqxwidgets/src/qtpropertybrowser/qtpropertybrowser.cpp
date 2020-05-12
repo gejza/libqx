@@ -465,6 +465,7 @@ void QtProperty::setData(const QVariant &data)
 		return;
 
 	d_ptr->m_data = data;
+	//propertyChanged();
 }
 
 /*!

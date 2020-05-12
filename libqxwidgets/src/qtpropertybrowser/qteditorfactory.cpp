@@ -1516,7 +1516,6 @@ QWidget *QtDateTimeEditFactory::createEditor(QtDateTimePropertyManager *manager,
         QtProperty *property, QWidget *parent)
 {
     QDateTimeEdit *editor =  d_ptr->createEditor(property, parent);
-	editor->setDisplayFormat("yyyy.MM.dd hh:mm:ss.zzz");
     editor->setDateTime(manager->value(property));
 
     connect(editor, SIGNAL(dateTimeChanged(const QDateTime &)),
@@ -2345,7 +2344,7 @@ void QtColorEditWidget::setValue(const QColor &c)
 
 void QtColorEditWidget::buttonClicked()
 {
-	QColor newColor = QColorDialog::getColor(m_color, this, QString(), QColorDialog::ShowAlphaChannel|QColorDialog::DontUseNativeDialog);
+    QColor newColor = QColorDialog::getColor(m_color, this, QString(), QColorDialog::ShowAlphaChannel);
     if (newColor.isValid() && newColor != m_color) {
         setValue(newColor);
         emit valueChanged(m_color);
