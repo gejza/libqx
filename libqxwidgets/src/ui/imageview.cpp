@@ -13,6 +13,8 @@ ImageView::ImageView(QWidget *parent)
 	setFlow(QListView::LeftToRight);
 	setWordWrap(true);
 	setWrapping(true);
+	setUniformItemSizes(true);
+	setResizeMode(QListView::Adjust);
 	//setMovement(QListView::Snap);
 	//setAcceptDrops(true);
 	//setDropIndicatorShown(true);

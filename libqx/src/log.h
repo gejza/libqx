@@ -2,6 +2,8 @@
 #define QX_LOG_H
 
 #include "libqx_global.h"
+#include <QDebug>
+#include <QLoggingCategory>
 
 namespace qx {
 
@@ -17,5 +19,9 @@ public:
 };
 
 } // namespace qx
+
+//#undef qDebug
+//#undef qInfo
+//#undef qWarning
 
 #endif // QX_LOG_H

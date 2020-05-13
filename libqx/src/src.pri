@@ -12,3 +12,6 @@ SOURCES += \
     $$PWD/utils.cpp
 
 include(ui/ui.pri)
+with-db {
+include(db/db.pri)
+}
