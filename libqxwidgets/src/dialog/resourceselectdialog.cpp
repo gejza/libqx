@@ -17,6 +17,15 @@ ResourceSelectDialog::ResourceSelectDialog(QWidget *parent) :
 	ui(new Ui::ResourceSelectDialog)
 {
 	ui->setupUi(this);
+	ui->fileWidget->setFlow(QListView::LeftToRight);
+	ui->fileWidget->setWordWrap(true);
+	ui->fileWidget->setWrapping(true);
+	ui->fileWidget->setUniformItemSizes(true);
+	ui->fileWidget->setResizeMode(QListView::Adjust);
+	QSize s(320, 240);
+	ui->fileWidget->setIconSize(s);
+	ui->fileWidget->setGridSize(s + QSize(10, 10));
+
 	QToolBar* tb = new QToolBar();
 	QAction* a = tb->addAction("reload");
 	connect(a, &QAction::triggered, this, &ResourceSelectDialog::reload);
@@ -124,7 +133,7 @@ void ResourceSelectDialog::updateActions()
 QImage ResourceSelectDialog::loadImage(const QString &path)
 {
 	QImageReader rdr(path);
-	rdr.setScaledSize(QSize(64, 64));
+	rdr.setScaledSize(QSize(320, 240));
 	return rdr.read();
 }
 
