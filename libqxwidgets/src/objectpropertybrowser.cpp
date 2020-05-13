@@ -2,10 +2,8 @@
 
 #include <qx/utils.h>
 
-#include "qtvariantproperty.h"
-#include "qtgroupboxpropertybrowser.h"
-#include "qttreepropertybrowser.h"
-#include "qtpropertybrowser.h"
+#include "qtpropertybrowser/qtvariantproperty.h"
+#include "qtpropertybrowser/qttreepropertybrowser.h"
 
 #include <QtCore/QMetaObject>
 #include <QtCore/QMetaProperty>
