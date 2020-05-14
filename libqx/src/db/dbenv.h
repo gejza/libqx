@@ -36,7 +36,7 @@ public:
 	void open(const QString& path);
 	void addDb(int index, const char *name);
 
-	QByteArray get(int db, const QByteArray& key);
+	QByteArray get(int db, const QByteArray& key, bool req);
 	void put(int db, const QByteArray& key, const QByteArray& val);
 	void close();
 	void flush();

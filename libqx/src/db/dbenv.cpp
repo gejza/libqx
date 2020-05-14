@@ -5,7 +5,7 @@
 #include <QFileInfo>
 #include <db.h>
 
-Q_LOGGING_CATEGORY(logDb,"db", QtInfoMsg)
+Q_LOGGING_CATEGORY(logDb,"qx.db", QtInfoMsg)
 
 #define dbInfo() qCInfo(logDb)
 #define dbWarning() qCWarning(logDb)
@@ -110,7 +110,7 @@ void DbEnv::addDb(int index, const char* name)
 	d->dbs[index].name = QLatin1String(name);
 }
 
-QByteArray DbEnv::get(int db, const QByteArray &key)
+QByteArray DbEnv::get(int db, const QByteArray &key, bool req)
 {
 	Q_D(DbEnv);
 	QByteArray ret;
@@ -124,6 +124,9 @@ QByteArray DbEnv::get(int db, const QByteArray &key)
 	DB* _db = d->db(db);
 	Q_CHECK_PTR(_db);
 	int r2 = _db->get(_db, NULL, &kk, &dd, 0);
+	if (!req && r2 == DB_NOTFOUND) {
+		return QByteArray();
+	}
 	CHECK_RET(r2);
 	ret.resize(dd.size);
 	return ret;
