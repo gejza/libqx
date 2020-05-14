@@ -30,7 +30,13 @@ public:
 		}
 		return arr;
 	}
+
 };
+
+template<typename T>
+inline QByteArray pack(const T& v) {
+	return QByteArray::fromRawData((const char*)&v, sizeof(T));
+}
 
 } // namespace qx
 
