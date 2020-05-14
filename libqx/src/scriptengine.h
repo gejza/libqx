@@ -1,0 +1,40 @@
+#ifndef QX_SCRIPTENGINE_H
+#define QX_SCRIPTENGINE_H
+
+#include "libqx_global.h"
+#include <QObject>
+
+class QJSEngine;
+class QJSValue;
+
+namespace qx {
+
+class ScriptModule;
+
+class LIBQX_EXPORT ScriptEngine : public QObject
+{
+	Q_OBJECT
+	using Super = QObject;
+public:
+	explicit ScriptEngine(QObject *parent = nullptr);
+
+	ScriptModule *module() const {return m_module;}
+	QJSEngine *engine() const {return m_engine;}
+
+	QJSValue evaluate(const QString &program, const QString &fileName = QString(), int lineNumber = 1);
+
+	QJSValue evaluateFile(const QString &fileName);
+
+	void registerObject(const QString& name, QObject *obj);
+
+	bool checkError(QJSValue value, const QString &program = QString());
+	void throwError(const QString &message);
+
+private:
+	QJSEngine* m_engine = nullptr;
+	ScriptModule* m_module = nullptr;
+};
+
+} // namespace qx
+
+#endif // QX_SCRIPTENGINE_H

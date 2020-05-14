@@ -1,4 +1,4 @@
-QT += gui
+QT += gui qml
 
 include(../libqx.pri)
 
