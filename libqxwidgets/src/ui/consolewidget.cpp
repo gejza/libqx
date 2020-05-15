@@ -102,6 +102,9 @@ void ConsoleWidget::dumpValue(const QJSValue &val)
 	QJSValueIterator it(val);
 	while (it.hasNext()) {
 		it.next();
+		if (it.name() == "chapters") {
+			continue;
+		}
 		//str.append("<div style='color:lightblue'>");
 		QString str;
 		str.append(it.name());
@@ -149,6 +152,13 @@ void ConsoleWidget::executeScript()
 			else {
 				dumpValue(m_eng->evaluate(cmd.value(1)));
 			}
+		}
+		return;
+	}
+	if (cmd.value(0) == "load") {
+		const QJSValue result = m_eng->evaluateFile(cmd.value(1));
+		if (!result.isError() && !result.isUndefined()) {
+			appendScriptResult("?", result.toString());
 		}
 		return;
 	}

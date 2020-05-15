@@ -29,18 +29,24 @@ public:
 		DbCount,
 	};
 	*/
-	typedef std::function<void(const QByteArray& hash, const QByteArray& data)> KeyEnumFunc;
+	typedef std::function<void(const QByteArray& key, const QByteArray& data)> KeyDataEnumFunc;
+	typedef std::function<void(const QByteArray& key)> KeyEnumFunc;
 
 	DbEnv();
 	virtual ~DbEnv();
 	void open(const QString& path);
-	void addDb(int index, const char *name);
+	void registerDb(int index, const char *name);
+	void registerSequence(int index, int db, const char *key, int start);
 
 	QByteArray get(int db, const QByteArray& key, bool req);
 	void put(int db, const QByteArray& key, const QByteArray& val);
 	void close();
 	void flush();
-	void enumerate(int db, KeyEnumFunc ef);
+	void enumerate(int db, KeyDataEnumFunc ef);
+	void search(int db, const QByteArray& key, KeyDataEnumFunc ef);
+	int allkeys(int db, int left, KeyEnumFunc ef);
+
+	int seq(int index);
 
 	void printStat(int db);
 protected:

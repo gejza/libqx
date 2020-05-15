@@ -38,6 +38,12 @@ inline QByteArray pack(const T& v) {
 	return QByteArray::fromRawData((const char*)&v, sizeof(T));
 }
 
+template<typename T>
+inline T unpack(const QByteArray& v) {
+	Q_ASSERT(v.size() == sizeof(T));
+	return *reinterpret_cast<const T*>(v.constData());
+}
+
 } // namespace qx
 
 #ifndef QSL

@@ -4,6 +4,7 @@
 
 #include <QFileInfo>
 #include <db.h>
+#include <cstring>
 
 Q_LOGGING_CATEGORY(logDb,"qx.db", QtInfoMsg)
 
@@ -20,10 +21,10 @@ void showError(int errn)
 	dbWarning() << "db error:" << db_strerror(errn);
 }
 
-QByteArray baFromData(const DBT& d)
-{
-	return QByteArray((const char*)d.data, d.size);
-}
+//QByteArray baFromData(const DBT& d)
+//{
+//	return QByteArray((const char*)d.data, d.size);
+//}
 
 #define CHECK_RET(n) if (n != 0) { showError(n); }
 
@@ -36,6 +37,36 @@ struct QBT : public DBT
 	}
 };
 
+template<int SIZE>
+struct BBT : public DBT
+{
+	BBT() {
+		memset(this, 0, sizeof(DBT));
+		data = buff;
+		ulen = sizeof(buff);
+		flags = DB_DBT_USERMEM;
+	}
+	void append(const QByteArray &b) {
+		Q_ASSERT(b.size() <= SIZE);
+		memcpy(data, b.constData(), b.size());
+		size = b.size();
+	}
+	bool startsWith(const QByteArray &b) const {
+		return b.isEmpty() ||
+			(b.size() <= size && std::memcmp(data, b.constData(), b.size()) == 0);
+	}
+	QByteArray toByteArray() const {
+		Q_ASSERT(size <= ulen);
+		return QByteArray::fromRawData(static_cast<const char*>(data), size);
+	}
+
+	operator QByteArray() const {
+		return toByteArray();
+	}
+private:
+	char buff[SIZE];
+};
+
 class DbEnvPrivate
 {
 public:
@@ -44,14 +75,23 @@ public:
 		DB* db = nullptr;
 	};
 
+	struct Seq {
+		DB_SEQUENCE* seq = nullptr;
+		QLatin1String key;
+		int dbindex = 0;
+		db_seq_t start = 0;
+	};
+
 	void init();
 	DB* db(int idx);
+	DB_SEQUENCE* seq(int idx);
 
 	DB_ENV* m_env = nullptr;
 	//DB* m_fs = nullptr;
 	//DB* m_paths = nullptr;
 	//int m_numops = 0;
 	QMap<int, Db> dbs;
+	QMap<int, Seq> _seq;
 };
 
 void DbEnvPrivate::init()
@@ -75,6 +115,31 @@ DB *DbEnvPrivate::db(int idx)
 		CHECK_RET(ret);
 	}
 	return dbs[idx].db;
+}
+
+DB_SEQUENCE *DbEnvPrivate::seq(int idx)
+{
+	if (!_seq.contains(idx)) {
+		dbCritical() << "Seq with id" << idx << "is not registered";
+		return nullptr;
+	}
+	if (!_seq[idx].seq) {
+		dbInfo() << "Open seqence" << dbs[idx].name;
+		DB* d = db(_seq[idx].dbindex);
+		if (!d) {
+			return nullptr;
+		}
+		int ret = db_sequence_create(&_seq[idx].seq, d, 0);
+		CHECK_RET(ret);
+		if (_seq[idx].start) {
+			ret = _seq[idx].seq->initial_value(_seq[idx].seq, _seq[idx].start);
+			CHECK_RET(ret);
+		}
+		QBT k(QByteArray::fromRawData(_seq[idx].key.data(), _seq[idx].key.size()));
+		ret = _seq[idx].seq->open(_seq[idx].seq, NULL, &k, DB_CREATE);
+		CHECK_RET(ret);
+	}
+	return _seq[idx].seq;
 }
 
 DbEnv::DbEnv()
@@ -104,23 +169,25 @@ void DbEnv::open(const QString &path)
 							*/
 }
 
-void DbEnv::addDb(int index, const char* name)
+void DbEnv::registerDb(int index, const char* name)
 {
 	Q_D(DbEnv);
 	d->dbs[index].name = QLatin1String(name);
 }
 
+void DbEnv::registerSequence(int index, int db, const char *key, int start)
+{
+	Q_D(DbEnv);
+	d->_seq[index].dbindex = db;
+	d->_seq[index].key = QLatin1String(key);
+	d->_seq[index].start = start;
+}
+
 QByteArray DbEnv::get(int db, const QByteArray &key, bool req)
 {
 	Q_D(DbEnv);
-	QByteArray ret;
-	ret.resize(100*1024);
 	QBT kk(key);
-	DBT dd;
-	memset(&dd, 0, sizeof(dd));
-	dd.data = ret.data();
-	dd.ulen = ret.size();
-	dd.flags = DB_DBT_USERMEM;
+	BBT<10*1024> dd;
 	DB* _db = d->db(db);
 	Q_CHECK_PTR(_db);
 	int r2 = _db->get(_db, NULL, &kk, &dd, 0);
@@ -128,13 +195,13 @@ QByteArray DbEnv::get(int db, const QByteArray &key, bool req)
 		return QByteArray();
 	}
 	CHECK_RET(r2);
-	ret.resize(dd.size);
-	return ret;
+	return dd;
 }
 
 void DbEnv::put(int db, const QByteArray &key, const QByteArray &val)
 {
 	Q_D(DbEnv);
+	dbInfo() << "Put" << key << "to db with" << val.size();
 	QBT k(key), v(val);
 	DB* _db = d->db(db);
 	Q_CHECK_PTR(_db);
@@ -145,11 +212,19 @@ void DbEnv::put(int db, const QByteArray &key, const QByteArray &val)
 void DbEnv::close()
 {
 	Q_D(DbEnv);
-	for (int i=0;i < 2;++i) {
-		if (d->dbs[i].db) {
-			dbInfo() << "Close database" << d->dbs[i].name;
-			int ret = d->dbs[i].db->close(d->dbs[i].db, 0);
-			d->dbs[i].db = nullptr;
+	for (auto it=d->_seq.begin();it != d->_seq.end();++it) {
+		if (it->seq) {
+			dbInfo() << "Close sequence" << it->key;
+			int ret = it->seq->close(it->seq, 0);
+			it->seq = nullptr;
+			CHECK_RET(ret);
+		}
+	}
+	for (auto it=d->dbs.begin();it != d->dbs.end();++it) {
+		if (it->db) {
+			dbInfo() << "Close database" << it->name;
+			int ret = it->db->close(it->db, 0);
+			it->db = nullptr;
 			CHECK_RET(ret);
 		}
 	}
@@ -172,7 +247,7 @@ void DbEnv::flush()
 	}
 }
 
-void DbEnv::enumerate(int db, DbEnv::KeyEnumFunc ef)
+void DbEnv::enumerate(int db, DbEnv::KeyDataEnumFunc ef)
 {
 	Q_D(DbEnv);
 	DB* _db = d->db(db);
@@ -180,26 +255,86 @@ void DbEnv::enumerate(int db, DbEnv::KeyEnumFunc ef)
 	DBC *cursorp;
 	int ret = _db->cursor(_db, nullptr, &cursorp, 0);
 	CHECK_RET(ret);
-	DBT key, data;
-	char buff1[1024];
-	char buff2[2048];
-	memset(&key, 0 , sizeof(key));
-	key.data = buff1;
-	key.ulen = sizeof(buff1);
-	key.flags = DB_DBT_USERMEM;
-	memset(&data, 0, sizeof(data));
-	data.data = buff2;
-	data.ulen = sizeof(buff2);
-	data.flags = DB_DBT_USERMEM;
+	BBT<1024> key;
+	BBT<2048> data;
 	// Iterate over the database, retrieving each record in turn.
 	while ((ret = cursorp->get(cursorp, &key, &data, DB_NEXT)) == 0) {
 		// Do interesting things with the Dbts here.
-		ef(baFromData(key), baFromData(data));
+		ef(key, data);
 	}
 	if (ret != DB_NOTFOUND) {
 		_db->err(_db, ret, "Enumerate cursor return error");
 	}
 	cursorp->close(cursorp);
+}
+
+void DbEnv::search(int db, const QByteArray &key, DbEnv::KeyDataEnumFunc ef)
+{
+	Q_D(DbEnv);
+	DB* _db = d->db(db);
+	Q_CHECK_PTR(_db);
+	DBC *cursorp;
+	int ret = _db->cursor(_db, nullptr, &cursorp, 0);
+	CHECK_RET(ret);
+	BBT<1024> key2;
+	BBT<2048> data;
+	key2.append(key);
+	// Iterate over the database, retrieving each record in turn.
+	uint f = DB_SET_RANGE;
+	while ((ret = cursorp->get(cursorp, &key2, &data, f)) == 0) {
+		if (!key2.startsWith(key)) {
+			ret = DB_NOTFOUND;
+			break;
+		}
+		// Do interesting things with the Dbts here.
+		ef(key2, data);
+		f = DB_NEXT;
+	}
+	if (ret != DB_NOTFOUND) {
+		_db->err(_db, ret, "Enumerate cursor return error");
+	}
+	cursorp->close(cursorp);
+}
+
+int DbEnv::allkeys(int db, int left, DbEnv::KeyEnumFunc ef)
+{
+	Q_D(DbEnv);
+	DB* _db = d->db(db);
+	Q_CHECK_PTR(_db);
+	DBC *cursorp;
+	int ret = _db->cursor(_db, nullptr, &cursorp, 0);
+	CHECK_RET(ret);
+	//QSet<QByteArray> aa;
+	BBT<1024> key;
+	BBT<2048> data;
+	QByteArray last;
+	// Iterate over the database, retrieving each record in turn.
+	int cnt = 0;
+	while ((ret = cursorp->get(cursorp, &key, &data, DB_NEXT)) == 0) {
+		cnt++;
+		// Do interesting things with the Dbts here.
+		QByteArray k = key.toByteArray().left(left);
+		if (k != last) {
+			ef(k);
+			last = k;
+		}
+	}
+	if (ret != DB_NOTFOUND) {
+		_db->err(_db, ret, "Enumerate cursor return error");
+	}
+	cursorp->close(cursorp);
+	return cnt;
+}
+
+int DbEnv::seq(int index)
+{
+	Q_D(DbEnv);
+	DB_SEQUENCE* s = d->seq(index);
+	Q_CHECK_PTR(s);
+	db_seq_t ss = 0;
+	int ret = s->get(s, NULL, 1, &ss, 0);
+	CHECK_RET(ret);
+	return ss;
 }
 
 void DbEnv::printStat(int db)
