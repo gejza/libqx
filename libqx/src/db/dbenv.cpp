@@ -156,6 +156,7 @@ DbEnv::~DbEnv()
 void DbEnv::open(const QString &path)
 {
 	Q_D(DbEnv);
+	dbInfo() << "Open database env" << path;
 	int ret = d->m_env->open(d->m_env, path.toLatin1().constData(), DB_CREATE | DB_INIT_MPOOL, 0);
 	CHECK_RET(ret)
 	/*ret = db_create(&m_fs, m_env, 0);
