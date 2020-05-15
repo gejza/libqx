@@ -153,7 +153,7 @@ DbEnv::~DbEnv()
 	dbInfo() << "Destroy db";
 }
 
-void DbEnv::open(const QString &path)
+bool DbEnv::open(const QString &path)
 {
 	Q_D(DbEnv);
 	dbInfo() << "Open database env" << path;
@@ -168,6 +168,7 @@ void DbEnv::open(const QString &path)
 	ret = m_paths->open(m_paths, NULL, "index.db", NULL, DB_BTREE, DB_CREATE, 0);
 	CHECK_RET(ret);
 							*/
+	return ret == 0;
 }
 
 void DbEnv::registerDb(int index, const char* name)

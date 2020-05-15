@@ -34,7 +34,7 @@ public:
 
 	DbEnv();
 	virtual ~DbEnv();
-	void open(const QString& path);
+	bool open(const QString& path);
 	void registerDb(int index, const char *name);
 	void registerSequence(int index, int db, const char *key, int start);
 
