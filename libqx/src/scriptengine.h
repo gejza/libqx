@@ -17,6 +17,8 @@ class LIBQX_EXPORT ScriptEngine : public QObject
 	using Super = QObject;
 public:
 	explicit ScriptEngine(QObject *parent = nullptr);
+	~ScriptEngine() override;
+	static ScriptEngine* instance();
 
 	ScriptModule *module() const {return m_module;}
 	QJSEngine *engine() const {return m_engine;}
@@ -30,6 +32,9 @@ public:
 	bool checkError(QJSValue value, const QString &program = QString());
 	void throwError(const QString &message);
 
+	void registerPlugins();
+protected:
+	static ScriptEngine* self;
 private:
 	QJSEngine* m_engine = nullptr;
 	ScriptModule* m_module = nullptr;

@@ -1,4 +1,5 @@
 HEADERS += \
+    $$PWD/console.h \
     $$PWD/libqx_global.h \
     $$PWD/log.h \
     $$PWD/plugin.h \
@@ -8,6 +9,7 @@ HEADERS += \
     $$PWD/utils.h
 
 SOURCES += \
+    $$PWD/console.cpp \
     $$PWD/log.cpp \
     $$PWD/plugin.cpp \
     $$PWD/pluginmanager.cpp \

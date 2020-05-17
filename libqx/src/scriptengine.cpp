@@ -1,6 +1,7 @@
 #include "scriptengine.h"
 #include "scriptmodule.h"
 #include "log.h"
+#include "pluginmanager.h"
 
 #include <QCoreApplication>
 #include <QFile>
@@ -9,14 +10,33 @@
 
 namespace qx {
 
+ScriptEngine* ScriptEngine::self = nullptr;
+
 ScriptEngine::ScriptEngine(QObject *parent)
 	: Super(parent)
 {
+	Q_ASSERT(self == nullptr);
+	self = this;
 	m_engine = new QJSEngine(this);
 	m_module = new ScriptModule(this);
 	registerObject(QStringLiteral("core"), m_module);
 	registerObject(QStringLiteral("app"), QCoreApplication::instance());
 	registerObject(QStringLiteral("eng"), this);
+	registerPlugins();
+}
+
+ScriptEngine::~ScriptEngine()
+{
+	Q_ASSERT(self == this);
+	self = nullptr;
+}
+
+ScriptEngine *ScriptEngine::instance()
+{
+	if (!self) {
+		new ScriptEngine(QCoreApplication::instance());
+	}
+	return self;
 }
 
 QJSValue ScriptEngine::evaluate(const QString &program,
@@ -49,6 +69,7 @@ QJSValue ScriptEngine::evaluateFile(const QString &fileName)
 
 void ScriptEngine::registerObject(const QString &name, QObject *obj)
 {
+	jsInfo() << "Registering object" << name << obj;
 	QJSValue globalObject = m_engine->globalObject();
 	globalObject.setProperty(name, m_engine->newQObject(obj));
 }
@@ -82,6 +103,7 @@ bool ScriptEngine::checkError(QJSValue value, const QString &program)
 				.arg(errorString);
 	}
 
+	jsWarning() << errorString;
 	m_module->error(errorString);
 	return true;
 }
@@ -93,6 +115,15 @@ void ScriptEngine::throwError(const QString &message)
 #else
 	engine()->throwError(message);
 #endif
+}
+
+void ScriptEngine::registerPlugins()
+{
+	for (auto it=PluginManager::begin();it != PluginManager::end();++it) {
+		if (!it->object->objectName().isEmpty()) {
+			registerObject(it->object->objectName(), it->object);
+		}
+	}
 }
 
 } // namespace qx
