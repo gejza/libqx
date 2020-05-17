@@ -220,7 +220,7 @@ void ScriptEngine::runCmd(const QString &cmd)
 
 QStringList ScriptEngine::complete(const QString &cmd, QString &prefix)
 {
-	prefix = cmd;
+	/*prefix = cmd;
 	QStringList ret;
 	for (QString c : Log::catNames()) {
 		if (prefix.isEmpty() || c.startsWith(prefix)) {
@@ -228,10 +228,9 @@ QStringList ScriptEngine::complete(const QString &cmd, QString &prefix)
 		}
 	}
 	return ret;
+	*/
 
-
-	/*
-	QStringList paths = cmd.split(QDir::separator(), Qt::KeepEmptyParts);
+	/*QStringList paths = cmd.split(QDir::separator(), Qt::KeepEmptyParts);
 	if (cmd.startsWith(QDir::separator())) {
 		paths[0] = QDir::root().absolutePath();
 	}
