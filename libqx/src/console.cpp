@@ -1,4 +1,5 @@
 #include "console.h"
+#include "scriptengine.h"
 #include <QSocketNotifier>
 #include <QTextStream>
 #include <QDebug>
@@ -7,6 +8,7 @@
 #include <termios.h>
 #include <iostream>
 #include <QCoreApplication>
+#include <QFile>
 
 namespace qx {
 
@@ -41,10 +43,80 @@ char getch(void)
 	return getchar();
 }
 
+TermOut::TermOut(FILE *fileHandle)
+	: Super(fileHandle)
+{
+
+}
+
+TermOut &TermOut::esc(char c, int n)
+{
+	*this << "\033[";
+	if (n != -1) {
+		*this << QString::number(n);
+	}
+	*this << c;
+	return *this;
+}
+
+//template<typename ...Ts>
+//Cmd::ExecFunc exc_f(std::function<int(Ts...)>& fnc)
+//{
+//	return [fnc](const QStringList&) -> int {
+//		return fnc();
+//	};
+//}
+
+int numsame(const QString& s1, const QString& s2, int max = 100) {
+	int i=0;
+	while (i < max && i < s1.size() && i < s2.size()) {
+		if (s1.at(i) != s2.at(i)) {
+			return i;
+		}
+		i++;
+	}
+	return i;
+}
+
+QString sharedprefix(const QStringList& sl)
+{
+	QString p = sl.value(0);
+	for (int i=1;i < sl.count() && !p.isEmpty();++i) {
+		int pi = numsame(p, sl.value(i));
+		p.resize(pi);
+	}
+	return p;
+}
+
+//Cmd::Cmd(const QString &name)
+//{
+//	this->name = name;
+//}
+
+Console* __con = nullptr;
+
 Console::Console(QObject *parent)
 	: Super(parent)
 {
+	__con = this;
 	m_prompt = "> ";
+
+	auto* hlp_cmd = new Cmd2();
+	hlp_cmd->name = "help";
+	hlp_cmd->description = tr("Show help");
+	hlp_cmd->execfnc = [this](const QStringList&) {
+		showHelp();
+		return 1;
+	};
+	ScriptEngine::instance()->addCmd(hlp_cmd);
+	auto* title_cmd = new Cmd2();
+	title_cmd->name = "title";
+	title_cmd->description = tr("Set window title");
+	title_cmd->execfnc = [this](const QStringList& args) {
+		setWindowTitle(args.value(0));
+		return QVariant();
+	};
+	ScriptEngine::instance()->addCmd(title_cmd);
 }
 
 Console::~Console()
@@ -68,6 +140,23 @@ void Console::grabInput()
 	m_inputNotifier = new QSocketNotifier(STDIN_FILENO, QSocketNotifier::Read, this);
 	connect(m_inputNotifier, &QSocketNotifier::activated, this, &Console::onNotify);
 	m_inputNotifier->setEnabled(true);
+
+	QFile* fo = new QFile("/home/gejza/.bash_history", this);
+	if (!fo->open(QIODevice::ReadWrite|QIODevice::Text)) {
+		qWarning() << fo->errorString();
+		delete fo;
+	}
+	else {
+		m_historyFile = fo;
+		while (1) {
+			QByteArray l = m_historyFile->readLine();
+			if (l.isEmpty()) {
+				break;
+			}
+			m_history.append(QString::fromUtf8(l).trimmed());
+		}
+		m_historyPos = m_history.size();
+	}
 }
 
 void Console::process()
@@ -76,121 +165,211 @@ void Console::process()
 		QMetaObject::invokeMethod(QCoreApplication::instance(), "quit", Qt::QueuedConnection );
 	}
 	else {
-		showPrompt();
+		showPrompt(true);
 	}
 }
 
-void Console::exec(const QString &cmd)
+bool Console::lock()
 {
-
-	setWindowTitle(m_cmd);
-	out() << "Run cmd:" << m_cmd << '\n';
-
+	return !__con || __con->hidePrompt();
 }
 
-QTextStream &Console::err()
+void Console::unlock()
 {
-	static QTextStream qerr(stderr);
+	if (__con) {
+		__con->showPrompt();
+	}
+}
+
+void Console::showHelp()
+{
+	bool pr = hidePrompt();
+	ScriptEngine::instance()->help(out());
+	showPrompt(pr);
+	out().flush();
+}
+
+TermOut &Console::err()
+{
+	if (::isatty(fileno(stderr))) {
+		return out();
+	}
+	static TermOut qerr(stderr);
 	return qerr;
 }
 
-QTextStream& Console::out()
+TermOut& Console::out()
 {
-	static QTextStream o(stdout);
+	static TermOut o(stdout);
 	return o;
 }
 
 void Console::setWindowTitle(const QString &title)
 {
+	m_windowTitle = title;
 	QTextStream qout(stdout);
 	qout << "\x1b]0;" << title << "\x07";
 }
 
-void Console::onNotify()
+void Console::addInputData(const char *c, size_t n)
 {
-	//qInfo() << "On notify";
-	//QTextStream qerr(stderr);
-	//qerr << str << '\n';
-	char buff[32];
-	ssize_t n = ::read(STDIN_FILENO, buff, sizeof(buff));
-	Q_ASSERT(n > 0);
-	if (n > 1) {
-		Q_ASSERT(n == 3);
-		if (buff[2] == 65) {
-			moveHistory(-1);
+	while (n > 0) {
+		if (c[0] == '\033') {
+			if (n >= 3 && c[1] == '[') {
+				c += 2;
+				n -= 2;
+				int num = 0;
+				while (n > 0 && QChar::isDigit(*c)) {
+					num = num * 10 + (*c - '0');
+					c++; n--;
+				}
+				if (!n) {
+					return;
+				}
+				char cc = *c;
+				c++; n--;
+				onEscSeq(cc, num);
+				continue;
+			}
+			out() << "<";
+			while (n > 0) {
+				if (QChar::isPrint(*c)) {
+					out() << *c;
+				}
+				else {
+					out() << QString("\\%1").arg(*c);
+				}
+				c++; n--;
+			}
+			out() << ">";
 			return;
 		}
-		if (buff[2] == 66) {
-			moveHistory(1);
-			return;
+		char cc = *c;
+		c++; n--;
+		if (cc == 4) {
+			hidePrompt();
+			QMetaObject::invokeMethod(QCoreApplication::instance(), "quit", Qt::QueuedConnection );
+			continue;
 		}
-		if (buff[2] == 67 || buff[2] == 68) {
-			out() << QByteArray(buff, 3);
-			out().flush();
-			return;
+		if (cc == '\n') {
+			runCmd();
+			continue;
 		}
+		if (cc == '\t') {
+			onTab();
+			continue;
 
-		hidePrompt();
-		out() << "read" << (int)buff[2] << '\n';
-		out().flush();
-		showPrompt();
-		return;
+		}
+		m_tabPressed = 0;
+		addChar(cc);
 	}
-	if (buff[0] == '\n') {
-		runCmd();
-		return;
-	}
-	if (buff[0] == 4) {
-		hidePrompt();
-		QMetaObject::invokeMethod(QCoreApplication::instance(), "quit", Qt::QueuedConnection );
-		return;
-	}
-	addChar(buff[0]);
-	return;
-	//emit onCmd(cc);
-
-	/*QByteArray d;
-	while (std::cin.rdbuf()->in_avail() > 0) {
-		char cc;
-		std::cin.get(cc);
-		d.append(cc);
-	}
-	*/
-	/*
-
-	while (std::cin.rdbuf()->in_avail()) {
-	}*/
-
-	//while (std::cin.eof())
-	//std::cin.get()
-	//char buff[256];
-	//size_t ret = ::fread(buff, 1, 256, stdin);
-	//QByteArray d(buff, ret);
-
-	//QTextStream in(stdin);
-	//std::cin.rdbuf()->in_avail();
-	//QString d = in.readAll();
-	//qInfo() << "::" << cc;
 }
 
-void Console::showPrompt()
+void Console::onTab()
 {
+	m_tabPressed++;
+	QString pref;
+	QStringList pp = ScriptEngine::instance()->complete(m_cmd, pref);
+	if (pp.isEmpty()) {
+		return;
+	}
+	QString mp = sharedprefix(pp);
+	if (mp.size() > pref.size()) {
+		mp.remove(0, pref.size());
+		m_cmd.append(mp);
+		m_cursorPos++;
+		if (m_prompted) {
+			out() << mp;
+			out().flush();
+		}
+		m_tabPressed = 0;
+		return;
+	}
+	if (m_tabPressed >= 2) {
+		hidePrompt();
+		out() << pp.join(' ') << '\n';
+		showPrompt();
+		m_tabPressed = 0;
+	}
+}
+
+void Console::onNotify()
+{
+	char buff[32];
+	ssize_t n = ::read(STDIN_FILENO, buff, sizeof(buff));
+	addInputData(buff, n);
+}
+
+void Console::onEscSeq(char c, int n)
+{
+	if (c == 'A') {
+		moveHistory(-1);
+		return;
+	}
+	if (c == 'B') {
+		moveHistory(1);
+		return;
+	}
+	if (c == 'D') {
+		out().esc('G', m_prompt.size()+1);
+		out().flush();
+		return;
+	}
+	if (c == 'C') {
+		out().esc(c);
+		out().flush();
+		return;
+	}
+
+	//hidePrompt();
+	out() << '<' << (int)c << '>';
+	out().flush();
+}
+
+void Console::showPrompt(bool show)
+{
+	if (m_prompted == show) {
+		return;
+	}
 	Q_ASSERT(m_prompted == false);
-	out() << m_prompt << m_cmd;
+	out() << "\033[32;5m" << m_prompt << "\033[0m\033[1m" << m_cmd;
 	out().flush();
 	m_prompted = true;
 }
 
-void Console::hidePrompt()
+bool Console::hidePrompt(bool norem)
 {
-	Q_ASSERT(m_prompted == true);
-	out() << "\r\033[K";
+	if (!m_prompted) {
+		return false;
+	}
+	out() << "\033[0m";
+	if (norem) {
+		out() << '\n';
+	}
+	else {
+		out() << "\r";
+		out().esc('K');
+	}
+	out().flush();
 	m_prompted = false;
+	return true;
 }
 
 void Console::addChar(char c)
 {
+	if (c == 127) {
+		if (!m_cmd.isEmpty()) {
+			m_cmd.resize(m_cmd.size()-1);
+			m_cursorPos--;
+			if (m_prompted) {
+				out().esc('D').esc('K');
+				out().flush();
+			}
+		}
+		return;
+	}
 	m_cmd.append(QChar(c));
+	m_cursorPos++;
 	if (m_prompted) {
 		out() << c;
 		out().flush();
@@ -201,18 +380,20 @@ void Console::addChar(char c)
 void Console::runCmd()
 {
 	if (m_cmd.isEmpty()) {
+		hidePrompt(true);
+		showPrompt();
 		return;
 	}
-	if (m_cmd == "up") {
-		out() << "\033[2A\033[K";
-		out().flush();
-		return;
-	}
-	hidePrompt();
+	hidePrompt(true);
 	m_history.append(m_cmd);
-	exec(m_cmd);
+	ScriptEngine::instance()->runCmd(m_cmd);
+	if (m_historyFile) {
+		m_historyFile->write(m_cmd.toUtf8());
+		m_historyFile->write("\n", 1);
+	}
 	m_historyPos = m_history.size();
 	m_cmd.clear();
+	m_cursorPos = 0;
 	showPrompt();
 }
 

@@ -35,6 +35,9 @@ void PluginManager::addObject(QObject *object, const QString& fileName)
 
 void PluginManager::loadPlugins(const QString& pluginsdir)
 {
+	for (auto* o : qx::PluginManager::objects<qx::Plugin>()) {
+		o->initialize();
+	}
 	QDir dir;
 	if (QDir::isAbsolutePath(pluginsdir)) {
 		dir.setPath(pluginsdir);

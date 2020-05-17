@@ -1,8 +1,11 @@
+#include "console.h"
 #include "log.h"
 
 #include <QDir>
 
 #include <QCoreApplication>
+#include <QDateTime>
+#include <QElapsedTimer>
 #include <QLoggingCategory>
 #include <chrono>
 #include <cstdio>
@@ -20,15 +23,39 @@ Log::Log()
 
 QLoggingCategory::CategoryFilter oldCategoryFilter;
 
+int toprior(QtMsgType type)
+{
+	switch (type) {
+	case QtInfoMsg: return 1;
+	case QtWarningMsg: return 2;
+	case QtCriticalMsg: return 3;
+	case QtFatalMsg: return 4;
+	default:
+		 return 0;
+	};
+}
+
+QtMsgType isless(QtMsgType t1, QtMsgType t2)
+{
+	return toprior(t1) < toprior(t2) ? t2 : t1;
+}
+
 void myCategoryFilter(QLoggingCategory *category)
 {
+	QtMsgType lvl = isless(__log->min, __log->cats.value(category->categoryName(), QtDebugMsg));
+	category->setEnabled(QtDebugMsg, isless(lvl, QtDebugMsg) == QtDebugMsg);
+	category->setEnabled(QtInfoMsg, isless(lvl, QtInfoMsg) == QtInfoMsg);
+//	category->setEnabled(QtWarningMsg, isless(lvl, QtWarningMsg) == QtWarningMsg);
+//	category->setEnabled(QtCriticalMsg, isless(lvl, QtCriticalMsg) == QtCriticalMsg);
+//	category->setEnabled(QtFatalMsg, isless(lvl, QtFatalMsg) == QtFatalMsg);
+	__log->cats.insert(category->categoryName(), QtDebugMsg);
 	// configure driver.usb category here, otherwise forward to to default filter.
-	if (qstrcmp(category->categoryName(), "qx.net") == 0) {
-		category->setEnabled(QtDebugMsg, true);
-	}
-	else if (oldCategoryFilter) {
-		oldCategoryFilter(category);
-	}
+//	if (qstrcmp(category->categoryName(), "qx.net") == 0) {
+//		category->setEnabled(QtDebugMsg, true);
+//	}
+//	else if (oldCategoryFilter) {
+//		oldCategoryFilter(category);
+//	}
 }
 
 //#if !defined(QT_NO_INFO_OUTPUT)
@@ -39,9 +66,62 @@ void myCategoryFilter(QLoggingCategory *category)
 //#  define qCInfo(category, ...) QT_NO_QDEBUG_MACRO()
 //#endif
 
+enum TTYColor {Black=0, Red, Green, Brown, Blue, Magenta, Cyan, LightGray,
+			   Gray, LightRed, LightGreen, Yellow, LightBlue, LightMagenta, LightCyan, White};
+
+void necrolog(QtMsgType type, const QMessageLogContext &context, const QString &msg)
+{
+//	if (context.category) {
+//		QtMsgType t2 = __log->min;
+//		if (toprior(type) < toprior(__log->min)) {
+//			return;
+//		}
+//		QtMsgType ml = __log->cats.value(context.category, QtWarningMsg);
+//		if (toprior(type) < toprior(ml)) {
+//			return;
+//		}
+//	}
+	bool old = Console::lock();
+	QElapsedTimer nn;
+	nn.start();
+	qint64 ms = nn.msecsSinceReference();
+	//<< QDateTime::currentDateTime().toString("h:mm:ss.zzz");
+	Console::out() << "\033[32m" << QString::asprintf("%6d.%03d", uint(ms / 1000), uint(ms % 1000));
+	if (context.file) {
+		Console::out() << "\033[33m" << '[' << context.file << ':' << context.line << ']';
+	}
+	if (context.category) {
+		Console::out() << "\033[1;37m" << '(' << context.category << ')';
+	}
+	switch (type) {
+	case QtDebugMsg:
+		Console::out() << "\033[37m|D|";
+		break;
+	case QtInfoMsg:
+		Console::out() << "\033[1;36m|I|";
+		break;
+	case QtWarningMsg:
+		Console::out() << "\033[1;35m|W|";
+		break;
+	case QtCriticalMsg:
+		Console::out() << "\033[1;31m|E|";
+		break;
+	case QtFatalMsg:
+		Console::out() << "\033[1;31m|F|";
+		break;
+	}
+	Console::out() << ' ';
+	Console::out() << msg;
+	Console::out() << "\033[0m\n";
+	Console::out().flush();
+	if (old) {
+		Console::unlock();
+	}
+}
+
 void Log::init()
 {
-
+	/*
 	qSetMessagePattern("\033[32m%{time h:mm:ss.zzz}"
 					   "%{if-category}\033[32m %{category}:%{endif} "
 					   "%{if-debug}\033[34m%{function}%{endif}"
@@ -49,17 +129,25 @@ void Log::init()
 					   "%{if-critical}\033[31m%{backtrace depth=3}%{endif}"
 					   "%{if-fatal}\033[31m%{backtrace depth=3}%{endif}"
 					   "\033[0m %{message}"
-					   " \e[33m%{function}");
-	//qInstallMessageHandler(qx::Log::debugHandler);
-	//oldCategoryFilter = QLoggingCategory::installFilter(myCategoryFilter);
+					   " \e[33m%{function}\033[0m");
+	*/
+	qInstallMessageHandler(necrolog);
+	oldCategoryFilter = QLoggingCategory::installFilter(myCategoryFilter);
 	//QLoggingCategory category("driver.usb");
 	//QMessageLogger(QT_MESSAGELOG_FILE, QT_MESSAGELOG_LINE, QT_MESSAGELOG_FUNC, category().categoryName()).info(category).verbosity(5)
 	//		<< "test1";
 
 }
 
+Log* Log::instance()
+{
+	return __log;
+}
+
 void myMessageOutput(QtMsgType type, const QMessageLogContext &context, const QString &msg)
 {
+
+
 	QByteArray localMsg = msg.toLocal8Bit();
 	const char *file = context.file ? context.file : "";
 	const char *function = context.function ? context.function : "";
@@ -81,6 +169,8 @@ void myMessageOutput(QtMsgType type, const QMessageLogContext &context, const QS
 		fprintf(stderr, "Fatal: %s (%s:%u, %s)\n", localMsg.constData(), file, context.line, function);
 		break;
 	}
+
+
 }
 
 const char* Log::typeToString(QtMsgType type) {
@@ -98,6 +188,17 @@ const char* Log::typeToString(QtMsgType type) {
 	default:
 	  return "FATAL (terminating application)";
   }
+}
+
+QStringList Log::catNames()
+{
+	return __log->cats.keys();
+}
+
+void Log::setFilter(QtMsgType type)
+{
+	min = type;
+	oldCategoryFilter = QLoggingCategory::installFilter(myCategoryFilter);
 }
 
 void Log::debugHandler(QtMsgType type, const QMessageLogContext& ctx, const QString& message) {

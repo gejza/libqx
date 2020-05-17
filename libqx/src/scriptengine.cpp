@@ -2,11 +2,18 @@
 #include "scriptmodule.h"
 #include "log.h"
 #include "pluginmanager.h"
+#include "console.h"
+#include "vm.h"
 
 #include <QCoreApplication>
+#include <QDir>
 #include <QFile>
 #include <QJSEngine>
 #include <QJSValueIterator>
+#include <QJsonValue>
+#include <QStack>
+
+#include <cmath>
 
 namespace qx {
 
@@ -15,6 +22,7 @@ ScriptEngine* ScriptEngine::self = nullptr;
 ScriptEngine::ScriptEngine(QObject *parent)
 	: Super(parent)
 {
+	m_objs.ref.ref();
 	Q_ASSERT(self == nullptr);
 	self = this;
 	m_engine = new QJSEngine(this);
@@ -67,11 +75,26 @@ QJSValue ScriptEngine::evaluateFile(const QString &fileName)
 	return evaluate(QString::fromUtf8(bytes), fileName);
 }
 
+void ScriptEngine::addCmd(ObjRef cmd)
+{
+	m_objs.objs.insert(cmd->displayName(), cmd);
+}
+
+Cmd2* ScriptEngine::addCmd(const QString &name, Cmd2::ExecFunc fnc)
+{
+	auto* nc = new Cmd2();
+	nc->name = name;
+	nc->execfnc = fnc;
+	addCmd(nc);
+	return nc;
+}
+
 void ScriptEngine::registerObject(const QString &name, QObject *obj)
 {
 	jsInfo() << "Registering object" << name << obj;
 	QJSValue globalObject = m_engine->globalObject();
 	globalObject.setProperty(name, m_engine->newQObject(obj));
+	m_objs.objs.insert(name, ObjRef::fromObject(obj));
 }
 
 bool ScriptEngine::checkError(QJSValue value, const QString &program)
@@ -124,6 +147,115 @@ void ScriptEngine::registerPlugins()
 			registerObject(it->object->objectName(), it->object);
 		}
 	}
+}
+
+void ScriptEngine::help(QTextStream &out) const
+{
+//	for (auto it=m_cmds.begin();it != m_cmds.end();++it) {
+//		if (it->flags & Cmd::HiddenFromHelp) {
+//			continue;
+//		}
+//		out << it->name << it->description << '\n';
+//	}
+	if (!m_objs.objs.isEmpty()) {
+		out << "Objects:" << '\n';
+	}
+	for (auto it=m_objs.objs.begin();it != m_objs.objs.end();++it) {
+		out << it.key() << " = " << it.value()->displayName() << '\n';
+	}
+	out << "Javascript:" << "\n";
+	QJSValue v = ScriptEngine::instance()->engine()->globalObject();
+	QJSValueIterator it(v);
+	while (it.hasNext()) {
+		it.next();
+		if (it.name() == "chapters") {
+			continue;
+		}
+		//str.append("<div style='color:lightblue'>");
+		QString str;
+		str.append(it.name());
+		str.append(" = ");
+		str.append(it.value().toString());
+		//str.append("</div>\n");
+		out << str << '\n';
+	}
+}
+
+void ScriptEngine::runCmd(const QString &cmd)
+{
+	/*
+	Runner r;
+	r.run(cmd);
+	if (r.num.size() == 1) {
+		Console::out() << r.num.pop() << '\n';
+	}
+	else {
+		Console::out() << r.num.toList().join(',') << '\n';
+	}
+	return;
+	*/
+	QStringList args = cmd.split(' ', QString::SkipEmptyParts);
+//	int f = findCommand(args.value(0));
+//	if (f >= 0) {
+//		Q_ASSERT(m_cmds.at(f).exec);
+//		m_cmds.at(f).exec(args.mid(1));
+//		return;
+//	}
+	ObjRef ref = m_objs.findChild(args.value(0).split('.'));
+	if (!ref.isError()) {
+		Console::out() << ref->exec(args.mid(1)).toString() << '\n';
+		return;
+	}
+	else {
+		Console::err() << ref->displayName() << '\n';
+	}
+//	auto* qo = findObject(cmd.split('.'), nullptr);
+//	if (qo) {
+//		out() << dump_var(QVariant::fromValue(qo)) << '\n';
+//		return;
+//	}
+	QJSValue ret = ScriptEngine::instance()->evaluate(cmd);
+	Console::out() << "ret:" << ret.toString() << '\n';
+}
+
+QStringList ScriptEngine::complete(const QString &cmd, QString &prefix)
+{
+	prefix = cmd;
+	QStringList ret;
+	for (QString c : Log::catNames()) {
+		if (prefix.isEmpty() || c.startsWith(prefix)) {
+			ret << c;
+		}
+	}
+	return ret;
+
+
+	/*
+	QStringList paths = cmd.split(QDir::separator(), Qt::KeepEmptyParts);
+	if (cmd.startsWith(QDir::separator())) {
+		paths[0] = QDir::root().absolutePath();
+	}
+	if (paths.isEmpty()) {
+		return QStringList();
+	}
+	QDir d = QDir::current();
+	while (paths.size() > 1) {
+		if (!d.cd(paths.value(0))) {
+			return QStringList();
+		}
+		paths.removeFirst();
+	}
+	prefix = paths.value(0);
+	return d.entryList(QStringList{QString("%1*").arg(prefix)}, QDir::AllEntries|QDir::NoDotAndDotDot);
+	*/
+	QStringList sl = cmd.split('.', QString::KeepEmptyParts);
+	prefix = sl.value(sl.size()-1);
+	sl.removeLast();
+	ObjRef r = m_objs.findChild(sl);
+	if (!r.isError()) {
+		return r->ls(prefix);
+	}
+	return ObjRef::fromJsValue(m_engine->globalObject())->findChild(sl)->ls(prefix);
 }
 
 } // namespace qx

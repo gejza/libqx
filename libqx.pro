@@ -5,6 +5,7 @@ TEMPLATE = subdirs
 SUBDIRS += \
     libqx \
 	libqxwidgets \
+	tests \
 
 
 
