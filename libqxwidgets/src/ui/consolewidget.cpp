@@ -4,6 +4,7 @@
 #include <qx/scriptmodule.h>
 
 #include <QBoxLayout>
+#include <QElapsedTimer>
 #include <QJSEngine>
 #include <QJSValue>
 #include <QJSValueIterator>
@@ -67,6 +68,11 @@ ConsoleWidget::ConsoleWidget(QWidget *parent)
 
 }
 
+ConsoleWidget::~ConsoleWidget()
+{
+	qx::Log::unregisterOutput(this);
+}
+
 void ConsoleWidget::setEngine(ScriptEngine *eng)
 {
 	m_eng = eng;
@@ -127,7 +133,67 @@ void ConsoleWidget::appendScriptResult(const QString &tempName, const QString &r
 {
 	m_output->appendHtml(QLatin1String("<pre><span style='color:gray'>") + tempName.toHtmlEscaped() +
 							   QLatin1String("&nbsp;=&nbsp;</span>") + result.toHtmlEscaped() +
-							   QLatin1String("</pre>"));
+						 QLatin1String("</pre>"));
+}
+
+class HtmlFormater : public QTextStream
+{
+public:
+	HtmlFormater(QString* out) : QTextStream(out) {}
+	void finishSpan() {
+		while (span_cnt) {
+			*this << "</span>";
+			span_cnt--;
+		}
+	}
+	HtmlFormater& setColor(const QColor& c) {
+		finishSpan();
+		*this << "<span style='color:" << c.name() << "'>";
+		span_cnt++;
+		return *this;
+	}
+private:
+	uint span_cnt = 0;
+};
+
+void ConsoleWidget::logMessage(QtMsgType type, const QMessageLogContext &context, const QString &msg)
+{
+	QString outs;
+	HtmlFormater out(&outs);
+	out << "<pre>";
+	QElapsedTimer nn;
+	nn.start();
+	qint64 ms = nn.msecsSinceReference();
+	//<< QDateTime::currentDateTime().toString("h:mm:ss.zzz");
+	out.setColor(Qt::green) << QString::asprintf("%6d.%03d", uint(ms / 1000), uint(ms % 1000));
+	if (context.file) {
+		out.setColor(Qt::yellow) << '[' << context.file << ':' << context.line << ']';
+	}
+	if (context.category && QLatin1String(context.category) != "default") {
+		out.setColor(Qt::white) << '(' << context.category << ')';
+	}
+	switch (type) {
+	case QtDebugMsg:
+		out.setColor(Qt::gray) << "|D|";
+		break;
+	case QtInfoMsg:
+		out.setColor(Qt::cyan) << "|I|";
+		break;
+	case QtWarningMsg:
+		out.setColor(Qt::magenta) << "|W|";
+		break;
+	case QtCriticalMsg:
+		out.setColor(Qt::red) << "|E|";
+		break;
+	case QtFatalMsg:
+		out.setColor(Qt::red) << "|F|";
+		break;
+	}
+	out << ' ';
+	out << msg.toHtmlEscaped();
+	out.finishSpan();
+	out << "</pre>";
+	m_output->appendHtml(outs);
 }
 
 void ConsoleWidget::executeScript()

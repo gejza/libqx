@@ -1,8 +1,9 @@
 #include "console.h"
 #include "log.h"
+#include "logprivate.h"
+#include "cmdline.h"
 
 #include <QDir>
-
 #include <QCoreApplication>
 #include <QDateTime>
 #include <QElapsedTimer>
@@ -12,7 +13,7 @@
 #include <cstdlib>
 #include <ctime>
 
-Q_GLOBAL_STATIC(qx::Log, __log)
+Q_GLOBAL_STATIC(qx::LogPrivate, __log)
 
 namespace qx {
 
@@ -23,7 +24,7 @@ Log::Log()
 
 QLoggingCategory::CategoryFilter oldCategoryFilter;
 
-int toprior(QtMsgType type)
+/*int toprior(QtMsgType type)
 {
 	switch (type) {
 	case QtInfoMsg: return 1;
@@ -38,55 +39,35 @@ int toprior(QtMsgType type)
 QtMsgType isless(QtMsgType t1, QtMsgType t2)
 {
 	return toprior(t1) < toprior(t2) ? t2 : t1;
-}
+}*/
 
-void myCategoryFilter(QLoggingCategory *category)
+void category_filter(QLoggingCategory *category)
 {
-	QtMsgType lvl = isless(__log->min, __log->cats.value(category->categoryName(), QtDebugMsg));
-	category->setEnabled(QtDebugMsg, isless(lvl, QtDebugMsg) == QtDebugMsg);
-	category->setEnabled(QtInfoMsg, isless(lvl, QtInfoMsg) == QtInfoMsg);
-//	category->setEnabled(QtWarningMsg, isless(lvl, QtWarningMsg) == QtWarningMsg);
-//	category->setEnabled(QtCriticalMsg, isless(lvl, QtCriticalMsg) == QtCriticalMsg);
-//	category->setEnabled(QtFatalMsg, isless(lvl, QtFatalMsg) == QtFatalMsg);
-	__log->cats.insert(category->categoryName(), QtDebugMsg);
-	// configure driver.usb category here, otherwise forward to to default filter.
-//	if (qstrcmp(category->categoryName(), "qx.net") == 0) {
-//		category->setEnabled(QtDebugMsg, true);
-//	}
-//	else if (oldCategoryFilter) {
-//		oldCategoryFilter(category);
-//	}
+	__log->filter(category);
 }
-
-//#if !defined(QT_NO_INFO_OUTPUT)
-//#  define qCInfo(category, ...) \
-//    for (bool qt_category_enabled = category().isInfoEnabled(); qt_category_enabled; qt_category_enabled = false) \
-//        QMessageLogger(QT_MESSAGELOG_FILE, QT_MESSAGELOG_LINE, QT_MESSAGELOG_FUNC, category().categoryName()).info(__VA_ARGS__)
-//#else
-//#  define qCInfo(category, ...) QT_NO_QDEBUG_MACRO()
-//#endif
 
 enum TTYColor {Black=0, Red, Green, Brown, Blue, Magenta, Cyan, LightGray,
 			   Gray, LightRed, LightGreen, Yellow, LightBlue, LightMagenta, LightCyan, White};
 
 void necrolog(QtMsgType type, const QMessageLogContext &context, const QString &msg)
 {
-//	if (context.category) {
-//		QtMsgType t2 = __log->min;
-//		if (toprior(type) < toprior(__log->min)) {
-//			return;
-//		}
-//		QtMsgType ml = __log->cats.value(context.category, QtWarningMsg);
-//		if (toprior(type) < toprior(ml)) {
-//			return;
-//		}
-//	}
+	//	if (context.category) {
+	//		QtMsgType t2 = __log->min;
+	//		if (toprior(type) < toprior(__log->min)) {
+	//			return;
+	//		}
+	//		QtMsgType ml = __log->cats.value(context.category, QtWarningMsg);
+	//		if (toprior(type) < toprior(ml)) {
+	//			return;
+	//		}
+	//	}
 	bool old = Console::lock();
 	QElapsedTimer nn;
 	nn.start();
 	qint64 ms = nn.msecsSinceReference();
 	//<< QDateTime::currentDateTime().toString("h:mm:ss.zzz");
-	Console::out() << "\033[32m" << QString::asprintf("%6d.%03d", uint(ms / 1000), uint(ms % 1000));
+	//Console::out() << "\033[32m" << QString::asprintf("%6d.%03d", uint(ms / 1000), uint(ms % 1000));
+	Console::out() << QString::asprintf("%6d.%03d", uint(ms / 1000), uint(ms % 1000));
 	if (context.file) {
 		Console::out() << "\033[33m" << '[' << context.file << ':' << context.line << ']';
 	}
@@ -119,6 +100,64 @@ void necrolog(QtMsgType type, const QMessageLogContext &context, const QString &
 	}
 }
 
+void def_handler(QtMsgType type, const QMessageLogContext &context, const QString &msg)
+{
+	//	if (context.category) {
+	//		QtMsgType t2 = __log->min;
+	//		if (toprior(type) < toprior(__log->min)) {
+	//			return;
+	//		}
+	//		QtMsgType ml = __log->cats.value(context.category, QtWarningMsg);
+	//		if (toprior(type) < toprior(ml)) {
+	//			return;
+	//		}
+	//	}
+	bool old = Console::lock();
+	if (context.file) {
+		Console::out() << '[' << context.file << ':' << context.line << ']';
+	}
+	if (context.category && QLatin1String(context.category) != "default") {
+		Console::out() << '(' << context.category << ')';
+	}
+	switch (type) {
+	case QtDebugMsg:
+		Console::out() << "|D|";
+		break;
+	case QtInfoMsg:
+		Console::out() << "|I|";
+		break;
+	case QtWarningMsg:
+		Console::out() << "|W|";
+		break;
+	case QtCriticalMsg:
+		Console::out() << "|E|";
+		break;
+	case QtFatalMsg:
+		Console::out() << "|F|";
+		break;
+	}
+	Console::out() << ' ';
+	Console::out() << msg;
+	Console::out() << "\n";
+	Console::out().flush();
+	if (old) {
+		Console::unlock();
+	}
+}
+
+void message_handler(QtMsgType type, const QMessageLogContext &context, const QString &msg)
+{
+	if (!__log.exists() || __log->outs.isEmpty()) {
+		//def_handler(type, context, msg);
+		necrolog(type, context, msg);
+	}
+	else {
+		for (auto it=__log->outs.begin();it != __log->outs.end();++it) {
+			(*it)->logMessage(type, context, msg);
+		}
+	}
+}
+
 void Log::init()
 {
 	/*
@@ -131,17 +170,29 @@ void Log::init()
 					   "\033[0m %{message}"
 					   " \e[33m%{function}\033[0m");
 	*/
-	qInstallMessageHandler(necrolog);
-	oldCategoryFilter = QLoggingCategory::installFilter(myCategoryFilter);
+	qInstallMessageHandler(message_handler);
+	oldCategoryFilter = QLoggingCategory::installFilter(category_filter);
 	//QLoggingCategory category("driver.usb");
 	//QMessageLogger(QT_MESSAGELOG_FILE, QT_MESSAGELOG_LINE, QT_MESSAGELOG_FUNC, category().categoryName()).info(category).verbosity(5)
 	//		<< "test1";
 
 }
 
-Log* Log::instance()
+void Log::registerOutput(LogOutput *out)
 {
-	return __log;
+	__log->outs.append(out);
+}
+
+void Log::unregisterOutput(LogOutput *out)
+{
+	__log->outs.removeAll(out);
+}
+
+void Log::addOptions(CmdLine &parser)
+{
+	//QCommandLineOption verbose_option("b", QCoreApplication::translate("log", "Show verbose"));
+	//parser.addOption(verbose_option);
+	parser.addOption("verbose").setDescription(QCoreApplication::translate("log", "Show verbose"));
 }
 
 void myMessageOutput(QtMsgType type, const QMessageLogContext &context, const QString &msg)
@@ -173,32 +224,39 @@ void myMessageOutput(QtMsgType type, const QMessageLogContext &context, const QS
 
 }
 
-const char* Log::typeToString(QtMsgType type) {
-  switch (type) {
+const char* Log::typeToString(QtMsgType type)
+{
+	switch (type) {
 	case QtDebugMsg:
-	  return "DEBUG";
+		return "DEBUG";
 
 	case QtWarningMsg:
-	  return "WARNING";
+		return "WARNING";
 
 	case QtCriticalMsg:
-	  return "CRITICAL";
+		return "CRITICAL";
 
 	case QtFatalMsg:
 	default:
-	  return "FATAL (terminating application)";
-  }
+		return "FATAL (terminating application)";
+	}
 }
 
 QStringList Log::catNames()
 {
-	return __log->cats.keys();
+	return __log->cat.childs.keys();
+}
+
+void Log::setLevel(const QString &cat, QtMsgType lvl)
+{
+	__log->cat.setLevel(cat.split('.'), LogPrivate::levelFromMsgType(lvl));
+	QLoggingCategory::installFilter(category_filter);
 }
 
 void Log::setFilter(QtMsgType type)
 {
 	min = type;
-	oldCategoryFilter = QLoggingCategory::installFilter(myCategoryFilter);
+	oldCategoryFilter = QLoggingCategory::installFilter(category_filter);
 }
 
 void Log::debugHandler(QtMsgType type, const QMessageLogContext& ctx, const QString& message) {
@@ -212,39 +270,39 @@ void Log::debugHandler(QtMsgType type, const QMessageLogContext& ctx, const QStr
 	std::strftime(mbstr, sizeof(mbstr), "%y/%d/%m %H:%M:%S", std::localtime(&t));
 
 	const char *cat = ctx.category ? ctx.category : "<def>";
-  //  if (instance()->targetFile().isEmpty()) {
+	//  if (instance()->targetFile().isEmpty()) {
 
-	  // Write to console.
-	  if (ctx.file == 0 || ctx.function == 0 || ctx.line < 0) {
+	// Write to console.
+	if (ctx.file == 0 || ctx.function == 0 || ctx.line < 0) {
 		fprintf(stderr, "[%s] %s: %s (%s)\n", cat, type_string, qPrintable(message), mbstr);
-	  }
-	  else {
+	}
+	else {
 		fprintf(stderr, "[%s] %s (%s)\n  Type: %s\n  File: %s (line %d)\n  Function: %s\n\n",
 				cat, qPrintable(message), mbstr, type_string, ctx.file, ctx.line, ctx.function);
-	  }
-  //  else {
-  //	if (file == 0 || function == 0 || line < 0) {
-  //	  instance()->targetFileHandle()->write(QString("[%1] %2: %3 (%4)\n").arg(APP_LOW_NAME, type_string, message, mbstr).toUtf8());
-  //	}
-  //	else {
-  //	  instance()->targetFileHandle()->write(QString("[%1] %2 (%3)\n  Type: %4\n  File: %5 (line %6)\n  Function: %7\n\n")
-  //											.arg(APP_LOW_NAME, message, mbstr, type_string,
-  //												 file, QString::number(line), function).toUtf8());
-  //	}
+	}
+	//  else {
+	//	if (file == 0 || function == 0 || line < 0) {
+	//	  instance()->targetFileHandle()->write(QString("[%1] %2: %3 (%4)\n").arg(APP_LOW_NAME, type_string, message, mbstr).toUtf8());
+	//	}
+	//	else {
+	//	  instance()->targetFileHandle()->write(QString("[%1] %2 (%3)\n  Type: %4\n  File: %5 (line %6)\n  Function: %7\n\n")
+	//											.arg(APP_LOW_NAME, message, mbstr, type_string,
+	//												 file, QString::number(line), function).toUtf8());
+	//	}
 
-  //	instance()->targetFileHandle()->flush();
-  //  }
+	//	instance()->targetFileHandle()->flush();
+	//  }
 
 	if (type == QtFatalMsg) {
-	  qApp->exit(EXIT_FAILURE);
+		qApp->exit(EXIT_FAILURE);
 	}
 
 
-  //performLog(qPrintable(message), type, placement.file, placement.function, placement.line);
+	//performLog(qPrintable(message), type, placement.file, placement.function, placement.line);
 #else
-  Q_UNUSED(type)
-  Q_UNUSED(placement)
-  Q_UNUSED(message)
+	Q_UNUSED(type)
+	Q_UNUSED(placement)
+	Q_UNUSED(message)
 #endif
 }
 

@@ -2,7 +2,7 @@
 #define QX_CONSOLE_H
 
 #include "libqx_global.h"
-
+#include "log.h"
 
 #include <QObject>
 #include <QPointer>
@@ -20,17 +20,18 @@ public:
 	TermOut& esc(char c, int n = -1);
 };
 
-class LIBQX_EXPORT Console : public QObject
+class LIBQX_EXPORT Console : public QObject, public LogOutput
 {
 	Q_OBJECT
 	Q_PROPERTY(QString windowTitle READ windowTitle WRITE setWindowTitle)
+	Q_INTERFACES(qx::LogOutput)
 	using Super = QObject;
 public:
 	explicit Console(QObject *parent = nullptr);
 	~Console() override;
 
 	void grabInput();
-	void process();
+	void process(bool is_console_app);
 
 	static bool lock();
 	static void unlock();
@@ -46,6 +47,9 @@ public:
 	Q_SIGNAL void onCmd(char c);
 
 	void addInputData(const char* c, size_t n);
+
+	// log output
+	void logMessage(QtMsgType type, const QMessageLogContext &context, const QString &msg) override;
 protected:
 	void onNotify();
 	void onEscSeq(char c, int n);

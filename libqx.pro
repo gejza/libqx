@@ -6,6 +6,7 @@ SUBDIRS += \
     libqx \
 	libqxwidgets \
 	tests \
+    tools
 
 
 

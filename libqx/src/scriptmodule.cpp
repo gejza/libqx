@@ -7,7 +7,7 @@
 
 
 namespace qx {
-Q_LOGGING_CATEGORY(logJs,"js", QtInfoMsg)
+Q_LOGGING_CATEGORY(logJs, "qx.vm.js", QtInfoMsg)
 
 ScriptModule::ScriptModule(QObject *parent)
 	: Super(parent)

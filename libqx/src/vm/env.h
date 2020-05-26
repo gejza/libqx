@@ -1,0 +1,36 @@
+#ifndef QX_VM_ENV_H
+#define QX_VM_ENV_H
+
+#include "../libqx_global.h"
+#include "objref.h"
+#include "command.h"
+
+class QTextStream;
+
+namespace qx {
+namespace vm {
+
+class LIBQX_EXPORT Env
+{
+public:
+	Env();
+	~Env();
+	static Env* instance();
+
+	void addCmd(ObjRef cmd);
+	Command *addCmd(const QString& name, Command::ExecFunc fnc);
+	void registerObject(const QString& name, QObject *obj);
+	void registerRef(const QString& name, const ObjRef& ref);
+
+	void help(QTextStream& out) const;
+	void runCmd(const QString& cmd, QTextStream& out);
+
+	QStringList complete(const QString& cmd, QString& prefix);
+private:
+	QObjectListRef m_objs;
+};
+
+} // namespace vm
+} // namespace qx
+
+#endif // QX_VM_ENV_H

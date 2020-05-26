@@ -3,6 +3,8 @@
 
 #include "../libqxwidgets_global.h"
 
+#include <qx/log.h>
+
 #include <QPointer>
 #include <QWidget>
 class QLineEdit;
@@ -13,12 +15,13 @@ namespace qx {
 class ScriptEngine;
 namespace ui {
 
-class LIBQXWIDGETS_EXPORT ConsoleWidget : public QWidget
+class LIBQXWIDGETS_EXPORT ConsoleWidget : public QWidget, public LogOutput
 {
 	Q_OBJECT
 	using Super = QWidget;
 public:
 	explicit ConsoleWidget(QWidget *parent = nullptr);
+	~ConsoleWidget() override;
 	void setEngine(qx::ScriptEngine* eng);
 	Q_SIGNAL void execute(const QString& cmd);
 	Q_INVOKABLE void appendInfo(const QString &str);
@@ -27,6 +30,8 @@ public:
 	void dumpValue(const QJSValue& val);
 	void appendScript(const QString &str);
 	void appendScriptResult(const QString &tempName, const QString &result);
+
+	void logMessage(QtMsgType type, const QMessageLogContext &context, const QString &msg) override;
 protected:
 	void changeEvent(QEvent *e) override;
 

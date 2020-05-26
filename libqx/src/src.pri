@@ -1,8 +1,9 @@
 HEADERS += \
+    $$PWD/cmdline.h \
     $$PWD/console.h \
     $$PWD/libqx_global.h \
     $$PWD/log.h \
-    $$PWD/objref.h \
+    $$PWD/logprivate.h \
     $$PWD/plugin.h \
     $$PWD/pluginmanager.h \
     $$PWD/scriptengine.h \
@@ -11,9 +12,10 @@ HEADERS += \
     $$PWD/vm.h
 
 SOURCES += \
+    $$PWD/cmdline.cpp \
     $$PWD/console.cpp \
     $$PWD/log.cpp \
-    $$PWD/objref.cpp \
+    $$PWD/logprivate.cpp \
     $$PWD/plugin.cpp \
     $$PWD/pluginmanager.cpp \
     $$PWD/scriptengine.cpp \
@@ -22,6 +24,7 @@ SOURCES += \
     $$PWD/vm.cpp
 
 include(ui/ui.pri)
+include(vm/vm.pri)
 with-db {
 include(db/db.pri)
 }

@@ -84,6 +84,7 @@ public:
 
 	void init();
 	DB* db(int idx);
+	QLatin1String dbName(int idx) const;
 	DB_SEQUENCE* seq(int idx);
 
 	DB_ENV* m_env = nullptr;
@@ -113,8 +114,19 @@ DB *DbEnvPrivate::db(int idx)
 		CHECK_RET(ret);
 		ret = dbs[idx].db->open(dbs[idx].db, NULL, dbs[idx].name.data(), nullptr, DB_BTREE, DB_CREATE, 0);
 		CHECK_RET(ret);
+		ret = dbs[idx].db->stat_print(dbs[idx].db, DB_STAT_ALL);
+		CHECK_RET(ret);
 	}
 	return dbs[idx].db;
+}
+
+QLatin1String DbEnvPrivate::dbName(int idx) const
+{
+	if (!dbs.contains(idx)) {
+		dbCritical() << "Db with id" << idx << "is not registered";
+		return QLatin1String("<invalid>");
+	}
+	return dbs[idx].name;
 }
 
 DB_SEQUENCE *DbEnvPrivate::seq(int idx)
@@ -142,8 +154,8 @@ DB_SEQUENCE *DbEnvPrivate::seq(int idx)
 	return _seq[idx].seq;
 }
 
-DbEnv::DbEnv()
-	: d_ptr(new DbEnvPrivate)
+DbEnv::DbEnv(QObject *parent)
+	: Super(parent), d_ptr(new DbEnvPrivate)
 {
 	d_ptr->init();
 }
@@ -189,7 +201,7 @@ QByteArray DbEnv::get(int db, const QByteArray &key, bool req)
 {
 	Q_D(DbEnv);
 	QBT kk(key);
-	BBT<10*1024> dd;
+	BBT<1024*1024> dd;
 	DB* _db = d->db(db);
 	Q_CHECK_PTR(_db);
 	int r2 = _db->get(_db, NULL, &kk, &dd, 0);
@@ -203,11 +215,25 @@ QByteArray DbEnv::get(int db, const QByteArray &key, bool req)
 void DbEnv::put(int db, const QByteArray &key, const QByteArray &val)
 {
 	Q_D(DbEnv);
-	dbInfo() << "Put" << key << "to db with" << val.size();
+	dbInfo() << "Put" << key << "to " << d->dbName(db) << "with" << val.size();
 	QBT k(key), v(val);
 	DB* _db = d->db(db);
 	Q_CHECK_PTR(_db);
 	int ret = _db->put(_db, nullptr, &k, &v, 0);
+	CHECK_RET(ret);
+}
+
+void DbEnv::rem(int db, const QByteArray &key, bool exists)
+{
+	Q_D(DbEnv);
+	dbInfo() << "Delete" << key << "from" << d->dbName(db);
+	QBT k(key);
+	DB* _db = d->db(db);
+	Q_CHECK_PTR(_db);
+	int ret = _db->del(_db, nullptr, &k, 0);
+	if (ret == DB_NOTFOUND && !exists) {
+		return;
+	}
 	CHECK_RET(ret);
 }
 
@@ -342,6 +368,12 @@ int DbEnv::seq(int index)
 void DbEnv::printStat(int db)
 {
 	Q_D(DbEnv);
+	if (db == 0) {
+		int ret = d->m_env->stat_print(d->m_env, DB_STAT_ALL);
+		CHECK_RET(ret);
+		return;
+	}
+
 	DB* _db = d->db(db);
 	Q_CHECK_PTR(_db);
 	_db->stat_print(_db, DB_STAT_ALL);

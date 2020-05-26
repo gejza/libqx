@@ -55,5 +55,8 @@ inline T unpack(const QByteArray& v) {
 //  b) Construction of empty literals "", use QString() instead of QStringLiteral("").
 #define QSL(x) QStringLiteral(x)
 #endif
+#ifndef qsl
+#define qsl(x) QSL(x)
+#endif
 
 #endif // QX_UTILS_H

@@ -5,15 +5,29 @@
 #include <QDebug>
 #include <QLoggingCategory>
 
+class QCommandLineParser;
+
 namespace qx {
+
+class CmdLine;
+
+class LogOutput
+{
+public:
+	virtual ~LogOutput() {}
+	virtual void logMessage(QtMsgType type, const QMessageLogContext &context, const QString &msg) = 0;
+};
 
 class LIBQX_EXPORT Log
 {
 public:
 	Log();
 	static void init();
+	static void registerOutput(LogOutput* out);
+	static void unregisterOutput(LogOutput* out);
 
-	static Log *instance();
+	static void addOptions(CmdLine& parser);
+	//static Log *instance();
 	// Specifies format of output console messages.
 	// NOTE: QT_NO_DEBUG_OUTPUT - disables debug outputs completely!!!
 	static void debugHandler(QtMsgType type, const QMessageLogContext& placement, const QString& message);
@@ -21,13 +35,17 @@ public:
 
 	static QStringList catNames();
 
+	static void setLevel(const QString& cat, QtMsgType lvl);
+
 	void setFilter(QtMsgType type);
 
 	QtMsgType min = QtInfoMsg;
-	QMap<QString, QtMsgType> cats;
+
 };
 
 } // namespace qx
+
+Q_DECLARE_INTERFACE(qx::LogOutput, "qx.log.output")
 
 //#undef qDebug
 //#undef qInfo

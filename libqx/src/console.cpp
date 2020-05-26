@@ -1,5 +1,6 @@
 #include "console.h"
-#include "scriptengine.h"
+#include "vm/env.h"
+
 #include <QSocketNotifier>
 #include <QTextStream>
 #include <QDebug>
@@ -9,6 +10,7 @@
 #include <iostream>
 #include <QCoreApplication>
 #include <QFile>
+#include <QElapsedTimer>
 
 namespace qx {
 
@@ -101,26 +103,27 @@ Console::Console(QObject *parent)
 	__con = this;
 	m_prompt = "> ";
 
-	auto* hlp_cmd = new Cmd2();
+	auto* hlp_cmd = new vm::Command();
 	hlp_cmd->name = "help";
 	hlp_cmd->description = tr("Show help");
 	hlp_cmd->execfnc = [this](const QStringList&) {
 		showHelp();
-		return 1;
+		return QVariant();
 	};
-	ScriptEngine::instance()->addCmd(hlp_cmd);
-	auto* title_cmd = new Cmd2();
+	vm::Env::instance()->addCmd(hlp_cmd);
+	auto* title_cmd = new vm::Command();
 	title_cmd->name = "title";
 	title_cmd->description = tr("Set window title");
 	title_cmd->execfnc = [this](const QStringList& args) {
 		setWindowTitle(args.value(0));
 		return QVariant();
 	};
-	ScriptEngine::instance()->addCmd(title_cmd);
+	vm::Env::instance()->addCmd(title_cmd);
 }
 
 Console::~Console()
 {
+	qx::Log::unregisterOutput(this);
 	if (m_prompted) {
 		hidePrompt();
 	}
@@ -159,10 +162,12 @@ void Console::grabInput()
 	}
 }
 
-void Console::process()
+void Console::process(bool is_console_app)
 {
 	if (!m_inputNotifier) {
-		QMetaObject::invokeMethod(QCoreApplication::instance(), "quit", Qt::QueuedConnection );
+		if (is_console_app) {
+			QMetaObject::invokeMethod(QCoreApplication::instance(), "quit", Qt::QueuedConnection );
+		}
 	}
 	else {
 		showPrompt(true);
@@ -184,14 +189,14 @@ void Console::unlock()
 void Console::showHelp()
 {
 	bool pr = hidePrompt();
-	ScriptEngine::instance()->help(out());
+	vm::Env::instance()->help(out());
 	showPrompt(pr);
 	out().flush();
 }
 
 TermOut &Console::err()
 {
-	if (::isatty(fileno(stderr))) {
+	if (::isatty(fileno(stderr)) && ::isatty(fileno(stdout))) {
 		return out();
 	}
 	static TermOut qerr(stderr);
@@ -201,6 +206,8 @@ TermOut &Console::err()
 TermOut& Console::out()
 {
 	static TermOut o(stdout);
+	o.setCodec("UTF-8");
+	o.setAutoDetectUnicode(true);
 	return o;
 }
 
@@ -265,11 +272,51 @@ void Console::addInputData(const char *c, size_t n)
 	}
 }
 
+void Console::logMessage(QtMsgType type, const QMessageLogContext &context, const QString &msg)
+{
+	bool old = lock();
+	QElapsedTimer nn;
+	nn.start();
+	qint64 ms = nn.msecsSinceReference();
+	//<< QDateTime::currentDateTime().toString("h:mm:ss.zzz");
+	err() << "\033[32m" << QString::asprintf("%6d.%03d", uint(ms / 1000), uint(ms % 1000));
+	if (context.file) {
+		err() << "\033[33m" << '[' << context.file << ':' << context.line << ']';
+	}
+	if (context.category && QLatin1String(context.category) != "default") {
+		err() << "\033[1;37m" << '(' << context.category << ')';
+	}
+	switch (type) {
+	case QtDebugMsg:
+		err() << "\033[37m|D|";
+		break;
+	case QtInfoMsg:
+		err() << "\033[1;36m|I|";
+		break;
+	case QtWarningMsg:
+		err() << "\033[1;35m|W|";
+		break;
+	case QtCriticalMsg:
+		err() << "\033[1;31m|E|";
+		break;
+	case QtFatalMsg:
+		err() << "\033[1;31m|F|";
+		break;
+	}
+	err() << ' ';
+	err() << msg;
+	err() << "\033[0m\n";
+	err().flush();
+	if (old) {
+		unlock();
+	}
+}
+
 void Console::onTab()
 {
 	m_tabPressed++;
 	QString pref;
-	QStringList pp = ScriptEngine::instance()->complete(m_cmd, pref);
+	QStringList pp = vm::Env::instance()->complete(m_cmd, pref);
 	if (pp.isEmpty()) {
 		return;
 	}
@@ -386,7 +433,7 @@ void Console::runCmd()
 	}
 	hidePrompt(true);
 	m_history.append(m_cmd);
-	ScriptEngine::instance()->runCmd(m_cmd);
+	vm::Env::instance()->runCmd(m_cmd, out());
 	if (m_historyFile) {
 		m_historyFile->write(m_cmd.toUtf8());
 		m_historyFile->write("\n", 1);

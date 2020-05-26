@@ -3,6 +3,7 @@
 
 #include "../libqx_global.h"
 
+#include <QObject>
 #include <QScopedPointer>
 #include <functional>
 
@@ -16,8 +17,11 @@ namespace db {
 
 class DbEnvPrivate;
 
-class LIBQX_EXPORT DbEnv
+class LIBQX_EXPORT DbEnv : public QObject
 {
+	Q_OBJECT
+
+	using Super = QObject;
 public:
 	/*
 	enum Db {
@@ -32,14 +36,16 @@ public:
 	typedef std::function<void(const QByteArray& key, const QByteArray& data)> KeyDataEnumFunc;
 	typedef std::function<void(const QByteArray& key)> KeyEnumFunc;
 
-	DbEnv();
-	virtual ~DbEnv();
+	DbEnv(QObject *parent=nullptr);
+	~DbEnv() override;
+
 	bool open(const QString& path);
 	void registerDb(int index, const char *name);
 	void registerSequence(int index, int db, const char *key, int start);
 
 	QByteArray get(int db, const QByteArray& key, bool req);
 	void put(int db, const QByteArray& key, const QByteArray& val);
+	void rem(int db, const QByteArray& key, bool exists);
 	void close();
 	void flush();
 	void enumerate(int db, KeyDataEnumFunc ef);
@@ -48,11 +54,11 @@ public:
 
 	int seq(int index);
 
-	void printStat(int db);
+	Q_INVOKABLE void printStat(int db = 0);
 protected:
 	mutable QScopedPointer<DbEnvPrivate> d_ptr;
 private:
-	Q_DISABLE_COPY(DbEnv)
+	//Q_DISABLE_COPY(DbEnv)
 	Q_DECLARE_PRIVATE(DbEnv)
 	//inline MediaInfoPrivate* d_func() const { return reinterpret_cast<MediaInfoPrivate *>(qGetPtrHelper(d_ptr)); }
 	//friend class MediaInfoPrivate;
