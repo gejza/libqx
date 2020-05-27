@@ -67,8 +67,32 @@ private:
 	char buff[SIZE];
 };
 
+class DbCursorPrivate
+{
+public:
+	DbCursorPrivate(DBC * c) : cp(c) {
+		dbInfo() << "Create cursor" << (qintptr)cp;
+	}
+	~DbCursorPrivate() {
+		if (cp) {
+			dbInfo() << "Closing cursor" << (qintptr)cp;
+			int ret = cp->close(cp);
+			CHECK_RET(ret);
+		}
+	}
+	int get(u_int32_t f) {
+		Q_CHECK_PTR(cp);
+		return cp->get(cp, &key, &data, f);
+	}
+	BBT<1024> key;
+	BBT<2048> data;
+	DBC* cp = nullptr;
+	int dbnum = -1;
+};
+
 class DbEnvPrivate
 {
+	Q_DECLARE_PUBLIC(DbEnv);
 public:
 	struct Db {
 		QLatin1String name;
@@ -87,12 +111,18 @@ public:
 	QLatin1String dbName(int idx) const;
 	DB_SEQUENCE* seq(int idx);
 
+	static void msgcall_fn(const DB_ENV *dbenv, const char *msg);
+	static void feedback_fn(DB_ENV *dbenv, int opcode, int percent);
+	static void errcall_fn(const DB_ENV *dbenv, const char *errpfx, const char *msg);
+
 	DB_ENV* m_env = nullptr;
 	//DB* m_fs = nullptr;
 	//DB* m_paths = nullptr;
 	//int m_numops = 0;
 	QMap<int, Db> dbs;
 	QMap<int, Seq> _seq;
+
+	DbEnv* q_ptr = nullptr;
 };
 
 void DbEnvPrivate::init()
@@ -100,10 +130,16 @@ void DbEnvPrivate::init()
 	dbInfo() << "Open databases";
 	int ret = db_env_create(&m_env, 0);
 	CHECK_RET(ret);
+	m_env->api1_internal = this;
+	m_env->set_errcall(m_env, errcall_fn);
+	m_env->set_msgcall(m_env, msgcall_fn);
+	ret = m_env->set_feedback(m_env, feedback_fn);
+	CHECK_RET(ret);
 }
 
 DB *DbEnvPrivate::db(int idx)
 {
+	//Q_Q(DbEnv);
 	if (!dbs.contains(idx)) {
 		dbCritical() << "Db with id" << idx << "is not registered";
 		return nullptr;
@@ -113,8 +149,6 @@ DB *DbEnvPrivate::db(int idx)
 		int ret = db_create(&dbs[idx].db, m_env, 0);
 		CHECK_RET(ret);
 		ret = dbs[idx].db->open(dbs[idx].db, NULL, dbs[idx].name.data(), nullptr, DB_BTREE, DB_CREATE, 0);
-		CHECK_RET(ret);
-		ret = dbs[idx].db->stat_print(dbs[idx].db, DB_STAT_ALL);
 		CHECK_RET(ret);
 	}
 	return dbs[idx].db;
@@ -154,9 +188,29 @@ DB_SEQUENCE *DbEnvPrivate::seq(int idx)
 	return _seq[idx].seq;
 }
 
+void DbEnvPrivate::msgcall_fn(const DB_ENV *dbenv, const char *msg)
+{
+	Q_UNUSED(dbenv);
+	dbInfo() << "msgcall:" << msg;
+}
+
+void DbEnvPrivate::feedback_fn(DB_ENV *dbenv, int opcode, int percent)
+{
+	Q_UNUSED(dbenv);
+	dbWarning() << "feedback:" << opcode << percent;
+}
+
+void DbEnvPrivate::errcall_fn(const DB_ENV *dbenv, const char *errpfx, const char *msg)
+{
+	Q_UNUSED(dbenv);
+	const char* pfx = errpfx ? errpfx : "";
+	dbWarning() << "errcall" << pfx << ": " << msg;
+}
+
 DbEnv::DbEnv(QObject *parent)
 	: Super(parent), d_ptr(new DbEnvPrivate)
 {
+	d_ptr->q_ptr = this;
 	d_ptr->init();
 }
 
@@ -171,15 +225,6 @@ bool DbEnv::open(const QString &path)
 	dbInfo() << "Open database env" << path;
 	int ret = d->m_env->open(d->m_env, path.toLatin1().constData(), DB_CREATE | DB_INIT_MPOOL, 0);
 	CHECK_RET(ret)
-	/*ret = db_create(&m_fs, m_env, 0);
-	CHECK_RET(ret);
-	ret = m_fs->open(m_fs, NULL, "my_db.db", nullptr, DB_BTREE, DB_CREATE, 0);
-	CHECK_RET(ret);
-	ret = db_create(&m_paths, m_env, 0);
-	CHECK_RET(ret);
-	ret = m_paths->open(m_paths, NULL, "index.db", NULL, DB_BTREE, DB_CREATE, 0);
-	CHECK_RET(ret);
-							*/
 	return ret == 0;
 }
 
@@ -354,6 +399,19 @@ int DbEnv::allkeys(int db, int left, DbEnv::KeyEnumFunc ef)
 	return cnt;
 }
 
+DbCursor DbEnv::cursor(int db)
+{
+	Q_D(DbEnv);
+	DB* _db = d->db(db);
+	Q_CHECK_PTR(_db);
+	DBC *cursorp;
+	int ret = _db->cursor(_db, nullptr, &cursorp, 0);
+	CHECK_RET(ret);
+	auto* cp = new DbCursorPrivate(cursorp);
+	cp->dbnum = db;
+	return DbCursor(cp);
+}
+
 int DbEnv::seq(int index)
 {
 	Q_D(DbEnv);
@@ -377,6 +435,35 @@ void DbEnv::printStat(int db)
 	DB* _db = d->db(db);
 	Q_CHECK_PTR(_db);
 	_db->stat_print(_db, DB_STAT_ALL);
+}
+
+DbCursor::DbCursor(DbCursorPrivate *priv)
+{
+	d_ptr.reset(priv);
+}
+
+bool DbCursor::next()
+{
+	Q_D(DbCursor);
+	int ret = d->get(DB_NEXT);
+	if (ret == 0) {
+		return true;
+	}
+	if (ret != DB_NOTFOUND) {
+		dbWarning() << "Cursor return error";
+		d->cp->dbp->err(d->cp->dbp, ret, "Enumerate cursor return error");
+	}
+	return false;
+}
+
+QByteArray DbCursor::key() const
+{
+	return d_ptr->key;
+}
+
+QByteArray DbCursor::value() const
+{
+	return d_ptr->data;
 }
 
 } // namespace db

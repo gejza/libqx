@@ -5,6 +5,7 @@
 
 #include <QObject>
 #include <QScopedPointer>
+#include <QSharedPointer>
 #include <functional>
 
 QT_BEGIN_NAMESPACE
@@ -16,6 +17,20 @@ namespace qx {
 namespace db {
 
 class DbEnvPrivate;
+
+class DbCursorPrivate;
+
+class LIBQX_EXPORT DbCursor
+{
+	Q_DECLARE_PRIVATE(DbCursor)
+public:
+	DbCursor(DbCursorPrivate* priv);
+	bool next();
+	QByteArray key() const;
+	QByteArray value() const;
+private:
+	mutable QSharedPointer<DbCursorPrivate> d_ptr;
+};
 
 class LIBQX_EXPORT DbEnv : public QObject
 {
@@ -51,6 +66,7 @@ public:
 	void enumerate(int db, KeyDataEnumFunc ef);
 	void search(int db, const QByteArray& key, KeyDataEnumFunc ef);
 	int allkeys(int db, int left, KeyEnumFunc ef);
+	DbCursor cursor(int db);
 
 	int seq(int index);
 
@@ -58,7 +74,7 @@ public:
 protected:
 	mutable QScopedPointer<DbEnvPrivate> d_ptr;
 private:
-	//Q_DISABLE_COPY(DbEnv)
+	Q_DISABLE_COPY(DbEnv)
 	Q_DECLARE_PRIVATE(DbEnv)
 	//inline MediaInfoPrivate* d_func() const { return reinterpret_cast<MediaInfoPrivate *>(qGetPtrHelper(d_ptr)); }
 	//friend class MediaInfoPrivate;

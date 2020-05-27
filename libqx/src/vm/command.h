@@ -6,17 +6,34 @@
 namespace qx {
 namespace vm {
 
-//template<typename Ret, typename ...Args>
-class Command : public AbstractRef
+class AbstractCommand : public AbstractRef
 {
 public:
+	AbstractCommand(const QString& name) : m_name(name) {}
 	QStringList ls(const QString&) const override {
 		return QStringList();
 	}
-	QVariant exec(const QStringList& args) override;
 	QString displayName() const override {
-		return name;
+		return m_name;
 	}
+	AbstractCommand& setDescription(const QString &description) {m_description=description;return *this;}
+	QString description() const;
+
+	//Flags flags() const;
+	//void setFlags(Flags aflags);
+
+private:
+	QString m_name;
+	ObjRef::Flags m_flags;
+	QString m_description;
+};
+
+class Command : public AbstractCommand
+{
+	using Super = AbstractCommand;
+public:
+	explicit Command(const QString& name) : Super(name) {}
+	QVariant exec(const QStringList& args) override;
 
 	//using ExecFunc = std::function<Ret(Args...)>;
 	using ExecFunc = std::function<QVariant(const QStringList&)>;
@@ -25,18 +42,56 @@ public:
 	//int exec(const QStringList& args);
 	//QStringList completeArg(const QStringList& prev_args, const QString& arg);
 
-	//void setDescription(const QString &description);
-	//QString description() const;
+	ExecFunc execfnc;
+	//CompleteFunc complete;
+private:
+};
 
-	//Flags flags() const;
-	//void setFlags(Flags aflags);
+template<typename T>
+T convarg(const QString& str);
 
-	QString name;
-	QString description;
-	ObjRef::Flags flags;
+template<typename Ret, typename... Args>
+class CommandV : public AbstractCommand
+{
+	using Super = AbstractCommand;
+public:
+	explicit CommandV(const QString& name) : Super(name) {}
+
+	QVariant exec(const QStringList& args) override;
+//	{
+//		if (std::is_void<Ret>::value) {
+//			exec(convarg<Args...>(args));
+//			return QVariant();
+//		}
+//		else {
+//			Ret ret = exec(convarg<Args...>(args));
+//			return QVariant::fromValue(ret);
+//		}
+
+//	}
+
+	using ExecFunc = std::function<Ret(Args...)>;
+
+	//using CompleteFunc = std::function<QStringList(const QStringList& prev_args, const QString& arg)>;
+	//int exec(const QStringList& args);
+	//QStringList completeArg(const QStringList& prev_args, const QString& arg);
+
 	ExecFunc execfnc;
 	//CompleteFunc complete;
 };
+
+template<>
+inline QVariant CommandV<void>::exec(const QStringList& args) {
+	Q_UNUSED(args);
+	execfnc();
+	return QVariant();
+}
+
+template<>
+inline QVariant CommandV<void, QString>::exec(const QStringList& args) {
+	execfnc(args.value(0));
+	return QVariant();
+}
 
 } // namespace vm
 } // namespace qx

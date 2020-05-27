@@ -33,8 +33,7 @@ void Env::addCmd(ObjRef cmd)
 
 Command *Env::addCmd(const QString &name, Command::ExecFunc fnc)
 {
-	auto* nc = new Command();
-	nc->name = name;
+	auto* nc = new Command(name);
 	nc->execfnc = fnc;
 	addCmd(nc);
 	return nc;

@@ -8,6 +8,16 @@
 
 namespace qx {
 
+QString Utils::objectName(QObject *obj)
+{
+	if (!obj->objectName().isEmpty()) {
+		return QString("%1(0x%2,%3)").arg(obj->metaObject()->className()).arg((qintptr)obj, 0, 16).arg(obj->objectName());
+	}
+	else {
+		return QString("%1(%2)").arg(obj->metaObject()->className()).arg((qintptr)obj, 0, 16);
+	}
+}
+
 QString Utils::classNameString(const char *clsname)
 {
 	QString ret = QLatin1String(clsname);
@@ -24,6 +34,17 @@ QString Utils::classNameString(const QMetaObject *mo)
 		return classNameString(mo->className());
 	}
 	return QStringLiteral("null");
+}
+
+QString Utils::fileSizeToString(qint64 size)
+{
+	int unit = 0;
+	const char *units [] = {"B", "kB", "MB", "GB"};
+	while (unit<3 && size>1023) {
+		unit++;
+		size /= 1024;
+	}
+	return QString("%1 %2").arg(size).arg(units[unit]);
 }
 
 QVariant toTypedVariant(QVariant::Type type, const QJsonValue& jv)

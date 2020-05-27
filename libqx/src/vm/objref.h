@@ -109,6 +109,7 @@ public:
 
 class QObjectRef : public AbstractRef
 {
+	using Super = AbstractRef;
 public:
 	QObjectRef(QObject* o) {obj = o;}
 	QPointer<QObject> obj;
@@ -117,7 +118,7 @@ public:
 	QVariant exec(const QStringList& args) override;
 	QString displayName() const override;
 
-	static QString objectName(QObject* obj);
+	const QMetaObject* metaObject() const;
 };
 
 class PropertyRef : public AbstractRef

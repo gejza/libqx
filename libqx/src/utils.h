@@ -5,6 +5,7 @@
 
 #include <QJsonArray>
 #include <QtGlobal>
+#include <functional>
 
 struct QMetaObject;
 class QObject;
@@ -12,11 +13,32 @@ class QJsonObject;
 
 namespace qx {
 
+class AtScopeExit
+{
+public:
+	using Fnc = std::function<void()>;
+	AtScopeExit(Fnc fnc) : _fnc(fnc) {}
+	~AtScopeExit() {
+		if (_fnc) {
+			_fnc();
+		}
+	}
+	void cancel() {
+		_fnc = nullptr;
+	}
+private:
+	Fnc _fnc;
+};
+
 class LIBQX_EXPORT Utils
 {
 public:
+	static QString objectName(QObject* obj);
+
 	static QString classNameString(const char* clsname);
 	static QString classNameString(const QMetaObject* mo);
+
+	static QString fileSizeToString(qint64 size);
 
 	static void loadJsonToObject(QObject* o, const QJsonObject& json);
 	static void saveJsonFromObject(QJsonObject& json, const QObject* o);

@@ -19,6 +19,15 @@ public:
 
 	void addCmd(ObjRef cmd);
 	Command *addCmd(const QString& name, Command::ExecFunc fnc);
+
+	template<typename Ret, typename... Args>
+	CommandV<Ret, Args...>* addCmdV(const QString& name, typename CommandV<Ret, Args...>::ExecFunc fnc) {
+		auto* nc = new CommandV<Ret, Args...>(name);
+		nc->execfnc = fnc;
+		addCmd(nc);
+		return nc;
+	}
+
 	void registerObject(const QString& name, QObject *obj);
 	void registerRef(const QString& name, const ObjRef& ref);
 

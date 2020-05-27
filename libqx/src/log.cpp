@@ -67,34 +67,34 @@ void necrolog(QtMsgType type, const QMessageLogContext &context, const QString &
 	qint64 ms = nn.msecsSinceReference();
 	//<< QDateTime::currentDateTime().toString("h:mm:ss.zzz");
 	//Console::out() << "\033[32m" << QString::asprintf("%6d.%03d", uint(ms / 1000), uint(ms % 1000));
-	Console::out() << QString::asprintf("%6d.%03d", uint(ms / 1000), uint(ms % 1000));
+	Console::err() << QString::asprintf("%6d.%03d", uint(ms / 1000), uint(ms % 1000));
 	if (context.file) {
-		Console::out() << "\033[33m" << '[' << context.file << ':' << context.line << ']';
+		Console::err() << "\033[33m" << '[' << context.file << ':' << context.line << ']';
 	}
 	if (context.category) {
-		Console::out() << "\033[1;37m" << '(' << context.category << ')';
+		Console::err() << "\033[1;37m" << '(' << context.category << ')';
 	}
 	switch (type) {
 	case QtDebugMsg:
-		Console::out() << "\033[37m|D|";
+		Console::err() << "\033[37m|D|";
 		break;
 	case QtInfoMsg:
-		Console::out() << "\033[1;36m|I|";
+		Console::err() << "\033[1;36m|I|";
 		break;
 	case QtWarningMsg:
-		Console::out() << "\033[1;35m|W|";
+		Console::err() << "\033[1;35m|W|";
 		break;
 	case QtCriticalMsg:
-		Console::out() << "\033[1;31m|E|";
+		Console::err() << "\033[1;31m|E|";
 		break;
 	case QtFatalMsg:
-		Console::out() << "\033[1;31m|F|";
+		Console::err() << "\033[1;31m|F|";
 		break;
 	}
-	Console::out() << ' ';
-	Console::out() << msg;
-	Console::out() << "\033[0m\n";
-	Console::out().flush();
+	Console::err() << ' ';
+	Console::err() << msg;
+	Console::err() << "\033[0m\n";
+	Console::err().flush();
 	if (old) {
 		Console::unlock();
 	}

@@ -1,5 +1,7 @@
 #include "objref.h"
 
+#include "../utils.h"
+
 #include <QMetaProperty>
 #include <QDebug>
 #include <QLoggingCategory>
@@ -44,11 +46,11 @@ ObjRef QObjectRef::child(const QString &n) const
 	if (o) {
 		return ObjRef::fromObject(o);
 	}
-	int pidx = obj->metaObject()->indexOfProperty(n.toUtf8().constData());
+	int pidx = metaObject()->indexOfProperty(n.toUtf8().constData());
 	if (pidx >= 0) {
 		return ObjRef::fromProperty(obj, pidx);
 	}
-	int midx = obj->metaObject()->indexOfMethod(n.toUtf8().constData());
+	int midx = metaObject()->indexOfMethod(n.toUtf8().constData());
 	if (midx >= 0) {
 		return ObjRef::fromMethod(obj, midx);
 	}
@@ -58,14 +60,14 @@ ObjRef QObjectRef::child(const QString &n) const
 QStringList QObjectRef::ls(const QString &prefix) const
 {
 	QStringList ret;
-	for (int i=0;i < obj->metaObject()->propertyCount();++i) {
-		QString pn = QString::fromLatin1(obj->metaObject()->property(i).name());
+	for (int i=0;i < metaObject()->propertyCount();++i) {
+		QString pn = QString::fromLatin1(metaObject()->property(i).name());
 		if (prefix.isNull() || pn.startsWith(prefix)) {
 			ret << pn;
 		}
 	}
 	for (int i=0;i < obj->metaObject()->methodCount();++i) {
-		QString pn = QString::fromLatin1(obj->metaObject()->method(i).methodSignature());
+		QString pn = QString::fromLatin1(metaObject()->normalizedSignature(metaObject()->method(i).methodSignature()));
 		if (prefix.isNull() || pn.startsWith(prefix)) {
 			ret << pn;
 		}
@@ -87,17 +89,12 @@ QVariant QObjectRef::exec(const QStringList &args)
 
 QString QObjectRef::displayName() const
 {
-	return objectName(obj);
+	return Utils::objectName(obj);
 }
 
-QString QObjectRef::objectName(QObject *obj)
+const QMetaObject *QObjectRef::metaObject() const
 {
-	if (!obj->objectName().isEmpty()) {
-		return QString("%1(0x%2,%3)").arg(obj->metaObject()->className()).arg((qintptr)obj, 0, 16).arg(obj->objectName());
-	}
-	else {
-		return QString("%1(%2)").arg(obj->metaObject()->className()).arg((qintptr)obj, 0, 16);
-	}
+	return obj->metaObject();
 }
 
 ObjRef PropertyRef::child(const QString &n) const

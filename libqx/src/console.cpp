@@ -103,17 +103,11 @@ Console::Console(QObject *parent)
 	__con = this;
 	m_prompt = "> ";
 
-	auto* hlp_cmd = new vm::Command();
-	hlp_cmd->name = "help";
-	hlp_cmd->description = tr("Show help");
-	hlp_cmd->execfnc = [this](const QStringList&) {
-		showHelp();
-		return QVariant();
-	};
-	vm::Env::instance()->addCmd(hlp_cmd);
-	auto* title_cmd = new vm::Command();
-	title_cmd->name = "title";
-	title_cmd->description = tr("Set window title");
+	vm::Env::instance()->addCmdV<void>("help", std::bind(&Console::showHelp, this))
+			->setDescription(tr("Show help"));
+
+	auto* title_cmd = new vm::Command("title");
+	title_cmd->setDescription(tr("Set window title"));
 	title_cmd->execfnc = [this](const QStringList& args) {
 		setWindowTitle(args.value(0));
 		return QVariant();
