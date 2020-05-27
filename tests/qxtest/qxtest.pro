@@ -9,7 +9,7 @@ TEMPLATE = app
 CONFIG += c++1z
 
 isEmpty(PROJECT_TOP_BUILDDIR) {
-    PROJECT_TOP_BUILDDIR=$$shadowed($$PWD)
+    PROJECT_TOP_BUILDDIR=$$shadowed($$PWD)/../..
 }
 
 INCLUDEPATH += $$PWD/../../libqx/include

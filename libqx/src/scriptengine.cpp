@@ -163,7 +163,7 @@ void ScriptEngine::runCmd(const QString &cmd)
 
 QStringList ScriptEngine::complete(const QString &cmd, QString &prefix)
 {
-	QStringList sl = cmd.split('.', QString::KeepEmptyParts);
+	QStringList sl = cmd.split('.', Qt::KeepEmptyParts);
 	return vm::ObjRef::fromJsValue(m_engine->globalObject())->findChild(sl)->ls(prefix);
 }
 

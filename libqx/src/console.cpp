@@ -343,6 +343,7 @@ void Console::onNotify()
 
 void Console::onEscSeq(char c, int n)
 {
+	Q_UNUSED(n)
 	if (c == 'A') {
 		moveHistory(-1);
 		return;

@@ -94,7 +94,7 @@ void Env::runCmd(const QString &cmd, QTextStream &out)
 	}
 	return;
 	*/
-	QStringList args = cmd.split(' ', QString::SkipEmptyParts);
+	QStringList args = cmd.split(' ', Qt::SkipEmptyParts);
 //	int f = findCommand(args.value(0));
 //	if (f >= 0) {
 //		Q_ASSERT(m_cmds.at(f).exec);
@@ -184,7 +184,7 @@ QStringList Env::complete(const QString &cmd, QString &prefix)
 	prefix = paths.value(0);
 	return d.entryList(QStringList{QString("%1*").arg(prefix)}, QDir::AllEntries|QDir::NoDotAndDotDot);
 	*/
-	QStringList sl = cmd.split('.', QString::KeepEmptyParts);
+	QStringList sl = cmd.split('.', Qt::KeepEmptyParts);
 	prefix = sl.value(sl.size()-1);
 	sl.removeLast();
 	ObjRef r = m_objs.findChild(sl);

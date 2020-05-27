@@ -76,7 +76,7 @@ int CmdLine::process(const QStringList &arguments)
 		return EXIT_FAILURE;
 	}
 	if (_help_opt.count() > 0) {
-		showHelp(false);
+		showHelp();
 		return EXIT_FAILURE;
 	}
 	return EXIT_SUCCESS;
@@ -145,9 +145,9 @@ void CmdLine::showVersion()
 					  UsageMessage);
 }
 
-void CmdLine::showHelp(bool include_qt)
+void CmdLine::showHelp()
 {
-	showParserMessage(helpText(include_qt), UsageMessage);
+	showParserMessage(helpText(), UsageMessage);
 }
 
 static QString wrapText(const QString &names, int longestOptionNameString, const QString &description)
@@ -200,7 +200,7 @@ static QString wrapText(const QString &names, int longestOptionNameString, const
 	return text;
 }
 
-QString CmdLine::helpText(bool include_qt) const
+QString CmdLine::helpText() const
 {
 	const QLatin1Char nl('\n');
 	QString text;
@@ -263,112 +263,6 @@ void CmdLine::clearOpts()
 		o->detach();
 	}
 	_opts.clear();
-}
-
-bool CmdLine::parse(const QStringList &args)
-{
-	needsParsing = false;
-	bool error = false;
-	const QString     doubleDashString(QStringLiteral("--"));
-	const QLatin1Char dashChar('-');
-	const QLatin1Char assignChar('=');
-	bool forcePositional = false;
-	_errorText.clear();
-	positionalArgumentList.clear();
-	optionNames.clear();
-	unknownOptionNames.clear();
-	optionValuesHash.clear();
-	if (args.isEmpty()) {
-		qWarning("QCommandLineParser: argument list cannot be empty, it should contain at least the executable name");
-		return false;
-	}
-//	QStringList::const_iterator argumentIterator = args.begin();
-//	++argumentIterator; // skip executable name
-//	for (; argumentIterator != args.end() ; ++argumentIterator) {
-//		QString argument = *argumentIterator;
-//		if (forcePositional) {
-//			positionalArgumentList.append(argument);
-//		} else if (argument.startsWith(doubleDashString)) {
-//			if (argument.length() > 2) {
-//				QString optionName = argument.mid(2).section(assignChar, 0, 0);
-//				if (registerFoundOption(optionName)) {
-//					if (!parseOptionValue(optionName, argument, &argumentIterator, args.end()))
-//						error = true;
-//				} else {
-//					error = true;
-//				}
-//			} else {
-//				forcePositional = true;
-//			}
-//		} else if (argument.startsWith(dashChar)) {
-//			if (argument.size() == 1) { // single dash ("stdin")
-//				positionalArgumentList.append(argument);
-//				continue;
-//			}
-//			switch (singleDashWordOptionMode) {
-//			case QCommandLineParser::ParseAsCompactedShortOptions:
-//			{
-//				QString optionName;
-//				bool valueFound = false;
-//				for (int pos = 1 ; pos < argument.size(); ++pos) {
-//					optionName = argument.mid(pos, 1);
-//					if (!registerFoundOption(optionName)) {
-//						error = true;
-//					} else {
-//						const auto nameHashIt = nameHash.constFind(optionName);
-//						Q_ASSERT(nameHashIt != nameHash.constEnd()); // checked by registerFoundOption
-//						const auto optionOffset = *nameHashIt;
-//						const bool withValue = !commandLineOptionList.at(optionOffset).valueName().isEmpty();
-//						if (withValue) {
-//							if (pos + 1 < argument.size()) {
-//								if (argument.at(pos + 1) == assignChar)
-//									++pos;
-//								optionValuesHash[optionOffset].append(argument.mid(pos + 1));
-//								valueFound = true;
-//							}
-//							break;
-//						}
-//						if (pos + 1 < argument.size() && argument.at(pos + 1) == assignChar)
-//							break;
-//					}
-//				}
-//				if (!valueFound && !parseOptionValue(optionName, argument, &argumentIterator, args.end()))
-//					error = true;
-//				break;
-//			}
-//			case QCommandLineParser::ParseAsLongOptions:
-//			{
-//				if (argument.size() > 2) {
-//					const QString possibleShortOptionStyleName = argument.mid(1, 1);
-//					const auto shortOptionIt = nameHash.constFind(possibleShortOptionStyleName);
-//					if (shortOptionIt != nameHash.constEnd()) {
-//						const auto &arg = commandLineOptionList.at(*shortOptionIt);
-//						if (arg.flags() & QCommandLineOption::ShortOptionStyle) {
-//							registerFoundOption(possibleShortOptionStyleName);
-//							optionValuesHash[*shortOptionIt].append(argument.mid(2));
-//							break;
-//						}
-//					}
-//				}
-//				const QString optionName = argument.mid(1).section(assignChar, 0, 0);
-//				if (registerFoundOption(optionName)) {
-//					if (!parseOptionValue(optionName, argument, &argumentIterator, args.end()))
-//						error = true;
-//				} else {
-//					error = true;
-//				}
-//				break;
-//			}
-//			}
-//		} else {
-//			positionalArgumentList.append(argument);
-//			if (optionsAfterPositionalArgumentsMode == QCommandLineParser::ParseAsPositionalArguments)
-//				forcePositional = true;
-//		}
-//		if (argumentIterator == args.end())
-//			break;
-//	}
-	return !error;
 }
 
 bool CmdLine::parse2(const QStringList &args)

@@ -70,7 +70,7 @@ public:
 	//! The list of default values used for this option.
 	QStringList _defaultValues;
 	QString _value;
-	Flags _flags = 0;
+	Flags _flags;
 };
 
 class CmdLineOption
@@ -124,7 +124,6 @@ public:
 	int process(const QStringList &arguments);
 	int process();
 
-	bool parse(const QStringList &arguments);
 	bool parse2(const QStringList &arguments);
 	QString errorText() const;
 
@@ -138,8 +137,8 @@ public:
 	CmdLineOption addValueOption(const QString& name);
 
 	void showVersion();
-	void showHelp(bool include_qt = false);
-	QString helpText(bool include_qt = false) const;
+	void showHelp();
+	QString helpText() const;
 
 	QVector<CmdLineOptionData*> _opts;
 	void clearOpts();

@@ -66,6 +66,7 @@ void ScriptModule::log(const QString &text) const
 
 void ScriptModule::warn(const QString &text, QJSValue activated)
 {
+	Q_UNUSED(activated)
 	jsWarning() << text;
 }
 

@@ -11,7 +11,8 @@ AbstractItemModel::AbstractItemModel(QObject *parent)
 
 void AbstractItemModel::fillContextMenu(const QModelIndex &index, QMenu &menu)
 {
-
+	Q_UNUSED(index)
+	Q_UNUSED(menu)
 }
 
 } // namespace ui
