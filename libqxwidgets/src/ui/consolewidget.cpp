@@ -14,14 +14,18 @@
 #include <QShortcut>
 #include <QTextStream>
 
+#include <qx/vm/env.h>
+
 namespace qx {
 namespace ui {
 
 ConsoleWidget::ConsoleWidget(QWidget *parent)
-	: Super(parent)
+	: Super(parent), m_outStr(&m_cmdOutput)
 {
+
+
 	m_output = new QPlainTextEdit(this);
-	m_cmdLine = new QLineEdit(this);
+	m_cmdLine = new CmdLine(this);
 	setObjectName(QLatin1String("ConsoleDock"));
 
 	QVBoxLayout *layout = new QVBoxLayout(this);
@@ -29,14 +33,48 @@ ConsoleWidget::ConsoleWidget(QWidget *parent)
 	layout->setSpacing(0);
 
 	m_output->setReadOnly(true);
+
+
 	QFont f("Source Code Pro", 12);
+	QFontMetrics metrics(f);
+//	QFont font;
+//#ifdef Q_OS_WIN
+//    font.setFamily("Courier New");
+//#elif defined(Q_OS_MACOS)
+//    font.setFamily("Monaco");
+//#else
+//    font.setFamily("Ubuntu Mono");
+//#endif
+	f.setFixedPitch(true);
+	f.setPointSize(10);
+	f.setStyleHint(QFont::Monospace);
 	m_cmdLine->setFont(f);
 
 	QPalette p = m_output->palette();
 	p.setColor(QPalette::Base, Qt::black);
 	p.setColor(QPalette::Text, Qt::lightGray);
+	//palette.setColor(QPalette::Active, QPalette::Base, QColor("#000000"));
+	//palette.setColor(QPalette::Inactive, QPalette::Base, QColor("#111111"));
 	m_output->setPalette(p);
 	//mLineEdit->setPalette(p);
+	m_cmdLine->setPalette(p);
+	m_cmdLine->setFont(f);
+
+	//m_cmdLine->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOn);
+//	m_cmdLine->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+//	m_cmdLine->setFrameStyle(QFrame::NoFrame);
+//	m_cmdLine->setLineWrapMode(QPlainTextEdit::WidgetWidth);
+
+
+	//m_cmdLine->setFixedHeight(50);
+	m_output->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::MinimumExpanding);
+	m_cmdLine->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Maximum);
+
+	m_output->setFrameStyle(QFrame::NoFrame);
+	m_output->setWordWrapMode(QTextOption::NoWrap);
+	m_output->setFont(f);
+
+	//m_cmdLine->installEventFilter(this);
 
 	m_cmdLine->setClearButtonEnabled(true);
 	connect(m_cmdLine, &QLineEdit::returnPressed,
@@ -75,9 +113,10 @@ ConsoleWidget::~ConsoleWidget()
 
 void ConsoleWidget::setEngine(ScriptEngine *eng)
 {
-	m_eng = eng;
-	eng->registerObject("con", this);
-	connect(eng->module(), &ScriptModule::error, this, &qx::ui::ConsoleWidget::appendError);
+	Q_UNUSED(eng)
+	//m_eng = eng;
+	//eng->registerObject("con", this);
+	//connect(eng->module(), &ScriptModule::error, this, &qx::ui::ConsoleWidget::appendError);
 }
 
 void ConsoleWidget::appendInfo(const QString &str)
@@ -206,7 +245,7 @@ void ConsoleWidget::executeScript()
 	mHistoryPosition = mHistory.size();
 
 	QStringList cmd = script.split(' ');
-	if (cmd.value(0) == "clear") {
+	/*if (cmd.value(0) == "clear") {
 		m_output->clear();
 		return;
 	}
@@ -228,13 +267,19 @@ void ConsoleWidget::executeScript()
 		}
 		return;
 	}
+	*/
 
 	appendScript(script);
-	const QJSValue result = m_eng->evaluate(script);
-	if (!result.isError() && !result.isUndefined()) {
-		appendScriptResult("?", result.toString());
-	}
 
+	m_cmdOutput.clear();
+	vm::Env::instance()->runCmd(script, this);
+	if (!m_cmdOutput.isEmpty()) {
+		appendScriptResult("?", m_cmdOutput);
+	}
+//	const QJSValue result = m_eng->evaluate(script);
+//	if (!result.isError() && !result.isUndefined()) {
+//		appendScriptResult("?", result.toString());
+//	}
 
 	// Remember the last few script lines
 	//session::commandHistory = mHistory.mid(mHistory.size() - 10);
@@ -246,8 +291,9 @@ void ConsoleWidget::moveHistory(int direction)
 	if (newPosition == mHistoryPosition)
 		return;
 
-	if (newPosition < mHistory.size())
-		m_cmdLine->setText(mHistory.at(newPosition));
+	if (newPosition < mHistory.size()) {
+		//m_cmdLine->setText(mHistory.at(newPosition));
+	}
 	else
 		m_cmdLine->clear();
 
@@ -267,10 +313,28 @@ void ConsoleWidget::changeEvent(QEvent *e)
 	}
 }
 
+bool ConsoleWidget::eventFilter(QObject *obj, QEvent *event)
+{
+	if (event->type() == QEvent::KeyPress) {
+		QKeyEvent *keyEvent = static_cast<QKeyEvent *>(event);
+		qInfo("Ate key press %d", keyEvent->key());
+		//return true;
+	} //else {
+		// standard event processing
+		return QObject::eventFilter(obj, event);
+	//}
+}
+
 void ConsoleWidget::retranslateUi()
 {
 	setWindowTitle(tr("Console"));
 	m_cmdLine->setPlaceholderText(tr("Execute script"));
+}
+
+void CmdLine::keyPressEvent(QKeyEvent *event)
+{
+	qWarning() << event->key();
+	Super::keyPressEvent(event);
 }
 
 } // namespace ui

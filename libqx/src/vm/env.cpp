@@ -1,5 +1,6 @@
 #include "env.h"
 #include "tokenizer.h"
+#include "context.h"
 
 #include <QLoggingCategory>
 #include <QStack>
@@ -67,22 +68,17 @@ void Env::help(QTextStream &out) const
 	}
 }
 
-QTextStream& write(QTextStream& out, const QVariant& v)
+void Env::runCmd(const QString &cmd, Context *ctx)
 {
-	if (v.userType() == QVariant::StringList) {
-		out << '[' << v.toStringList().join(',') << ']';
+	ContextVm sp(ctx);
+	Tokenizer t(cmd);
+	if (!sp.parse(t)) {
+		ctx->ctx_err("cannot parse");
+		return;
 	}
-	else if (v.canConvert(QMetaType::QString)) {
-		out << v.toString();
-	}
-	else {
-		out << v.typeName();
-	}
-	return out;
-}
+	sp.run();
+	return;
 
-void Env::runCmd(const QString &cmd, QTextStream &out)
-{
 	/*
 	Runner r;
 	r.run(cmd);
@@ -106,13 +102,13 @@ void Env::runCmd(const QString &cmd, QTextStream &out)
 		vmDebug() << "Exec" << ref;
 		QVariant ret = ref->exec(args.mid(1));
 		if (ret.isValid()) {
-			write(out, ret) << '\n';
+			//write(ctx->ctx_out(), ret) << '\n';
 		}
 		//TODO Console::out() << ref->exec(args.mid(1)).toString() << '\n';
 		return;
 	}
 	else {
-		out << ref->displayName() << '\n';
+		ctx->ctx_err(ref->displayName());
 		//TODO Console::err() << ref->displayName() << '\n';
 	}
 //	auto* qo = findObject(cmd.split('.'), nullptr);
@@ -122,7 +118,7 @@ void Env::runCmd(const QString &cmd, QTextStream &out)
 	//	}
 }
 
-QStringList Env::complete(const QString &cmd, QString &prefix)
+QStringList Env::complete2(const QString &cmd, QString &prefix)
 {
 	Tokenizer t(cmd);
 	QStack<ObjRef> heap;

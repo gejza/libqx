@@ -29,7 +29,7 @@ bool Tokenizer::next()
 		_end++;
 	}
 	_type = Type::Name;
-	return _end < _str.size();
+	return !is_incomplete || _end < _str.size();
 }
 
 QString Tokenizer::str() const

@@ -3,6 +3,7 @@
 
 #include "libqx_global.h"
 #include "log.h"
+#include "vm/context.h"
 
 #include <QObject>
 #include <QPointer>
@@ -20,7 +21,7 @@ public:
 	TermOut& esc(char c, int n = -1);
 };
 
-class LIBQX_EXPORT Console : public QObject, public LogOutput
+class LIBQX_EXPORT Console : public QObject, public LogOutput, public vm::Context
 {
 	Q_OBJECT
 	Q_PROPERTY(QString windowTitle READ windowTitle WRITE setWindowTitle)
@@ -40,6 +41,8 @@ public:
 
 	static TermOut& err();
 	static TermOut& out();
+
+	QTextStream & ctx_out() override {return out();}
 
 	void setWindowTitle(const QString& title);
 	QString windowTitle() const {return m_windowTitle;}

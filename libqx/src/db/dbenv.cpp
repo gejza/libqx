@@ -53,7 +53,7 @@ struct BBT : public DBT
 	}
 	bool startsWith(const QByteArray &b) const {
 		return b.isEmpty() ||
-			(b.size() <= size && std::memcmp(data, b.constData(), b.size()) == 0);
+			((uint)b.size() <= size && std::memcmp(data, b.constData(), b.size()) == 0);
 	}
 	QByteArray toByteArray() const {
 		Q_ASSERT(size <= ulen);

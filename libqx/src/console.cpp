@@ -1,5 +1,7 @@
 #include "console.h"
 #include "vm/env.h"
+#include "vm/context.h"
+#include "vm/tokenizer.h"
 
 #include <QSocketNotifier>
 #include <QTextStream>
@@ -309,8 +311,12 @@ void Console::logMessage(QtMsgType type, const QMessageLogContext &context, cons
 void Console::onTab()
 {
 	m_tabPressed++;
-	QString pref;
-	QStringList pp = vm::Env::instance()->complete(m_cmd, pref);
+	vm::ContextVm ctx(this);
+	vm::Tokenizer t(m_cmd);
+	t.is_incomplete = true;
+	ctx.parse(t);
+	QString pref = t.remainStr();
+	QStringList pp = ctx.complete(pref);
 	if (pp.isEmpty()) {
 		return;
 	}
@@ -428,7 +434,7 @@ void Console::runCmd()
 	}
 	hidePrompt(true);
 	m_history.append(m_cmd);
-	vm::Env::instance()->runCmd(m_cmd, out());
+	vm::Env::instance()->runCmd(m_cmd, this);
 	if (m_historyFile) {
 		m_historyFile->write(m_cmd.toUtf8());
 		m_historyFile->write("\n", 1);

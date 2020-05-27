@@ -4,6 +4,7 @@
 #include <qx/console.h>
 #include <qx/cmdline.h>
 #include <qx/vm/env.h>
+#include <qx/vm/context.h>
 
 #include <QApplication>
 #include <QScreen>
@@ -46,7 +47,7 @@ int main(int argc, char *argv[])
 		c.grabInput();
 	}
 	else {
-		qx::vm::Env::instance()->runCmd(parser.positionalArgumentList.join(' '), c.out());
+		qx::vm::Env::instance()->runCmd(parser.positionalArgumentList.join(' '), &c);
 	}
 	c.process(true);
 	//a.dumpObjectInfo();

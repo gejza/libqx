@@ -10,6 +10,8 @@ class QTextStream;
 namespace qx {
 namespace vm {
 
+class Context;
+
 class LIBQX_EXPORT Env
 {
 public:
@@ -32,9 +34,13 @@ public:
 	void registerRef(const QString& name, const ObjRef& ref);
 
 	void help(QTextStream& out) const;
-	void runCmd(const QString& cmd, QTextStream& out);
+	void runCmd(const QString& cmd, Context* ctx);
 
-	QStringList complete(const QString& cmd, QString& prefix);
+	QStringList complete2(const QString& cmd, QString& prefix);
+
+	//ObjRef findRef(const QString& n);
+
+	const QObjectListRef& rootRef() {return m_objs;}
 private:
 	QObjectListRef m_objs;
 };

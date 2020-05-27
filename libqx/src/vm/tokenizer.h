@@ -31,6 +31,8 @@ public:
 	Type type() const {return _type;}
 	QString str() const;
 	QString remainStr() const;
+
+	bool is_incomplete = false;
 private:
 	QString _str;
 	int _pos = 0;
