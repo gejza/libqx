@@ -3,9 +3,9 @@
 namespace qx {
 namespace vm {
 
-Tokenizer::Tokenizer(const QString &str)
+Tokenizer::Tokenizer()
 {
-	_str = str;
+	//_str = str;
 	_pos = 0;
 	_end = 0;
 }

@@ -1,14 +1,14 @@
 #ifndef QX_VM_TOKENIZER_H
 #define QX_VM_TOKENIZER_H
 
-#include <QtCore/qglobal.h>
+#include "../libqx_global.h"
 
 #include <QString>
 
 namespace qx {
 namespace vm {
 
-class Tokenizer
+class LIBQX_EXPORT Tokenizer
 {
 public:
 	enum class Type {
@@ -25,7 +25,7 @@ public:
 		QStringRef str;
 	};
 
-	Tokenizer(const QString& str);
+	Tokenizer();
 	bool next();
 	void setSkipWs(bool skip) {_skip_ws = skip;}
 	Type type() const {return _type;}
@@ -33,8 +33,8 @@ public:
 	QString remainStr() const;
 
 	bool is_incomplete = false;
-private:
 	QString _str;
+private:
 	int _pos = 0;
 	int _end = 0;
 	Type _type;

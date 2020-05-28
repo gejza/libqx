@@ -36,11 +36,11 @@ public:
 	void help(QTextStream& out) const;
 	void runCmd(const QString& cmd, Context* ctx);
 
-	QStringList complete2(const QString& cmd, QString& prefix);
+	//QStringList complete2(const QString& cmd, QString& prefix);
 
 	//ObjRef findRef(const QString& n);
 
-	const QObjectListRef& rootRef() {return m_objs;}
+	ObjRef rootRef() {return ObjRef(&m_objs);}
 private:
 	QObjectListRef m_objs;
 };

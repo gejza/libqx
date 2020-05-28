@@ -17,9 +17,34 @@
 #include <QTextStream>
 
 #include <qx/vm/env.h>
+#include <qx/iostream.h>
 
 namespace qx {
 namespace ui {
+
+class ConsoleContext : public IOStream,  public vm::Context
+{
+	using Super = IOStream;
+public:
+	ConsoleContext(ConsoleOutput* c) : Super(c), vm::Context(nullptr), con(c) {}
+	ConsoleOutput* con = nullptr;
+	QIODevice * cout() override {return this;}
+
+	qint64 writeData(const char *data, qint64 len) override {
+		con->appendHtml(QString("<pre><span style='color:%1'>").arg(QColor(color).name()) + QString::fromUtf8(data, len).toHtmlEscaped() +
+								   QLatin1String("</span></pre>"));
+		return len;
+	}
+
+	void setColor(Qt::GlobalColor c) override {
+		color = c;
+	}
+	void resetColor() override {
+		color = Qt::gray;
+	}
+
+	Qt::GlobalColor color = Qt::transparent;
+};
 
 PromptLabel::PromptLabel(QWidget *parent)
 	: Super(parent)
@@ -108,8 +133,8 @@ ConsoleWidget::ConsoleWidget(QWidget *parent)
 	m_cmdLine->setPrompt("con>");
 	connect(m_cmdLine, &CommandLine::lineEntered, this, &ConsoleWidget::executeScript);
 	connect(m_cmdLine, &CommandLine::lineEdited, this, [this](const QString& content){
-		if (mHistoryPosition >= mHistory.size()) {
-			newInput = content;
+		if (m_historyPosition >= m_history.size()) {
+			m_currentInput = content;
 		}
 	});
 
@@ -164,7 +189,7 @@ ConsoleWidget::ConsoleWidget(QWidget *parent)
 //    connect(&logger, &LoggingInterface::error, this, &ConsoleDock::appendError);
 
 	//mHistory = session::commandHistory;
-	mHistoryPosition = mHistory.size();
+	m_historyPosition = m_history.size();
 
 //    connect(this, &QDockWidget::visibilityChanged, this, [this](bool visible) {
 //        if (visible)
@@ -233,7 +258,7 @@ void ConsoleWidget::dumpValue(const QJSValue &val)
 
 void ConsoleWidget::appendScript(const QString &str)
 {
-	m_output->appendHtml(QLatin1String("<pre style='color:lightgreen'>&gt; ") + str.toHtmlEscaped() +
+	m_output->appendHtml(QLatin1String("<pre style='color:lightgreen'>") + str.toHtmlEscaped() +
 							   QLatin1String("</pre>"));
 }
 
@@ -293,11 +318,11 @@ void ConsoleWidget::executeScript(const QString& cmd1)
 	if (script.isEmpty())
 		return;
 	//m_cmdLine->clear();
-	if (!mHistory.isEmpty() && script != mHistory.last()) {
-		mHistory.append(script);
+	if (!m_history.isEmpty() && script != m_history.last()) {
+		m_history.append(script);
 	}
-	mHistoryPosition = mHistory.size();
-	newInput.clear();
+	m_historyPosition = m_history.size();
+	m_currentInput.clear();
 
 
 
@@ -329,7 +354,8 @@ void ConsoleWidget::executeScript(const QString& cmd1)
 
 
 	m_cmdOutput.clear();
-	vm::Env::instance()->runCmd(script, this);
+	ConsoleContext cctx(m_output);
+	vm::Env::instance()->runCmd(script, &cctx);
 	if (!m_cmdOutput.isEmpty()) {
 		appendScriptResult("?", m_cmdOutput);
 	}
@@ -344,19 +370,19 @@ void ConsoleWidget::executeScript(const QString& cmd1)
 
 void ConsoleWidget::moveHistory(int direction)
 {
-	int newPosition = qBound(0, mHistoryPosition + direction, mHistory.size());
-	if (newPosition == mHistoryPosition)
+	int newPosition = qBound(0, m_historyPosition + direction, m_history.size());
+	if (newPosition == m_historyPosition)
 		return;
 
-	if (newPosition < mHistory.size()) {
+	if (newPosition < m_history.size()) {
 		//m_cmdLine->setText(mHistory.at(newPosition));
-		m_cmdLine->setInput(mHistory.at(newPosition));
+		m_cmdLine->setInput(m_history.at(newPosition));
 	}
 	else {
-		m_cmdLine->setInput(newInput);
+		m_cmdLine->setInput(m_currentInput);
 	}
 
-	mHistoryPosition = newPosition;
+	m_historyPosition = newPosition;
 }
 
 void ConsoleWidget::changeEvent(QEvent *e)
@@ -371,18 +397,6 @@ void ConsoleWidget::changeEvent(QEvent *e)
 		break;
 	}
 }
-
-//bool ConsoleWidget::eventFilter(QObject *obj, QEvent *event)
-//{
-//	if (event->type() == QEvent::KeyPress) {
-//		QKeyEvent *keyEvent = static_cast<QKeyEvent *>(event);
-//		qInfo("Ate key press %d", keyEvent->key());
-//		//return true;
-//	} //else {
-//		// standard event processing
-//		return QObject::eventFilter(obj, event);
-//		//}
-//}
 
 bool ConsoleWidget::focusNextPrevChild(bool next)
 {

@@ -3,18 +3,30 @@
 #include <QDockWidget>
 #include <QSettings>
 #include <QScreen>
+#include <QCoreApplication>
+#include <QTimer>
+#include <QDebug>
 
 namespace qx {
 
 MainWindow::MainWindow(QWidget *parent)
 	: Super(parent)
 {
+	setWindowTitle(QCoreApplication::applicationName());
 	setDockOptions(dockOptions() | QMainWindow::GroupedDragging);
 	setUnifiedTitleAndToolBarOnMac(true);
+	QTimer::singleShot(0, this, &MainWindow::init);
+}
+
+void MainWindow::init()
+{
+	QSettings settings;
+	readSettings(settings);
 }
 
 void MainWindow::readSettings(QSettings &settings)
 {
+	qInfo() << "Read settings from" << settings.fileName();
 	const QByteArray geometry = settings.value("geometry", QByteArray()).toByteArray();
 	if (geometry.isEmpty()) {
 		const QRect availableGeometry = screen()->availableGeometry();
@@ -32,6 +44,7 @@ void MainWindow::readSettings(QSettings &settings)
 
 void MainWindow::writeSettings(QSettings& settings)
 {
+	qInfo() << "Write settings to" << settings.fileName();
 	settings.setValue("geometry", saveGeometry());
 	settings.setValue("windowState", saveState());
 }

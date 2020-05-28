@@ -2,6 +2,7 @@ HEADERS += \
     $$PWD/cmdline.h \
     $$PWD/console.h \
     $$PWD/htmlformater.h \
+    $$PWD/iostream.h \
     $$PWD/libqx_global.h \
     $$PWD/log.h \
     $$PWD/logprivate.h \
@@ -9,6 +10,7 @@ HEADERS += \
     $$PWD/pluginmanager.h \
     $$PWD/scriptengine.h \
     $$PWD/scriptmodule.h \
+    $$PWD/stdstream.h \
     $$PWD/utils.h \
     $$PWD/vm.h
 
@@ -16,12 +18,14 @@ SOURCES += \
     $$PWD/cmdline.cpp \
     $$PWD/console.cpp \
     $$PWD/htmlformater.cpp \
+    $$PWD/iostream.cpp \
     $$PWD/log.cpp \
     $$PWD/logprivate.cpp \
     $$PWD/plugin.cpp \
     $$PWD/pluginmanager.cpp \
     $$PWD/scriptengine.cpp \
     $$PWD/scriptmodule.cpp \
+    $$PWD/stdstream.cpp \
     $$PWD/utils.cpp \
     $$PWD/vm.cpp
 

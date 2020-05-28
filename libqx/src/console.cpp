@@ -47,21 +47,6 @@ char getch(void)
 	return getchar();
 }
 
-TermOut::TermOut(FILE *fileHandle)
-	: Super(fileHandle)
-{
-
-}
-
-TermOut &TermOut::esc(char c, int n)
-{
-	*this << "\033[";
-	if (n != -1) {
-		*this << QString::number(n);
-	}
-	*this << c;
-	return *this;
-}
 
 //template<typename ...Ts>
 //Cmd::ExecFunc exc_f(std::function<int(Ts...)>& fnc)
@@ -97,6 +82,17 @@ QString sharedprefix(const QStringList& sl)
 //	this->name = name;
 //}
 
+class ConsoleContext : public vm::Context
+{
+	using Super = vm::Context;
+public:
+	ConsoleContext(Console* c) : Super(nullptr), con(c) {}
+	Console* con = nullptr;
+	QIODevice * cout() override {return con;}
+};
+
+
+
 Console* __con = nullptr;
 
 Console::Console(QObject *parent)
@@ -105,8 +101,8 @@ Console::Console(QObject *parent)
 	__con = this;
 	m_prompt = "> ";
 
-	vm::Env::instance()->addCmdV<void>("help", std::bind(&Console::showHelp, this))
-			->setDescription(tr("Show help"));
+//	vm::Env::instance()->addCmdV<void>("help", std::bind(&Console::showHelp, this))
+//			->setDescription(tr("Show help"));
 
 	auto* title_cmd = new vm::Command("title");
 	title_cmd->setDescription(tr("Set window title"));
@@ -120,9 +116,7 @@ Console::Console(QObject *parent)
 Console::~Console()
 {
 	qx::Log::unregisterOutput(this);
-	if (m_prompted) {
-		hidePrompt();
-	}
+	hidePrompt();
 	if (m_inputNotifier) {
 		resetTermios();
 	}
@@ -156,6 +150,8 @@ void Console::grabInput()
 		}
 		m_historyPos = m_history.size();
 	}
+
+	setWindowTitle(QCoreApplication::applicationName());
 }
 
 void Console::process(bool is_console_app)
@@ -166,46 +162,34 @@ void Console::process(bool is_console_app)
 		}
 	}
 	else {
-		showPrompt(true);
+		showPrompt();
 	}
 }
 
-bool Console::lock()
-{
-	return !__con || __con->hidePrompt();
-}
+//void Console::showHelp()
+//{
+//	bool pr = hidePrompt();
+//	vm::Env::instance()->help(out());
+//	showPrompt(pr);
+//	out().flush();
+//}
 
-void Console::unlock()
-{
-	if (__con) {
-		__con->showPrompt();
-	}
-}
+//TermOut &Console::err()
+//{
+//	if (::isatty(fileno(stderr)) && ::isatty(fileno(stdout))) {
+//		return out();
+//	}
+//	static TermOut qerr(stderr);
+//	return qerr;
+//}
 
-void Console::showHelp()
-{
-	bool pr = hidePrompt();
-	vm::Env::instance()->help(out());
-	showPrompt(pr);
-	out().flush();
-}
-
-TermOut &Console::err()
-{
-	if (::isatty(fileno(stderr)) && ::isatty(fileno(stdout))) {
-		return out();
-	}
-	static TermOut qerr(stderr);
-	return qerr;
-}
-
-TermOut& Console::out()
-{
-	static TermOut o(stdout);
-	o.setCodec("UTF-8");
-	o.setAutoDetectUnicode(true);
-	return o;
-}
+//TermOut& Console::out()
+//{
+//	static TermOut o(stdout);
+//	o.setCodec("UTF-8");
+//	o.setAutoDetectUnicode(true);
+//	return o;
+//}
 
 void Console::setWindowTitle(const QString &title)
 {
@@ -234,17 +218,7 @@ void Console::addInputData(const char *c, size_t n)
 				onEscSeq(cc, num);
 				continue;
 			}
-			out() << "<";
-			while (n > 0) {
-				if (QChar::isPrint(*c)) {
-					out() << *c;
-				}
-				else {
-					out() << QString("\\%1").arg(*c);
-				}
-				c++; n--;
-			}
-			out() << ">";
+			printEscaped(c, n);
 			return;
 		}
 		char cc = *c;
@@ -268,54 +242,15 @@ void Console::addInputData(const char *c, size_t n)
 	}
 }
 
-void Console::logMessage(QtMsgType type, const QMessageLogContext &context, const QString &msg)
-{
-	bool old = lock();
-	QElapsedTimer nn;
-	nn.start();
-	qint64 ms = nn.msecsSinceReference();
-	//<< QDateTime::currentDateTime().toString("h:mm:ss.zzz");
-	err() << "\033[32m" << QString::asprintf("%6d.%03d", uint(ms / 1000), uint(ms % 1000));
-	if (context.file) {
-		err() << "\033[33m" << '[' << context.file << ':' << context.line << ']';
-	}
-	if (context.category && QLatin1String(context.category) != "default") {
-		err() << "\033[1;37m" << '(' << context.category << ')';
-	}
-	switch (type) {
-	case QtDebugMsg:
-		err() << "\033[37m|D|";
-		break;
-	case QtInfoMsg:
-		err() << "\033[1;36m|I|";
-		break;
-	case QtWarningMsg:
-		err() << "\033[1;35m|W|";
-		break;
-	case QtCriticalMsg:
-		err() << "\033[1;31m|E|";
-		break;
-	case QtFatalMsg:
-		err() << "\033[1;31m|F|";
-		break;
-	}
-	err() << ' ';
-	err() << msg;
-	err() << "\033[0m\n";
-	err().flush();
-	if (old) {
-		unlock();
-	}
-}
-
 void Console::onTab()
 {
 	m_tabPressed++;
-	vm::ContextVm ctx(this);
-	vm::Tokenizer t(m_cmd);
-	t.is_incomplete = true;
-	ctx.parse(t);
-	QString pref = t.remainStr();
+	ConsoleContext ccon(this);
+	ccon.con = this;
+	vm::ContextVm ctx(vm::Env::instance()->rootRef(), &ccon);
+	ctx.t.is_incomplete = true;
+	ctx.parse(m_cmd);
+	QString pref = ctx.t.remainStr();
 	QStringList pp = ctx.complete(pref);
 	if (pp.isEmpty()) {
 		return;
@@ -325,16 +260,15 @@ void Console::onTab()
 		mp.remove(0, pref.size());
 		m_cmd.append(mp);
 		m_cursorPos++;
-		if (m_prompted) {
-			out() << mp;
-			out().flush();
+		if (isPrompted()) {
+			writePrompt(mp);
 		}
 		m_tabPressed = 0;
 		return;
 	}
 	if (m_tabPressed >= 2) {
 		hidePrompt();
-		out() << pp.join(' ') << '\n';
+		TermOut(this) << pp.join(' ') << '\n';
 		showPrompt();
 		m_tabPressed = 0;
 	}
@@ -359,49 +293,46 @@ void Console::onEscSeq(char c, int n)
 		return;
 	}
 	if (c == 'D') {
-		out().esc('G', m_prompt.size()+1);
-		out().flush();
+		TermOut(this).esc('G', m_prompt.size()+1);
 		return;
 	}
 	if (c == 'C') {
-		out().esc(c);
-		out().flush();
+		TermOut(this).esc(c);
 		return;
 	}
 
 	//hidePrompt();
-	out() << '<' << (int)c << '>';
-	out().flush();
+	TermOut(this) << '<' << (int)c << '>';
 }
 
-void Console::showPrompt(bool show)
+void Console::showPrompt()
 {
-	if (m_prompted == show) {
+	if (isPrompted()) {
 		return;
 	}
-	Q_ASSERT(m_prompted == false);
-	out() << "\033[32;5m" << m_prompt << "\033[0m\033[1m" << m_cmd;
-	out().flush();
-	m_prompted = true;
+	writePrompt("\033[32;1m");
+	writePrompt(m_prompt);
+	writePrompt("\033[0m\033[1m");
+	writePrompt(m_cmd);
 }
 
-bool Console::hidePrompt(bool norem)
-{
-	if (!m_prompted) {
-		return false;
-	}
-	out() << "\033[0m";
-	if (norem) {
-		out() << '\n';
-	}
-	else {
-		out() << "\r";
-		out().esc('K');
-	}
-	out().flush();
-	m_prompted = false;
-	return true;
-}
+//bool Console::hidePrompt(bool norem)
+//{
+//	if (!m_prompted) {
+//		return false;
+//	}
+//	out() << "\033[0m";
+//	if (norem) {
+//		out() << '\n';
+//	}
+//	else {
+//		out() << "\r";
+//		out().esc('K');
+//	}
+//	out().flush();
+//	m_prompted = false;
+//	return true;
+//}
 
 void Console::addChar(char c)
 {
@@ -409,18 +340,18 @@ void Console::addChar(char c)
 		if (!m_cmd.isEmpty()) {
 			m_cmd.resize(m_cmd.size()-1);
 			m_cursorPos--;
-			if (m_prompted) {
-				out().esc('D').esc('K');
-				out().flush();
+			if (isPrompted()) {
+				writePrompt("\033[D\033[K");
 			}
 		}
 		return;
 	}
 	m_cmd.append(QChar(c));
 	m_cursorPos++;
-	if (m_prompted) {
-		out() << c;
-		out().flush();
+	if (isPrompted()) {
+		QString cc;
+		cc.append(QChar(c));
+		writePrompt(cc);
 	}
 	//fflush(stdout);
 }
@@ -428,13 +359,18 @@ void Console::addChar(char c)
 void Console::runCmd()
 {
 	if (m_cmd.isEmpty()) {
-		hidePrompt(true);
+		finishPrompt();
 		showPrompt();
 		return;
 	}
-	hidePrompt(true);
+	finishPrompt();
 	m_history.append(m_cmd);
-	vm::Env::instance()->runCmd(m_cmd, this);
+
+	ConsoleContext ccon(this);
+	ccon.con = this;
+	vm::Env::instance()->runCmd(m_cmd, &ccon);
+
+
 	if (m_historyFile) {
 		m_historyFile->write(m_cmd.toUtf8());
 		m_historyFile->write("\n", 1);

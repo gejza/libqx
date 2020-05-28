@@ -2,13 +2,15 @@
 #include "objref.h"
 #include "tokenizer.h"
 #include "env.h"
+#include "../stdstream.h"
 
 #include <QLoggingCategory>
 
 namespace qx {
 namespace vm {
 
-Context::Context()
+Context::Context(Context *parent)
+	: _parent(parent)
 {
 
 }
@@ -18,16 +20,31 @@ void Context::ctx_err(const QString &errmsg)
 	vmWarning() << "Err:" << errmsg;
 }
 
-ContextVm::ContextVm(Context *parent)
-	: _parent(parent)
+QIODevice *Context::cout()
+{
+	Q_CHECK_PTR(_parent);
+	//if (_parent) {
+		return _parent->cout();
+	//}
+}
+
+ContextVm::ContextVm(ObjRef root, Context *parent)
+	: Super(parent), _root(root)
 {
 
 }
 
-bool ContextVm::parse(Tokenizer& t)
+ContextVm::ContextVm(AbstractRef *ref, Context *parent)
+	: Super(parent), _root(ref)
+{
+
+}
+
+bool ContextVm::parse(const QString &cmd)
 {
 	//Tokenizer t(cmd);
 	//heap.push(ObjRef(&m_objs));
+	t._str.append(cmd);
 	while (t.next()) {
 		if (t.type() == Tokenizer::Type::Dot) {
 			pushOp('.');
@@ -47,14 +64,14 @@ bool ContextVm::parse(Tokenizer& t)
 QStringList ContextVm::complete(const QString& prefix)
 {
 	if (_heap.isEmpty()) {
-		return Env::instance()->rootRef().ls(prefix);
+		return _root->ls(prefix);
 	}
 	else {
 		return _heap.top()->ls(prefix);
 	}
 }
 
-QTextStream& write(QTextStream& out, const QVariant& v)
+QTextStream& operator<<(QTextStream& out, const QVariant& v)
 {
 	if (v.userType() == QVariant::StringList) {
 		out << '[' << v.toStringList().join(',') << ']';
@@ -81,7 +98,8 @@ void ContextVm::run()
 	vmDebug() << "Exec" << oo;
 	QVariant ret = oo->exec(QStringList());
 	if (ret.isValid()) {
-		write(ctx_out(), ret) << '\n';
+		TermOut out(cout());
+		out << ret << '\n';
 	}
 	else {
 		ctx_err(oo->displayName());
@@ -89,12 +107,9 @@ void ContextVm::run()
 	}
 }
 
-QTextStream &ContextVm::ctx_out()
+ObjRef ContextVm::item(const QString &name)
 {
-	Q_CHECK_PTR(_parent);
-	//if (_parent) {
-		return _parent->ctx_out();
-	//}
+	return _root->child(name);
 }
 
 void ContextVm::pushOp(char op)
@@ -111,10 +126,22 @@ void ContextVm::pushName(const QString &str)
 		_heap.push(oo);
 	}
 	else {
-		ObjRef oo = Env::instance()->rootRef().child(str);
+		ObjRef oo = item(str);
 		vmDebug() << "Push" << oo;
 		_heap.push(oo);
 	}
+}
+
+ContextStdOut::ContextStdOut(Context *parent)
+	: Super(parent)
+{
+
+}
+
+QIODevice *ContextStdOut::cout()
+{
+	static StdStream o;
+	return &o;
 }
 
 } // namespace vm

@@ -88,7 +88,7 @@ public:
 	int charactersPerLine() const;
 };
 
-class LIBQXWIDGETS_EXPORT ConsoleWidget : public QWidget, public LogOutput, public vm::Context
+class LIBQXWIDGETS_EXPORT ConsoleWidget : public QWidget, public LogOutput
 {
 	Q_OBJECT
 	using Super = QWidget;
@@ -107,7 +107,6 @@ public:
 
 	void logMessage(QtMsgType type, const QMessageLogContext &context, const QString &msg) override;
 
-	QTextStream & ctx_out() override {return m_outStr;}
 protected:
 	void changeEvent(QEvent *e) override;
 	bool focusNextPrevChild(bool next) override;
@@ -121,9 +120,9 @@ protected:
 private:
 	ConsoleOutput *m_output = nullptr;
 	CommandLine *m_cmdLine = nullptr;
-	QStringList mHistory;
-	int mHistoryPosition = 0;
-	QString newInput;
+	QStringList m_history;
+	int m_historyPosition = 0;
+	QString m_currentInput;
 	//QPointer<qx::ScriptEngine> m_eng;
 	QString m_cmdOutput;
 	QTextStream m_outStr;

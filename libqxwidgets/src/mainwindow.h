@@ -15,6 +15,7 @@ class LIBQXWIDGETS_EXPORT MainWindow : public QMainWindow
 public:
 	explicit MainWindow(QWidget *parent = nullptr);
 protected:
+	virtual void init();
 	virtual void readSettings(QSettings &settings);
 	virtual void writeSettings(QSettings &settings);
 	void closeEvent(QCloseEvent *event) override;

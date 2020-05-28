@@ -3,6 +3,7 @@
 
 #include "../libqx_global.h"
 #include "objref.h"
+#include "tokenizer.h"
 
 #include <QStack>
 #include <QTextStream>
@@ -17,31 +18,45 @@ class Tokenizer;
 class LIBQX_EXPORT Context
 {
 public:
-	Context();
+	Context(Context* parent);
 	virtual void ctx_err(const QString& errmsg);
-	virtual QTextStream& ctx_out() = 0;
+	virtual QIODevice* cout();
+
+	Context* _parent = nullptr;
 };
 
-class ContextVm : public Context
+class LIBQX_EXPORT ContextStdOut : public Context
 {
+	using Super = Context;
 public:
-	explicit ContextVm(Context* parent);
+	explicit ContextStdOut(Context* parent);
+	QIODevice * cout() override;
+};
+
+class LIBQX_EXPORT ContextVm : public Context
+{
+	using Super = Context;
+public:
+	explicit ContextVm(ObjRef root, Context* parent);
+	ContextVm(AbstractRef* ref, Context* parent);
 	//bool parse(const QString& cmd);
-	bool parse(Tokenizer& t);
+	bool parse(const QString& cmd);
 
 	QStringList complete(const QString &prefix);
 	//QString prefix;
 	void run();
 
-	QTextStream & ctx_out() override;
+	ObjRef item(const QString& name);
 protected:
 	void pushOp(char op);
 	void pushObj(const ObjRef& ref);
 	void pushName(const QString& str);
 
-	Context* _parent = nullptr;
 	QStack<ObjRef> _heap;
 	QStack<char> _op;
+	ObjRef _root;
+public:
+	Tokenizer t;
 };
 
 } // namespace vm

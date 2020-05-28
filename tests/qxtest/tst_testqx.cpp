@@ -3,6 +3,7 @@
 // add necessary includes here
 #include <qx/console.h>
 #include <qx/log.h>
+#include <qx/vm/context.h>
 
 class TestQx : public QObject
 {
@@ -15,8 +16,7 @@ public:
 private slots:
 	void initTestCase();
 	void cleanupTestCase();
-	void test_case1();
-	void test_console();
+	void test_vmcontext();
 };
 
 TestQx::TestQx()
@@ -39,15 +39,15 @@ void TestQx::cleanupTestCase()
 
 }
 
-void TestQx::test_case1()
+void TestQx::test_vmcontext()
 {
-
-}
-
-void TestQx::test_console()
-{
-	qx::Console c;
-	qInfo() << "test log";
+	qx::vm::ContextStdOut ccon(nullptr);
+	qx::vm::ContextVm ctx(qx::vm::ObjRef::fromObject(this), &ccon);
+	ctx.t.is_incomplete = true;
+	ctx.parse("");
+	QString pref = ctx.t.remainStr();
+	QStringList pp = ctx.complete(pref);
+	qInfo() << pp;
 }
 
 QTEST_APPLESS_MAIN(TestQx)

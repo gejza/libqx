@@ -70,9 +70,8 @@ void Env::help(QTextStream &out) const
 
 void Env::runCmd(const QString &cmd, Context *ctx)
 {
-	ContextVm sp(ctx);
-	Tokenizer t(cmd);
-	if (!sp.parse(t)) {
+	ContextVm sp(ObjRef(&m_objs), ctx);
+	if (!sp.parse(cmd)) {
 		ctx->ctx_err("cannot parse");
 		return;
 	}
@@ -118,6 +117,7 @@ void Env::runCmd(const QString &cmd, Context *ctx)
 	//	}
 }
 
+#if 0
 QStringList Env::complete2(const QString &cmd, QString &prefix)
 {
 	Tokenizer t(cmd);
@@ -189,6 +189,7 @@ QStringList Env::complete2(const QString &cmd, QString &prefix)
 	}
 	return QStringList();
 }
+#endif
 
 } // namespace vm
 } // namespace qx

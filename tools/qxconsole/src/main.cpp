@@ -38,16 +38,17 @@ int main(int argc, char *argv[])
 	qx::Log::registerOutput(&c);
 	qx::vm::Env::instance()->registerObject("app", &a);
 	qx::vm::Env::instance()->registerObject("con", &c);
-	QScopedPointer<MainWindow> w;
+	MainWindow* w = nullptr;
 	if (parser.positionalArgumentList.isEmpty()) {
 		if (uiopt.count()) {
-			w.reset(new MainWindow());
+			w = new MainWindow();
 			w->show();
 		}
 		c.grabInput();
 	}
 	else {
-		qx::vm::Env::instance()->runCmd(parser.positionalArgumentList.join(' '), &c);
+		qx::vm::ContextStdOut cctx(nullptr);
+		qx::vm::Env::instance()->runCmd(parser.positionalArgumentList.join(' '), &cctx);
 	}
 	c.process(true);
 	//a.dumpObjectInfo();

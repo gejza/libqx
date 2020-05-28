@@ -158,7 +158,7 @@ void ScriptEngine::help(QTextStream &out) const
 void ScriptEngine::runCmd(const QString &cmd)
 {
 	QJSValue ret = ScriptEngine::instance()->evaluate(cmd);
-	Console::out() << "ret:" << ret.toString() << '\n';
+	qInfo() << "ret:" << ret.toString() << '\n';
 }
 
 QStringList ScriptEngine::complete(const QString &cmd, QString &prefix)
