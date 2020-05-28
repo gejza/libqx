@@ -2,6 +2,7 @@
 
 #include <qx/scriptengine.h>
 #include <qx/scriptmodule.h>
+#include <qx/htmlformater.h>
 
 #include <QBoxLayout>
 #include <QElapsedTimer>
@@ -11,6 +12,7 @@
 #include <QLineEdit>
 #include <QPlainTextEdit>
 #include <QPushButton>
+#include <QScrollBar>
 #include <QShortcut>
 #include <QTextStream>
 
@@ -19,13 +21,99 @@
 namespace qx {
 namespace ui {
 
+PromptLabel::PromptLabel(QWidget *parent)
+	: Super(parent)
+{
+	setFrameShape(QFrame::NoFrame);
+	setFrameStyle(QFrame::NoFrame);
+	setIndent(0);
+	setMargin(0);
+	setSizePolicy(QSizePolicy::Minimum, sizePolicy().verticalPolicy());
+	setAlignment(Qt::AlignHCenter);
+}
+
+QSize PromptLabel::sizeHint() const {
+	QFontMetrics fm(font());
+	return fm.size(0, text()) + QSize(8, 2);
+}
+
+InputEdit::InputEdit(QWidget *parent)
+	: Super(parent)
+{
+	setFrame(false);
+	setSizePolicy(QSizePolicy::MinimumExpanding, sizePolicy().verticalPolicy());
+	setClearButtonEnabled(true);
+}
+
+CommandLine::CommandLine(QWidget *parent)
+	: Super(parent)
+{
+	m_promptLabel = new PromptLabel();
+	m_inputEdit = new InputEdit();
+	QHBoxLayout *hbox = new QHBoxLayout(this);
+	hbox->setSpacing(0);
+	hbox->setMargin(0);
+	hbox->addWidget(m_promptLabel);
+	hbox->addWidget(m_inputEdit);
+	connect(m_inputEdit, &InputEdit::returnPressed, this, &CommandLine::onReturnPressed);
+	connect(m_inputEdit, &InputEdit::textEdited, this, &CommandLine::lineEdited);
+	setFocusProxy(m_inputEdit);
+	m_inputEdit->setPlaceholderText(tr("Command"));
+}
+
+void CommandLine::onReturnPressed()
+{
+	QString text = m_inputEdit->text();
+	m_inputEdit->clear();
+	emit lineEntered(text);
+}
+
+ConsoleOutput::ConsoleOutput(QWidget *parent)
+	: Super(parent)
+{
+	setFrameShape(QFrame::NoFrame);
+	setFrameStyle(QFrame::NoFrame);
+	setReadOnly(true);
+	// ### there's no context menu when the edit can't have focus,
+	//     even though you can select text in it.
+	//        setFocusPolicy(Qt::NoFocus);
+	setMaximumBlockCount(2500);
+	//setWordWrapMode(QTextOption::NoWrap);
+}
+
+void ConsoleOutput::scrollToBottom()
+{
+	QScrollBar *bar = verticalScrollBar();
+	bar->setValue(bar->maximum());
+}
+
+int ConsoleOutput::charactersPerLine() const
+{
+	QFontMetrics fm(font());
+	return width() / fm.maxWidth();
+}
+
 ConsoleWidget::ConsoleWidget(QWidget *parent)
 	: Super(parent), m_outStr(&m_cmdOutput)
 {
+#ifndef QT_NO_STYLE_STYLESHEET
+	//TODO: font for other platforms
+	QString sheet = QString::fromLatin1("font-size: 16px; font-family: \"Source Code Pro\";"
+										"background: black; color: aquamarine");
+	setStyleSheet(sheet);
+#endif
+
+	m_output = new ConsoleOutput(this);
+	m_cmdLine = new CommandLine(this);
+	m_cmdLine->setPrompt("con>");
+	connect(m_cmdLine, &CommandLine::lineEntered, this, &ConsoleWidget::executeScript);
+	connect(m_cmdLine, &CommandLine::lineEdited, this, [this](const QString& content){
+		if (mHistoryPosition >= mHistory.size()) {
+			newInput = content;
+		}
+	});
 
 
-	m_output = new QPlainTextEdit(this);
-	m_cmdLine = new CmdLine(this);
 	setObjectName(QLatin1String("ConsoleDock"));
 
 	QVBoxLayout *layout = new QVBoxLayout(this);
@@ -34,7 +122,7 @@ ConsoleWidget::ConsoleWidget(QWidget *parent)
 
 	m_output->setReadOnly(true);
 
-
+	/*
 	QFont f("Source Code Pro", 12);
 	QFontMetrics metrics(f);
 //	QFont font;
@@ -49,42 +137,23 @@ ConsoleWidget::ConsoleWidget(QWidget *parent)
 	f.setPointSize(10);
 	f.setStyleHint(QFont::Monospace);
 	m_cmdLine->setFont(f);
+	*/
 
 	QPalette p = m_output->palette();
 	p.setColor(QPalette::Base, Qt::black);
 	p.setColor(QPalette::Text, Qt::lightGray);
+	//m_output->setPalette(p);
+
 	//palette.setColor(QPalette::Active, QPalette::Base, QColor("#000000"));
 	//palette.setColor(QPalette::Inactive, QPalette::Base, QColor("#111111"));
-	m_output->setPalette(p);
 	//mLineEdit->setPalette(p);
-	m_cmdLine->setPalette(p);
-	m_cmdLine->setFont(f);
+	//m_cmdLine->setPalette(p);
 
 	//m_cmdLine->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOn);
 //	m_cmdLine->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
 //	m_cmdLine->setFrameStyle(QFrame::NoFrame);
 //	m_cmdLine->setLineWrapMode(QPlainTextEdit::WidgetWidth);
 
-
-	//m_cmdLine->setFixedHeight(50);
-	m_output->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::MinimumExpanding);
-	m_cmdLine->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Maximum);
-
-	m_output->setFrameStyle(QFrame::NoFrame);
-	m_output->setWordWrapMode(QTextOption::NoWrap);
-	m_output->setFont(f);
-
-	//m_cmdLine->installEventFilter(this);
-
-	m_cmdLine->setClearButtonEnabled(true);
-	connect(m_cmdLine, &QLineEdit::returnPressed,
-			this, &ConsoleWidget::executeScript);
-
-	auto previousShortcut = new QShortcut(Qt::Key_Up, m_cmdLine, nullptr, nullptr, Qt::WidgetShortcut);
-	connect(previousShortcut, &QShortcut::activated, [this] { moveHistory(-1); });
-
-	auto nextShortcut = new QShortcut(Qt::Key_Down, m_cmdLine, nullptr, nullptr, Qt::WidgetShortcut);
-	connect(nextShortcut, &QShortcut::activated, [this] { moveHistory(1); });
 
 	layout->addWidget(m_output);
 	layout->addWidget(m_cmdLine);
@@ -175,26 +244,6 @@ void ConsoleWidget::appendScriptResult(const QString &tempName, const QString &r
 						 QLatin1String("</pre>"));
 }
 
-class HtmlFormater : public QTextStream
-{
-public:
-	HtmlFormater(QString* out) : QTextStream(out) {}
-	void finishSpan() {
-		while (span_cnt) {
-			*this << "</span>";
-			span_cnt--;
-		}
-	}
-	HtmlFormater& setColor(const QColor& c) {
-		finishSpan();
-		*this << "<span style='color:" << c.name() << "'>";
-		span_cnt++;
-		return *this;
-	}
-private:
-	uint span_cnt = 0;
-};
-
 void ConsoleWidget::logMessage(QtMsgType type, const QMessageLogContext &context, const QString &msg)
 {
 	QString outs;
@@ -235,14 +284,22 @@ void ConsoleWidget::logMessage(QtMsgType type, const QMessageLogContext &context
 	m_output->appendHtml(outs);
 }
 
-void ConsoleWidget::executeScript()
+void ConsoleWidget::executeScript(const QString& cmd1)
 {
-	const QString script = m_cmdLine->text();
+	appendScript(QString::fromLatin1("%0 %1").arg(m_cmdLine->prompt()).arg(cmd1));
+	m_output->scrollToBottom();
+
+	const QString script = cmd1; // m_cmdLine->text();
 	if (script.isEmpty())
 		return;
-	m_cmdLine->clear();
-	mHistory.append(script);
+	//m_cmdLine->clear();
+	if (!mHistory.isEmpty() && script != mHistory.last()) {
+		mHistory.append(script);
+	}
 	mHistoryPosition = mHistory.size();
+	newInput.clear();
+
+
 
 	QStringList cmd = script.split(' ');
 	/*if (cmd.value(0) == "clear") {
@@ -269,7 +326,7 @@ void ConsoleWidget::executeScript()
 	}
 	*/
 
-	appendScript(script);
+
 
 	m_cmdOutput.clear();
 	vm::Env::instance()->runCmd(script, this);
@@ -293,9 +350,11 @@ void ConsoleWidget::moveHistory(int direction)
 
 	if (newPosition < mHistory.size()) {
 		//m_cmdLine->setText(mHistory.at(newPosition));
+		m_cmdLine->setInput(mHistory.at(newPosition));
 	}
-	else
-		m_cmdLine->clear();
+	else {
+		m_cmdLine->setInput(newInput);
+	}
 
 	mHistoryPosition = newPosition;
 }
@@ -313,29 +372,87 @@ void ConsoleWidget::changeEvent(QEvent *e)
 	}
 }
 
-bool ConsoleWidget::eventFilter(QObject *obj, QEvent *event)
+//bool ConsoleWidget::eventFilter(QObject *obj, QEvent *event)
+//{
+//	if (event->type() == QEvent::KeyPress) {
+//		QKeyEvent *keyEvent = static_cast<QKeyEvent *>(event);
+//		qInfo("Ate key press %d", keyEvent->key());
+//		//return true;
+//	} //else {
+//		// standard event processing
+//		return QObject::eventFilter(obj, event);
+//		//}
+//}
+
+bool ConsoleWidget::focusNextPrevChild(bool next)
 {
-	if (event->type() == QEvent::KeyPress) {
-		QKeyEvent *keyEvent = static_cast<QKeyEvent *>(event);
-		qInfo("Ate key press %d", keyEvent->key());
-		//return true;
-	} //else {
-		// standard event processing
-		return QObject::eventFilter(obj, event);
-	//}
+	if (m_output->hasFocus()) {
+		return Super::focusNextPrevChild(next);
+	}
+	return false;
+}
+
+void ConsoleWidget::keyPressEvent(QKeyEvent *event)
+{
+	if (event->key() == Qt::Key_Up) {
+		moveHistory(-1);
+	}
+	else if (event->key() == Qt::Key_Down) {
+		moveHistory(1);
+	}
+	else if (event->key() == Qt::Key_Tab) {
+		qInfo() << "complete";
+	}
+	else {
+		Super::keyPressEvent(event);
+	}
+//    if (event->key() == Qt::Key_Up) {
+//        if (d->historyIndex+1 == d->historian->historyCount())
+//            return;
+//        QString cmd = d->historian->historyAt(++d->historyIndex);
+//        d->commandLine->setInput(cmd);
+//    } else if (event->key() == Qt::Key_Down) {
+//        if (d->historyIndex == -1) {
+//            // nothing to do
+//        } else if (d->historyIndex == 0) {
+//            d->commandLine->setInput(d->newInput);
+//            --d->historyIndex;
+//        } else {
+//            QString cmd = d->historian->historyAt(--d->historyIndex);
+//            d->commandLine->setInput(cmd);
+//        }
+//    } else if (event->key() == Qt::Key_Tab) {
+//        QScriptCompletionTaskInterface *task = 0;
+//        task = d->completionProvider->createCompletionTask(
+//            d->commandLine->input(), d->commandLine->cursorPosition(),
+//            /*frameIndex=*/-1, // current frame
+//            QScriptCompletionProviderInterface::ConsoleCommandCompletion);
+//        QObject::connect(task, SIGNAL(finished()),
+//                         this, SLOT(_q_onCompletionTaskFinished()));
+//        task->start();
+//    } else {
+//        QScriptDebuggerConsoleWidgetInterface::keyPressEvent(event);
+//    }
+
+
 }
 
 void ConsoleWidget::retranslateUi()
 {
 	setWindowTitle(tr("Console"));
-	m_cmdLine->setPlaceholderText(tr("Execute script"));
 }
 
-void CmdLine::keyPressEvent(QKeyEvent *event)
-{
-	qWarning() << event->key();
-	Super::keyPressEvent(event);
-}
+
+
+
+
+
+
+//void CmdLine::keyPressEvent(QKeyEvent *event)
+//{
+//	qWarning() << event->key();
+//	Super::keyPressEvent(event);
+//}
 
 } // namespace ui
 } // namespace qx

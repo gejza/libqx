@@ -6,6 +6,8 @@
 #include <qx/log.h>
 #include <qx/vm/context.h>
 
+#include <QHBoxLayout>
+#include <QLabel>
 #include <QLineEdit>
 #include <QPlainTextEdit>
 #include <QPointer>
@@ -18,12 +20,72 @@ namespace qx {
 class ScriptEngine;
 namespace ui {
 
-class CmdLine : public QLineEdit
+class PromptLabel : public QLabel
+{
+	using Super = QLabel;
+public:
+	explicit PromptLabel(QWidget *parent = nullptr);
+	QSize sizeHint() const;
+};
+
+class InputEdit : public QLineEdit
 {
 	using Super = QLineEdit;
 public:
-	explicit CmdLine(QWidget *parent = nullptr) : Super(parent) {}
-	void keyPressEvent(QKeyEvent *event) override;
+	explicit InputEdit(QWidget *parent = nullptr);
+};
+
+class CommandLine : public QWidget
+{
+	Q_OBJECT
+	using Super = QWidget;
+public:
+	explicit CommandLine(QWidget *parent = nullptr);
+	QString prompt() const
+	{
+		return m_promptLabel->text();
+	}
+	void setPrompt(const QString &prompt)
+	{
+		m_promptLabel->setText(prompt);
+	}
+	QString input() const
+	{
+		return m_inputEdit->text();
+	}
+	void setInput(const QString &input)
+	{
+		m_inputEdit->setText(input);
+	}
+	int cursorPosition() const
+	{
+		return m_inputEdit->cursorPosition();
+	}
+	void setCursorPosition(int position)
+	{
+		m_inputEdit->setCursorPosition(position);
+	}
+	QWidget *editor() const
+	{
+		return m_inputEdit;
+	}
+Q_SIGNALS:
+	void lineEntered(const QString &contents);
+	void lineEdited(const QString &contents);
+private Q_SLOTS:
+	void onReturnPressed();
+private:
+	PromptLabel *m_promptLabel = nullptr;
+	InputEdit *m_inputEdit = nullptr;
+};
+
+class ConsoleOutput : public QPlainTextEdit
+{
+	using Super = QPlainTextEdit;
+public:
+	explicit ConsoleOutput(QWidget *parent = nullptr);
+	void scrollToBottom();
+	int charactersPerLine() const;
 };
 
 class LIBQXWIDGETS_EXPORT ConsoleWidget : public QWidget, public LogOutput, public vm::Context
@@ -33,6 +95,7 @@ class LIBQXWIDGETS_EXPORT ConsoleWidget : public QWidget, public LogOutput, publ
 public:
 	explicit ConsoleWidget(QWidget *parent = nullptr);
 	~ConsoleWidget() override;
+
 	void setEngine(qx::ScriptEngine* eng);
 	Q_SIGNAL void execute(const QString& cmd);
 	Q_INVOKABLE void appendInfo(const QString &str);
@@ -47,18 +110,20 @@ public:
 	QTextStream & ctx_out() override {return m_outStr;}
 protected:
 	void changeEvent(QEvent *e) override;
-	bool eventFilter(QObject *obj, QEvent *event) override;
+	bool focusNextPrevChild(bool next) override;
+	void keyPressEvent(QKeyEvent *event) override;
 
-	void executeScript();
+	void executeScript(const QString& cmd);
 
 	void moveHistory(int direction);
 
 	void retranslateUi();
 private:
-	QPlainTextEdit *m_output = nullptr;
-	CmdLine *m_cmdLine = nullptr;
+	ConsoleOutput *m_output = nullptr;
+	CommandLine *m_cmdLine = nullptr;
 	QStringList mHistory;
 	int mHistoryPosition = 0;
+	QString newInput;
 	//QPointer<qx::ScriptEngine> m_eng;
 	QString m_cmdOutput;
 	QTextStream m_outStr;

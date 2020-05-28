@@ -1,6 +1,7 @@
 HEADERS += \
     $$PWD/cmdline.h \
     $$PWD/console.h \
+    $$PWD/htmlformater.h \
     $$PWD/libqx_global.h \
     $$PWD/log.h \
     $$PWD/logprivate.h \
@@ -14,6 +15,7 @@ HEADERS += \
 SOURCES += \
     $$PWD/cmdline.cpp \
     $$PWD/console.cpp \
+    $$PWD/htmlformater.cpp \
     $$PWD/log.cpp \
     $$PWD/logprivate.cpp \
     $$PWD/plugin.cpp \

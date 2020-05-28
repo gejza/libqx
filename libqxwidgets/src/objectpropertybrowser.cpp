@@ -138,6 +138,8 @@ ObjectPropertyBrowser::ObjectPropertyBrowser(QWidget *parent)
 	__instance = this;
 	m_object = 0;
 
+	setObjectName("PropertyBrowser");
+	setWindowTitle(tr("Properties"));
 /*	m_tb = new  QToolBar(this);
 	m_tb->setMovable(true);
 	m_tb->setAllowedAreas(Qt::AllToolBarAreas);

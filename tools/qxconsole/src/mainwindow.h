@@ -3,6 +3,10 @@
 
 #include <qx/mainwindow.h>
 
+QT_BEGIN_NAMESPACE
+namespace Ui { class MainWindow; }
+QT_END_NAMESPACE
+
 class MainWindow : public qx::MainWindow
 {
 	Q_OBJECT
@@ -11,5 +15,7 @@ class MainWindow : public qx::MainWindow
 public:
 	MainWindow(QWidget *parent = nullptr);
 	~MainWindow();
+private:
+	Ui::MainWindow *ui;
 };
 #endif // MAINWINDOW_H
