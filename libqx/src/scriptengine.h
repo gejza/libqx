@@ -2,6 +2,7 @@
 #define QX_SCRIPTENGINE_H
 
 #include "libqx_global.h"
+#include "vm/context.h"
 #include <QObject>
 #include <QVariant>
 
@@ -12,6 +13,20 @@ class QTextStream;
 namespace qx {
 
 class ScriptModule;
+
+class LIBQX_EXPORT JSContext : public vm::CallContext
+{
+	using Super = vm::CallContext;
+public:
+	explicit JSContext(QJSEngine* eng, Context* parent);
+	bool parse(const QString& cmd);
+	QStringList complete(const QString &prefix);
+	//QString prefix;
+	void run();
+public:
+	QJSEngine* _eng = nullptr;
+	QString _cmd;
+};
 
 class LIBQX_EXPORT ScriptEngine : public QObject
 {

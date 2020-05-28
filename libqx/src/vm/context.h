@@ -33,9 +33,16 @@ public:
 	QIODevice * cout() override;
 };
 
-class LIBQX_EXPORT ContextVm : public Context
+class LIBQX_EXPORT CallContext : public Context
 {
 	using Super = Context;
+public:
+	explicit CallContext(Context* parent);
+};
+
+class LIBQX_EXPORT ContextVm : public CallContext
+{
+	using Super = CallContext;
 public:
 	explicit ContextVm(ObjRef root, Context* parent);
 	ContextVm(AbstractRef* ref, Context* parent);

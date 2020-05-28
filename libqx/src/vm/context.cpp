@@ -144,5 +144,11 @@ QIODevice *ContextStdOut::cout()
 	return &o;
 }
 
+CallContext::CallContext(Context *parent)
+	: Super(parent)
+{
+
+}
+
 } // namespace vm
 } // namespace qx

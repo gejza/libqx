@@ -48,6 +48,7 @@ void TestQx::test_vmcontext()
 	QString pref = ctx.t.remainStr();
 	QStringList pp = ctx.complete(pref);
 	qInfo() << pp;
+	ctx.run();
 }
 
 QTEST_APPLESS_MAIN(TestQx)

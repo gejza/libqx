@@ -167,4 +167,23 @@ QStringList ScriptEngine::complete(const QString &cmd, QString &prefix)
 	return vm::ObjRef::fromJsValue(m_engine->globalObject())->findChild(sl)->ls(prefix);
 }
 
+JSContext::JSContext(QJSEngine *eng, vm::Context *parent)
+	: Super(parent), _eng(eng)
+{
+
+}
+
+bool JSContext::parse(const QString &cmd)
+{
+	_cmd = cmd;
+	return true;
+}
+
+void JSContext::run()
+{
+	QTextStream o(cout());
+	o << _eng->evaluate(_cmd).toString() << '\n';
+
+}
+
 } // namespace qx

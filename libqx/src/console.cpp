@@ -14,6 +14,8 @@
 #include <QFile>
 #include <QElapsedTimer>
 
+#include "scriptengine.h"
+
 namespace qx {
 
 static struct termios saved_attributes;
@@ -365,17 +367,21 @@ void Console::runCmd()
 	}
 	finishPrompt();
 	m_history.append(m_cmd);
-
+	{
 	ConsoleContext ccon(this);
 	ccon.con = this;
-	vm::Env::instance()->runCmd(m_cmd, &ccon);
-
-
+	//vm::Env::instance()->runCmd(m_cmd, &ccon);
+	{
+		JSContext ctx(ScriptEngine::instance()->engine(), &ccon);
+		ctx.parse(m_cmd);
+		ctx.run();
+	}
 	if (m_historyFile) {
 		m_historyFile->write(m_cmd.toUtf8());
 		m_historyFile->write("\n", 1);
 	}
 	m_historyPos = m_history.size();
+	}
 	m_cmd.clear();
 	m_cursorPos = 0;
 	showPrompt();
