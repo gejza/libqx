@@ -6,7 +6,7 @@
 namespace qx {
 namespace vm {
 
-ObjRef ObjRef::fromJsValue(const QJSValue &js)
+ObjRef QJSRef::create(const QJSValue &js)
 {
 	QJSRef* r = new QJSRef;
 	r->val = js;
@@ -15,7 +15,7 @@ ObjRef ObjRef::fromJsValue(const QJSValue &js)
 
 ObjRef QJSRef::child(const QString &n) const
 {
-	return ObjRef::fromJsValue(val.property(n));
+	return QJSRef::create(val.property(n));
 }
 
 QStringList QJSRef::ls(const QString &prefix) const

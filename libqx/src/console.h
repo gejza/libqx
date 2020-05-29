@@ -41,7 +41,7 @@ public:
 
 	void addInputData(const char* c, size_t n);
 
-
+	void logMessage(QtMsgType type, const QMessageLogContext &context, const QString &msg) override;
 protected:
 	void onNotify();
 	void onEscSeq(char c, int n);

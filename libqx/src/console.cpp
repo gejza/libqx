@@ -131,11 +131,27 @@ void Console::exec(const QString &src)
 	{
 		vm::Ast sp(vm::Env::instance()->rootRef(), &ccon);
 		if (!sp.parse(src)) {
-			ccon.ctx_err("cannot parse");
+			if (sp.isError()) {
+				ccon.ctx_err(sp.errorString());
+			}
+			else {
+				ccon.ctx_err("cannot parse");
+			}
 			return;
 		}
+		sp.finish();
+		{
+			QFile f("test.dot");
+			f.open(WriteOnly);
+			QTextStream o(&f);
+			sp.dumpDot(o);
+		}
 		//sp.run();
+		TermOut(ccon.cout()) << "Ret:" << sp.value()->dumpAll() << '\n';
+		sp.dump();
 		sp.run();
+		TermOut(ccon.cout()) << "Ret:" << sp.value()->dumpAll() << '\n';
+		sp.dump();
 	}
 	//return;
 
@@ -265,6 +281,12 @@ void Console::addInputData(const char *c, size_t n)
 		m_tabPressed = 0;
 		addChar(cc);
 	}
+}
+
+void Console::logMessage(QtMsgType type, const QMessageLogContext &context, const QString &msg)
+{
+	Super::logMessage(type, context, msg);
+	showPrompt();
 }
 
 void Console::onTab()

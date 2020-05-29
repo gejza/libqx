@@ -14,6 +14,7 @@ namespace qx {
 namespace vm {
 
 class Tokenizer;
+class BindObject;
 
 class LIBQX_EXPORT Context
 {
@@ -21,6 +22,8 @@ public:
 	Context(Context* parent);
 	virtual void ctx_err(const QString& errmsg);
 	virtual QIODevice* cout();
+
+	//virtual BindObject* binding();
 
 	Context* _parent = nullptr;
 };

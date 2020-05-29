@@ -43,7 +43,7 @@ Command *Env::addCmd(const QString &name, Command::ExecFunc fnc)
 void Env::registerObject(const QString &name, QObject *obj)
 {
 	vmInfo() << "Registering object" << name << obj;
-	m_objs.objs.insert(name, ObjRef::fromObject(obj));
+	m_objs.objs.insert(name, QObjectRef::create(obj));
 }
 
 void Env::registerRef(const QString &name, const ObjRef &ref)
@@ -72,7 +72,12 @@ void Env::runCmd(const QString &cmd, Context *ctx)
 {
 	Ast sp(ObjRef(&m_objs), ctx);
 	if (!sp.parse(cmd)) {
-		ctx->ctx_err("cannot parse");
+		if (sp.isError()) {
+			ctx->ctx_err(sp.errorString());
+		}
+		else {
+			ctx->ctx_err("cannot parse");
+		}
 		return;
 	}
 	sp.run();

@@ -43,7 +43,7 @@ void TestQx::cleanupTestCase()
 void TestQx::test_vmcontext()
 {
 	qx::vm::ContextStdOut ccon(nullptr);
-	qx::vm::Ast ast(qx::vm::ObjRef::fromObject(this), &ccon);
+	qx::vm::Ast ast(qx::vm::QObjectRef::create(this), &ccon);
 	ast.is_incomplete = true;
 	ast.parse("");
 	QString pref = ast.remainStr();

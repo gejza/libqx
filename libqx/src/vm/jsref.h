@@ -17,6 +17,8 @@ public:
 	QStringList ls(const QString& prefix) const override;
 	QVariant exec(const QStringList& args) override;
 	QString displayName() const override;
+
+	static ObjRef create(const QJSValue &js);
 };
 
 } // namespace vm
