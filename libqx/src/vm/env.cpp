@@ -1,5 +1,5 @@
 #include "env.h"
-#include "tokenizer.h"
+#include "ast.h"
 #include "context.h"
 
 #include <QLoggingCategory>
@@ -70,7 +70,7 @@ void Env::help(QTextStream &out) const
 
 void Env::runCmd(const QString &cmd, Context *ctx)
 {
-	ContextVm sp(ObjRef(&m_objs), ctx);
+	Ast sp(ObjRef(&m_objs), ctx);
 	if (!sp.parse(cmd)) {
 		ctx->ctx_err("cannot parse");
 		return;

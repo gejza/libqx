@@ -3,6 +3,7 @@
 
 #include "../libqx_global.h"
 
+#include <QHash>
 #include <QString>
 
 namespace qx {
@@ -17,6 +18,7 @@ public:
 		String,
 		Number,
 		Dot,
+		Help,
 	};
 	struct Token
 	{
@@ -39,6 +41,7 @@ private:
 	int _end = 0;
 	Type _type;
 	bool _skip_ws = true;
+	QHash<char,Type> _ops;
 };
 
 

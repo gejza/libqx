@@ -1,6 +1,7 @@
 #include "objref.h"
 
 #include "../utils.h"
+#include "../iostream.h"
 
 #include <QMetaProperty>
 #include <QDebug>
@@ -37,6 +38,12 @@ ObjRef AbstractRef::findChild(const QStringList &n) const
 ObjRef AbstractRef::value() const
 {
 	return ObjRef(this);
+}
+
+void AbstractRef::printdoc(QIODevice *out) const
+{
+	TermOut o(out);
+	o << "ObjRef=" << displayName() << "\n";
 }
 
 ObjRef QObjectRef::child(const QString &n) const
@@ -92,6 +99,12 @@ QString QObjectRef::displayName() const
 	return Utils::objectName(obj);
 }
 
+void QObjectRef::printdoc(QIODevice *out) const
+{
+	Q_UNUSED(out)
+	obj->dumpObjectInfo();
+}
+
 const QMetaObject *QObjectRef::metaObject() const
 {
 	return obj->metaObject();
@@ -128,6 +141,12 @@ QString PropertyRef::displayName() const
 ObjRef PropertyRef::value() const
 {
 	return ObjRef::fromVariant(obj->metaObject()->property(index).read(obj));
+}
+
+void PropertyRef::printdoc(QIODevice *out) const
+{
+	TermOut o(out);
+	o << obj->metaObject()->property(index).name() << " = " << obj->metaObject()->property(index).typeName();
 }
 
 QStringList MethodRef::ls(const QString &prefix) const
@@ -229,6 +248,17 @@ ObjRef ObjRef::fromVariant(const QVariant &v)
 	return ObjRef(r);
 }
 
+ObjRef ObjRef::fromBinaryOp(ObjRef::BinaryOp op, const ObjRef &a, const ObjRef &b)
+{
+	return fromVariant(op(a, b));
+
+	auto* ref = new BinaryOpRef();
+	ref->_op = op;
+	ref->a = a;
+	ref->b = b;
+	return ObjRef(ref);
+}
+
 QVariant ErrorRef::exec(const QStringList &)
 {
 	return QString("Error object cannot be called");
@@ -292,6 +322,34 @@ QVariant VariantRef::exec(const QStringList &args)
 QString VariantRef::displayName() const
 {
 	return QString("%1:%2").arg(val.typeName()).arg(val.toString());
+}
+
+QStringList BinaryOpRef::ls(const QString &) const
+{
+	return {};
+}
+
+QVariant BinaryOpRef::exec(const QStringList &args)
+{
+	Q_UNUSED(args)
+	return _op(a, b);
+}
+
+QString BinaryOpRef::displayName() const
+{
+	return "operator+";
+}
+
+ObjRef BinaryOpRef::value() const
+{
+	return ObjRef::fromVariant(_op(a,b));
+}
+
+void BinaryOpRef::printdoc(QIODevice *out) const
+{
+	a->printdoc(out);
+	out->write("+");
+	b->printdoc(out);
 }
 
 } // namespace vm

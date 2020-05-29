@@ -24,6 +24,8 @@ public:
 	explicit Console(QObject *parent = nullptr);
 	~Console() override;
 
+	void exec(const QString& src);
+
 	void grabInput();
 	void process(bool is_console_app);
 
@@ -35,7 +37,7 @@ public:
 	void setWindowTitle(const QString& title);
 	QString windowTitle() const {return m_windowTitle;}
 
-	Q_SIGNAL void onCmd(char c);
+	//Q_SIGNAL void onCmd(char c);
 
 	void addInputData(const char* c, size_t n);
 

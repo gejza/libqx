@@ -28,6 +28,7 @@ QIODevice *Context::cout()
 	//}
 }
 
+#if 0
 ContextVm::ContextVm(ObjRef root, Context *parent)
 	: Super(parent), _root(root)
 {
@@ -48,6 +49,9 @@ bool ContextVm::parse(const QString &cmd)
 	while (t.next()) {
 		if (t.type() == Tokenizer::Type::Dot) {
 			pushOp('.');
+		}
+		else if (t.type() == Tokenizer::Type::Help) {
+			pushOp('?');
 		}
 		else if (t.type() == Tokenizer::Type::Name) {
 			pushName(t.str());
@@ -112,6 +116,19 @@ ObjRef ContextVm::item(const QString &name)
 	return _root->child(name);
 }
 
+void ContextVm::dump()
+{
+	QStringList hs;
+	for (auto it=_heap.begin();it != _heap.end();++it) {
+		hs << (*it)->displayName();
+	}
+	QString ho;
+	for (auto it=_op.begin();it != _op.end();++it) {
+		ho.append(*it);
+	}
+	TermOut(cout()) << "Heap:" << hs.join(',') << " op: " << ho << '\n';
+}
+
 void ContextVm::pushOp(char op)
 {
 	_op.push(op);
@@ -131,6 +148,7 @@ void ContextVm::pushName(const QString &str)
 		_heap.push(oo);
 	}
 }
+#endif
 
 ContextStdOut::ContextStdOut(Context *parent)
 	: Super(parent)

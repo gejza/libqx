@@ -1,4 +1,5 @@
 HEADERS += \
+    $$PWD/ast.h \
     $$PWD/command.h \
     $$PWD/context.h \
     $$PWD/env.h \
@@ -7,6 +8,7 @@ HEADERS += \
     $$PWD/tokenizer.h
 
 SOURCES += \
+    $$PWD/ast.cpp \
     $$PWD/command.cpp \
     $$PWD/context.cpp \
     $$PWD/env.cpp \

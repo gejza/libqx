@@ -67,12 +67,16 @@ public:
 		Method,
 		Error,
 	};
+	using BinaryOp = std::function<QVariant(const ObjRef& a, const ObjRef& b)>;
+
 	static ObjRef fromError(const QString& err);
 	static ObjRef fromObject(QObject* o);
 	static ObjRef fromProperty(QObject* o, int idx);
 	static ObjRef fromMethod(QObject* o, int idx);
 	static ObjRef fromJsValue(const QJSValue& js);
 	static ObjRef fromVariant(const QVariant& v);
+	static ObjRef fromBinaryOp(BinaryOp op, const ObjRef& a, const ObjRef& b);
+
 	//ObjRef(QObject* o, int i, Type t);
 	//int index = 0;
 	//Type type = Type::Object;
@@ -95,6 +99,7 @@ public:
 	virtual QVariant exec(const QStringList& args) = 0;
 	virtual QString displayName() const = 0;
 	virtual ObjRef value() const;
+	virtual void printdoc(QIODevice* out) const;
 };
 
 class ErrorRef : public AbstractRef
@@ -117,6 +122,7 @@ public:
 	QStringList ls(const QString& prefix) const override;
 	QVariant exec(const QStringList& args) override;
 	QString displayName() const override;
+	void printdoc(QIODevice* out) const override;
 
 	const QMetaObject* metaObject() const;
 };
@@ -132,6 +138,7 @@ public:
 	QVariant exec(const QStringList& args) override;
 	QString displayName() const override;
 	ObjRef value() const override;
+	void printdoc(QIODevice* out) const override;
 };
 
 class MethodRef : public AbstractRef
@@ -153,6 +160,21 @@ public:
 	QStringList ls(const QString& prefix) const override;
 	QVariant exec(const QStringList& args) override;
 	QString displayName() const override;
+};
+
+class BinaryOpRef : public AbstractRef
+{
+	using Super = AbstractRef;
+public:
+	ObjRef::BinaryOp _op;
+	ObjRef a;
+	ObjRef b;
+	//ObjRef child(const QString &n) const override;
+	QStringList ls(const QString& prefix) const override;
+	QVariant exec(const QStringList& args) override;
+	QString displayName() const override;
+	ObjRef value() const override;
+	void printdoc(QIODevice* out) const override;
 };
 
 template<typename T>

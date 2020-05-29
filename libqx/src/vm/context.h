@@ -40,31 +40,32 @@ public:
 	explicit CallContext(Context* parent);
 };
 
-class LIBQX_EXPORT ContextVm : public CallContext
-{
-	using Super = CallContext;
-public:
-	explicit ContextVm(ObjRef root, Context* parent);
-	ContextVm(AbstractRef* ref, Context* parent);
-	//bool parse(const QString& cmd);
-	bool parse(const QString& cmd);
+//class LIBQX_EXPORT ContextVm : public CallContext
+//{
+//	using Super = CallContext;
+////public:
+//	explicit ContextVm(ObjRef root, Context* parent);
+//	ContextVm(AbstractRef* ref, Context* parent);
+//	//bool parse(const QString& cmd);
+//	bool parse(const QString& cmd);
 
-	QStringList complete(const QString &prefix);
-	//QString prefix;
-	void run();
+//	QStringList complete(const QString &prefix);
+//	//QString prefix;
+//	void run();
 
-	ObjRef item(const QString& name);
-protected:
-	void pushOp(char op);
-	void pushObj(const ObjRef& ref);
-	void pushName(const QString& str);
+//	ObjRef item(const QString& name);
+//	void dump();
+//protected:
+//	void pushOp(char op);
+//	void pushObj(const ObjRef& ref);
+//	void pushName(const QString& str);
 
-	QStack<ObjRef> _heap;
-	QStack<char> _op;
-	ObjRef _root;
-public:
-	Tokenizer t;
-};
+//	QStack<ObjRef> _heap;
+//	QStack<char> _op;
+//	ObjRef _root;
+//public:
+//	Tokenizer t;
+//};
 
 } // namespace vm
 } // namespace qx

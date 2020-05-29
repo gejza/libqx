@@ -17,6 +17,7 @@
 #include <QTextStream>
 
 #include <qx/vm/env.h>
+#include <qx/vm/ast.h>
 #include <qx/iostream.h>
 
 namespace qx {
@@ -26,7 +27,9 @@ class ConsoleContext : public IOStream,  public vm::Context
 {
 	using Super = IOStream;
 public:
-	ConsoleContext(ConsoleOutput* c) : Super(c), vm::Context(nullptr), con(c) {}
+	ConsoleContext(ConsoleOutput* c) : Super(c), vm::Context(nullptr), con(c) {
+		open(WriteOnly);
+	}
 	ConsoleOutput* con = nullptr;
 	QIODevice * cout() override {return this;}
 
@@ -326,7 +329,7 @@ void ConsoleWidget::executeScript(const QString& cmd1)
 
 
 
-	QStringList cmd = script.split(' ');
+	//QStringList cmd = script.split(' ');
 	/*if (cmd.value(0) == "clear") {
 		m_output->clear();
 		return;
@@ -353,12 +356,25 @@ void ConsoleWidget::executeScript(const QString& cmd1)
 
 
 
-	m_cmdOutput.clear();
 	ConsoleContext cctx(m_output);
-	vm::Env::instance()->runCmd(script, &cctx);
-	if (!m_cmdOutput.isEmpty()) {
-		appendScriptResult("?", m_cmdOutput);
+
+	m_cmdOutput.clear();
+//	ccon.con = this;
+	{
+		vm::Ast sp(vm::Env::instance()->rootRef(), &cctx);
+		if (!sp.parse(script)) {
+			cctx.ctx_err("cannot parse");
+			return;
+		}
+		//sp.run();
+		sp.run();
 	}
+//	vm::Env::instance()->runCmd(script, &cctx);
+//	if (!m_cmdOutput.isEmpty()) {
+//		appendScriptResult("?", m_cmdOutput);
+//	}
+
+
 //	const QJSValue result = m_eng->evaluate(script);
 //	if (!result.isError() && !result.isUndefined()) {
 //		appendScriptResult("?", result.toString());

@@ -1,7 +1,7 @@
 #include "console.h"
 #include "vm/env.h"
 #include "vm/context.h"
-#include "vm/tokenizer.h"
+#include "vm/ast.h"
 
 #include <QSocketNotifier>
 #include <QTextStream>
@@ -122,6 +122,29 @@ Console::~Console()
 	if (m_inputNotifier) {
 		resetTermios();
 	}
+}
+
+void Console::exec(const QString &src)
+{
+	ConsoleContext ccon(this);
+//	ccon.con = this;
+	{
+		vm::Ast sp(vm::Env::instance()->rootRef(), &ccon);
+		if (!sp.parse(src)) {
+			ccon.ctx_err("cannot parse");
+			return;
+		}
+		//sp.run();
+		sp.run();
+	}
+	//return;
+
+	//vm::Env::instance()->runCmd(src, &ccon);
+//	{
+//		JSContext ctx(ScriptEngine::instance()->engine(), &ccon);
+//		ctx.parse(m_cmd);
+//		ctx.run();
+//	}
 }
 
 void Console::grabInput()
@@ -249,10 +272,10 @@ void Console::onTab()
 	m_tabPressed++;
 	ConsoleContext ccon(this);
 	ccon.con = this;
-	vm::ContextVm ctx(vm::Env::instance()->rootRef(), &ccon);
-	ctx.t.is_incomplete = true;
+	vm::Ast ctx(vm::Env::instance()->rootRef(), &ccon);
+	ctx.is_incomplete = true;
 	ctx.parse(m_cmd);
-	QString pref = ctx.t.remainStr();
+	QString pref = ctx.remainStr();
 	QStringList pp = ctx.complete(pref);
 	if (pp.isEmpty()) {
 		return;
@@ -367,21 +390,12 @@ void Console::runCmd()
 	}
 	finishPrompt();
 	m_history.append(m_cmd);
-	{
-	ConsoleContext ccon(this);
-	ccon.con = this;
-	//vm::Env::instance()->runCmd(m_cmd, &ccon);
-	{
-		JSContext ctx(ScriptEngine::instance()->engine(), &ccon);
-		ctx.parse(m_cmd);
-		ctx.run();
-	}
+	exec(m_cmd);
 	if (m_historyFile) {
 		m_historyFile->write(m_cmd.toUtf8());
 		m_historyFile->write("\n", 1);
 	}
 	m_historyPos = m_history.size();
-	}
 	m_cmd.clear();
 	m_cursorPos = 0;
 	showPrompt();

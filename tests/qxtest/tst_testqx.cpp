@@ -4,6 +4,7 @@
 #include <qx/console.h>
 #include <qx/log.h>
 #include <qx/vm/context.h>
+#include <qx/vm/ast.h>
 
 class TestQx : public QObject
 {
@@ -42,13 +43,13 @@ void TestQx::cleanupTestCase()
 void TestQx::test_vmcontext()
 {
 	qx::vm::ContextStdOut ccon(nullptr);
-	qx::vm::ContextVm ctx(qx::vm::ObjRef::fromObject(this), &ccon);
-	ctx.t.is_incomplete = true;
-	ctx.parse("");
-	QString pref = ctx.t.remainStr();
-	QStringList pp = ctx.complete(pref);
+	qx::vm::Ast ast(qx::vm::ObjRef::fromObject(this), &ccon);
+	ast.is_incomplete = true;
+	ast.parse("");
+	QString pref = ast.remainStr();
+	QStringList pp = ast.complete(pref);
 	qInfo() << pp;
-	ctx.run();
+	ast.run();
 }
 
 QTEST_APPLESS_MAIN(TestQx)

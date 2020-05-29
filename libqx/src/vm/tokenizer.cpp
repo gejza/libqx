@@ -1,4 +1,8 @@
 #include "tokenizer.h"
+#include "objref.h"
+
+#include <QLoggingCategory>
+
 
 namespace qx {
 namespace vm {
@@ -8,6 +12,8 @@ Tokenizer::Tokenizer()
 	//_str = str;
 	_pos = 0;
 	_end = 0;
+	_ops['?'] = Type::Help;
+	_ops['.'] = Type::Dot;
 }
 
 bool Tokenizer::next()
@@ -19,14 +25,18 @@ bool Tokenizer::next()
 	if (_pos >= _str.size()) {
 		return false;
 	}
-	if (_str.at(_pos) == '.') {
-		_type = Type::Dot;
+	if (_ops.contains(_str.at(_pos).toLatin1())) {
+		_type = _ops.value(_str.at(_pos).toLatin1());
 		_end = _pos + 1;
 		return true;
 	}
 	_end = _pos;
-	while (_end < _str.size() && _str.at(_end).isLetterOrNumber()) {
+	while (_end < _str.size() && (_str.at(_end) == '_' || _str.at(_end).isLetterOrNumber())) {
 		_end++;
+	}
+	if (_end == _pos) {
+		vmWarning() << "Cannot parse" << remainStr();
+		return false;
 	}
 	_type = Type::Name;
 	return !is_incomplete || _end < _str.size();

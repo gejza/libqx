@@ -47,8 +47,9 @@ int main(int argc, char *argv[])
 		c.grabInput();
 	}
 	else {
-		qx::vm::ContextStdOut cctx(nullptr);
-		qx::vm::Env::instance()->runCmd(parser.positionalArgumentList.join(' '), &cctx);
+		c.exec(parser.positionalArgumentList.join(' '));
+		//qx::vm::ContextStdOut cctx(nullptr);
+		//qx::vm::Env::instance()->runCmd(parser.positionalArgumentList.join(' '), &cctx);
 	}
 	c.process(true);
 	//a.dumpObjectInfo();
