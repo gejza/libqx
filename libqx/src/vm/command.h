@@ -10,6 +10,7 @@ class AbstractCommand : public AbstractRef
 {
 public:
 	AbstractCommand(const QString& name) : m_name(name) {}
+	Flags flags() const override {return Flag::Callable;}
 	QStringList ls(const QString&) const override {
 		return QStringList();
 	}
@@ -33,10 +34,10 @@ class Command : public AbstractCommand
 	using Super = AbstractCommand;
 public:
 	explicit Command(const QString& name) : Super(name) {}
-	QVariant exec(const QStringList& args) override;
+	QVariant eval(Context *ctx) override;
 
 	//using ExecFunc = std::function<Ret(Args...)>;
-	using ExecFunc = std::function<QVariant(const QStringList&)>;
+	using ExecFunc = std::function<QVariant(Context *ctx)>;
 
 	//using CompleteFunc = std::function<QStringList(const QStringList& prev_args, const QString& arg)>;
 	//int exec(const QStringList& args);
@@ -56,8 +57,7 @@ class CommandV : public AbstractCommand
 	using Super = AbstractCommand;
 public:
 	explicit CommandV(const QString& name) : Super(name) {}
-
-	QVariant exec(const QStringList& args) override;
+	QVariant eval(Context *ctx) override;
 //	{
 //		if (std::is_void<Ret>::value) {
 //			exec(convarg<Args...>(args));
@@ -81,15 +81,16 @@ public:
 };
 
 template<>
-inline QVariant CommandV<void>::exec(const QStringList& args) {
-	Q_UNUSED(args);
+inline QVariant CommandV<void>::eval(Context* ctx) {
+	Q_UNUSED(ctx);
 	execfnc();
 	return QVariant();
 }
 
 template<>
-inline QVariant CommandV<void, QString>::exec(const QStringList& args) {
-	execfnc(args.value(0));
+inline QVariant CommandV<void, QString>::eval(Context* ctx) {
+	Q_UNUSED(ctx);
+	//execfnc(args.value(0));
 	return QVariant();
 }
 

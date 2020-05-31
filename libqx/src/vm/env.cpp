@@ -71,55 +71,12 @@ void Env::help(QTextStream &out) const
 void Env::runCmd(const QString &cmd, Context *ctx)
 {
 	Ast sp(ObjRef(&m_objs), ctx);
-	if (!sp.parse(cmd)) {
-		if (sp.isError()) {
-			ctx->ctx_err(sp.errorString());
-		}
-		else {
-			ctx->ctx_err("cannot parse");
-		}
+	ObjRef ref = sp.parse(cmd);
+	if (ref.isError()) {
+		ctx->ctx_err(ref.value<vm::ErrorRef>()->error);
 		return;
 	}
-	sp.run();
-	return;
-
-	/*
-	Runner r;
-	r.run(cmd);
-	if (r.num.size() == 1) {
-		Console::out() << r.num.pop() << '\n';
-	}
-	else {
-		Console::out() << r.num.toList().join(',') << '\n';
-	}
-	return;
-	*/
-	QStringList args = cmd.split(' ', Qt::SkipEmptyParts);
-//	int f = findCommand(args.value(0));
-//	if (f >= 0) {
-//		Q_ASSERT(m_cmds.at(f).exec);
-//		m_cmds.at(f).exec(args.mid(1));
-//		return;
-//	}
-	ObjRef ref = m_objs.findChild(args.value(0).split('.'))->value();
-	if (!ref.isError()) {
-		vmDebug() << "Exec" << ref;
-		QVariant ret = ref->exec(args.mid(1));
-		if (ret.isValid()) {
-			//write(ctx->ctx_out(), ret) << '\n';
-		}
-		//TODO Console::out() << ref->exec(args.mid(1)).toString() << '\n';
-		return;
-	}
-	else {
-		ctx->ctx_err(ref->displayName());
-		//TODO Console::err() << ref->displayName() << '\n';
-	}
-//	auto* qo = findObject(cmd.split('.'), nullptr);
-//	if (qo) {
-//		out() << dump_var(QVariant::fromValue(qo)) << '\n';
-//		return;
-	//	}
+	ref->eval(ctx);
 }
 
 #if 0

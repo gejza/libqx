@@ -106,13 +106,15 @@ Console::Console(QObject *parent)
 //	vm::Env::instance()->addCmdV<void>("help", std::bind(&Console::showHelp, this))
 //			->setDescription(tr("Show help"));
 
+	/*
 	auto* title_cmd = new vm::Command("title");
 	title_cmd->setDescription(tr("Set window title"));
-	title_cmd->execfnc = [this](const QStringList& args) {
+	title_cmd->execfnc = [this](Context *ctx) {
 		setWindowTitle(args.value(0));
 		return QVariant();
 	};
 	vm::Env::instance()->addCmd(title_cmd);
+	*/
 }
 
 Console::~Console()
@@ -127,31 +129,27 @@ Console::~Console()
 void Console::exec(const QString &src)
 {
 	ConsoleContext ccon(this);
-//	ccon.con = this;
 	{
 		vm::Ast sp(vm::Env::instance()->rootRef(), &ccon);
-		if (!sp.parse(src)) {
-			if (sp.isError()) {
-				ccon.ctx_err(sp.errorString());
-			}
-			else {
-				ccon.ctx_err("cannot parse");
-			}
+		vm::ObjRef ref = sp.parse(src);
+		if (ref.isError()) {
+			ccon.ctx_err(ref.value<vm::ErrorRef>()->error);
 			return;
 		}
-		sp.finish();
+		TermOut(ccon.cout()) << "Ref:" << ref->dumpAll() << '\n';
 		{
 			QFile f("test.dot");
 			f.open(WriteOnly);
 			QTextStream o(&f);
-			sp.dumpDot(o);
+			o << "graph ast {\n";
+			ref->dumpDot(o);
+			o << "}\n";
 		}
-		//sp.run();
-		TermOut(ccon.cout()) << "Ret:" << sp.value()->dumpAll() << '\n';
-		sp.dump();
-		sp.run();
-		TermOut(ccon.cout()) << "Ret:" << sp.value()->dumpAll() << '\n';
-		sp.dump();
+		QVariant ret = ref->eval(&ccon);
+		if (ret.isValid()) {
+			TermOut(ccon.cout()) << "Ret:" << ret.toString() << '\n';
+
+		}
 	}
 	//return;
 
@@ -295,10 +293,11 @@ void Console::onTab()
 	ConsoleContext ccon(this);
 	ccon.con = this;
 	vm::Ast ctx(vm::Env::instance()->rootRef(), &ccon);
-	ctx.is_incomplete = true;
-	ctx.parse(m_cmd);
+	vm::ObjRef ret = ctx.parse(m_cmd, true);
+	ctx.dump();
+	qInfo() << "Return" << ret->displayName();
 	QString pref = ctx.remainStr();
-	QStringList pp = ctx.complete(pref);
+	QStringList pp = ret->ls(pref);
 	if (pp.isEmpty()) {
 		return;
 	}

@@ -21,13 +21,13 @@ public:
 
 };
 
+/*
 class LIBQX_EXPORT BindingRef : public AbstractRef
 {
 	using Super = AbstractRef;
 public:
 	BindingRef(AbstractRef* ref);
-	ObjRef _ref;
-	BindObject* bo = nullptr;
+
 	ObjRef child(const QString &n) const override;
 	QStringList ls(const QString& prefix) const override;
 	QVariant exec(const QStringList& args) override;
@@ -35,8 +35,11 @@ public:
 	void printdoc(QIODevice* out) const override;
 
 	static ObjRef create(const ObjRef& ref);
-};
 
+	ObjRef _ref;
+	BindObject* bo = nullptr;
+};
+*/
 
 } // namespace vm
 } // namespace qx

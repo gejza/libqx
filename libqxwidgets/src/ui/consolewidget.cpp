@@ -362,16 +362,16 @@ void ConsoleWidget::executeScript(const QString& cmd1)
 //	ccon.con = this;
 	{
 		vm::Ast sp(vm::Env::instance()->rootRef(), &cctx);
-		if (!sp.parse(script)) {
-			cctx.ctx_err("cannot parse");
+		vm::ObjRef ref = sp.parse(script);
+		if (ref.isError()) {
+			appendError(ref.value<vm::ErrorRef>()->error);
 			return;
 		}
-		//sp.run();
-		sp.run();
+		QVariant ret = ref->eval(&cctx);
+		appendScriptResult("?", ret.toString());
 	}
 //	vm::Env::instance()->runCmd(script, &cctx);
 //	if (!m_cmdOutput.isEmpty()) {
-//		appendScriptResult("?", m_cmdOutput);
 //	}
 
 

@@ -5,123 +5,150 @@
 
 #include <QStack>
 #include <QString>
+#include <QCoreApplication>
 
 namespace qx {
 namespace vm {
 
 class Context;
 
+struct OpCaps
+{
+	enum class Asoc {
+		Left,
+		Right,
+		Begin,
+		End,
+		None,
+	};
+	OpCaps(QChar c, Asoc a, int p = 0) {
+		_c = c;
+		_asoc = a;
+		_prec = p;
+	}
+	QChar _c;
+	Asoc _asoc = Asoc::None;
+	int _prec = 0;
+
+	bool isLess(const OpCaps& o) const {
+		if (o._asoc == Asoc::Begin) {
+			return false;
+		}
+		if (_asoc == Asoc::Left) {
+			return _prec <= o._prec;
+		}
+		if (_asoc == Asoc::Right) {
+			return _prec < o._prec;
+		}
+		return true;
+	}
+	using OpDef = QList<OpCaps>::const_iterator;
+};
+
+struct Op
+{
+	OpCaps::OpDef _c;
+	Range range;
+	//TODO prejmenovat
+	bool isLess(const Op& o) const {
+		return _c->isLess(*o._c);
+	}
+	bool operator==(QChar c) const {
+		return _c->_c == c;
+	}
+	bool operator!=(QChar c) const {
+		return _c->_c != c;
+	}
+	QString str() const {
+		return QString("%1[%2,%3]").arg(_c->_c).arg(range.beg).arg(range.end);
+	}
+};
+
+struct Stack
+{
+	QStack<ObjRef> heap;
+	QStack<Op> op;
+
+	void doOp(Op op);
+	void pushOp(Op op);
+	QPair<ObjRef,ObjRef> popTwo();
+	bool isError() const;
+	void finish();
+	ObjRef get();
+};
+
 class LIBQX_EXPORT Ast
 {
+	Q_DECLARE_TR_FUNCTIONS(Ast)
 public:
+	enum class Mode {
+		Basic,
+		JavaScript,
+		String,
+	};
 	enum class Type {
 		End,
+		Unfinished,
 		WhiteSpace,
 		Name,
 		String,
 		Number,
 		Operator,
+		ScriptBegin,
+		ScriptEnd,
+		BasicBegin,
+		BasicEnd,
 		Unknown,
 	};
 
 	explicit Ast(ObjRef root, Context* ctx);
 	Ast(AbstractRef* ref, Context* ctx);
 
-	bool isError() const;
-	QString errorString() const;
+	//QString errorString() const;
 
-	bool parse(const QString& cmd);
+	ObjRef parse(const QString& cmd, bool incomplete = false);
+
+	bool isNext(const char* str, int p) const;
+
 	Type next();
 	QString str() const;
+	const Range& range() const {return _range;}
 	QString remainStr() const;
 
 	void dump();
-	void run();
-	void finish();
-	QStringList complete(const QString &prefix);
-
-	ObjRef value();
-
-	void dumpDot(QTextStream& out);
-
-	bool is_incomplete = false;
-	struct OpCaps
-	{
-		enum class Asoc {
-			Left,
-			Right,
-			Begin,
-			End,
-			None,
-		};
-		OpCaps(QChar c, Asoc a, int p = 0) {
-			_c = c;
-			_asoc = a;
-			_prior = p;
-		}
-		QChar _c;
-		Asoc _asoc = Asoc::None;
-		int _prior = 0;
-
-		bool nomore(const OpCaps& o) const {
-			if (o._asoc == Asoc::Begin) {
-				return false;
-			}
-			if (_asoc == Asoc::Left) {
-				return _prior <= o._prior;
-			}
-			if (_asoc == Asoc::Right) {
-				return _prior < o._prior;
-			}
-			return true;
-		}
-	};
-	using OpDef = QList<OpCaps>::const_iterator;
-	struct Op
-	{
-		OpDef _c;
-		int beg = 0;
-		int end = 0;
-		bool nomore(const Op& o) const {
-			return _c->nomore(*o._c);
-		}
-		bool operator==(QChar c) const {
-			return _c->_c == c;
-		}
-		bool operator!=(QChar c) const {
-			return _c->_c != c;
-		}
-		QString str() const {
-			return QString("%1[%2,%3]").arg(_c->_c).arg(beg).arg(end);
-		}
-	};
 
 protected:
-	void pushOp(Op op);
-	void doOp(Op op);
-	void pushObj(const ObjRef& ref);
+	ObjRef parseScript();
+
+	void pushMode(Mode m);
+	void popMode();
+	Mode mode() {return !_modes.isEmpty() ? _modes.top():Mode::Basic;}
+
+	//void pushObj(const ObjRef& ref);
 	void pushName(const QString& str);
-	QPair<ObjRef,ObjRef> popTwo();
+	void pushOp(Op op);
 
 	ObjRef item(const QString& name);
 
+	QStack<Mode> _modes;
 	Context* _ctx = nullptr;
-	QStack<ObjRef> _heap;
-	QStack<Op> _op;
+
+	Stack _stack;
+
 	ObjRef _root;
 
-	int _pos = 0;
-	int _end = 0;
+	Range _range;
 	Type _type;
 	bool _skip_ws = true;
 	QList<OpCaps> _ops;
-	OpDef ops(QChar o) const {
-		OpDef it = _ops.begin();
+	OpCaps::OpDef ops(QChar o) const {
+		OpCaps::OpDef it = _ops.begin();
 		for (it=_ops.begin();it != _ops.end() && it->_c != o;++it);
 		return it;
 	}
 private:
 	QString _src;
+	bool is_incomplete = false;
 };
 
 } // namespace vm

@@ -34,17 +34,17 @@ void AbstractRef::detach()
 	}
 }
 
-ObjRef AbstractRef::child(const QString &n) const
+ObjRef AbstractRef::member(const QString &n) const
 {
 	return ErrorRef::create(QString("Ref error: %2 in %1 not defined").arg(displayName()).arg(n));
 }
 
-ObjRef AbstractRef::findChild(const QStringList &n) const
+ObjRef AbstractRef::findMember(const QStringList &n) const
 {
 	if (n.isEmpty()) {
 		return ObjRef(this);
 	}
-	return child(n.value(0))->findChild(n.mid(1));
+	return member(n.value(0))->findMember(n.mid(1));
 }
 
 ObjRef AbstractRef::value() const
@@ -60,7 +60,11 @@ void AbstractRef::printdoc(QIODevice *out) const
 
 void AbstractRef::dumpDot(QTextStream &out) const
 {
-	out << " " << uniqName() << " [label=\"" << displayName() << "," << _beg_src << "," << _end_src << "\"];\n";
+	out << " " << uniqName() << " [label=\"" << displayName() << "\"];\n";
+	for (int i=0;i < childCount();i++) {
+		child(i)->dumpDot(out);
+		out << "  " << uniqName() << " -- " << child(i)->uniqName() << ";\n";
+	}
 }
 
 QString AbstractRef::dumpAll() const
@@ -68,21 +72,49 @@ QString AbstractRef::dumpAll() const
 	return displayName();
 }
 
-QVariant AbstractRef::eval(Context *ctx)
+void AbstractRef::binding(BindObject *bo)
 {
-	Q_UNUSED(ctx);
-	return exec(QStringList());
+	for (int i=0;i < childCount();++i) {
+		child(i)->binding(bo);
+	}
 }
 
 QString AbstractRef::uniqName() const
 {
-	if (_beg_src != _end_src) {
-		return QString("T_%1_%2").arg(_beg_src).arg(_end_src);
+	if (!_range.isEmpty()) {
+		return QString("T_%1_%2").arg(_range.beg).arg(_range.end);
 	}
 	return QString("R%1").arg((qintptr)this);
 }
 
-ObjRef QObjectRef::child(const QString &n) const
+Range AbstractRef::fullRange() const
+{
+	Range ret = _range;
+	for (int i=0;i < childCount();++i) {
+		ret |= child(i)->fullRange();
+	}
+	return ret;
+}
+
+ObjRef AbstractRef::child(int index) const
+{
+	Q_UNUSED(index);
+	Q_ASSERT(!"no child");
+	return ObjRef();
+}
+
+AbstractRef::Flags QObjectRef::flags() const
+{
+	return Flags();
+}
+
+QVariant QObjectRef::eval(Context *ctx)
+{
+	Q_UNUSED(ctx)
+	return QVariant::fromValue(obj);
+}
+
+ObjRef QObjectRef::member(const QString &n) const
 {
 	Q_ASSERT(!n.isEmpty());
 	QObject* o = obj->findChild<QObject*>(n, Qt::FindDirectChildrenOnly);
@@ -93,7 +125,6 @@ ObjRef QObjectRef::child(const QString &n) const
 	if (pidx >= 0) {
 		PropertyRef* r = new PropertyRef;
 		r->obj = const_cast<QObjectRef*>(this);
-		r->obj->ref.ref();
 		r->index = pidx;
 		return ObjRef(r);
 	}
@@ -132,13 +163,6 @@ QStringList QObjectRef::ls(const QString &prefix) const
 	return ret;
 }
 
-
-QVariant QObjectRef::exec(const QStringList &args)
-{
-	Q_UNUSED(args)
-	return QVariant::fromValue(obj);
-}
-
 QString QObjectRef::displayName() const
 {
 	return Utils::objectName(obj);
@@ -160,34 +184,34 @@ QMetaProperty PropertyRef::metaProperty() const
 	return obj->metaObject()->property(index);
 }
 
-PropertyRef::~PropertyRef()
+AbstractRef::Flags PropertyRef::flags() const
 {
-	if (obj) {
-		obj->detach();
-	}
+	return metaProperty().isConstant() ? Flags(Flag::Constant) : Flags();
 }
 
-ObjRef PropertyRef::child(const QString &n) const
+ObjRef PropertyRef::child(int index) const
 {
-	return value()->child(n);
+	Q_ASSERT(index == 0);
+	return ObjRef(obj.data());
+}
+
+QVariant PropertyRef::eval(Context *ctx)
+{
+	Q_UNUSED(ctx)
+	if (obj) {
+		return obj->metaObject()->property(index).read(obj->obj);
+	}
+	return QVariant();
+}
+
+ObjRef PropertyRef::member(const QString &n) const
+{
+	return value()->member(n);
 }
 
 QStringList PropertyRef::ls(const QString &prefix) const
 {
 	return value()->ls(prefix);
-}
-
-QVariant PropertyRef::exec(const QStringList &args)
-{
-	if (obj) {
-		if (args.isEmpty()) {
-			return obj->metaObject()->property(index).read(obj->obj);
-		}
-		else {
-			return obj->metaObject()->property(index).write(obj->obj, args.value(0));
-		}
-	}
-	return QVariant();
 }
 
 QString PropertyRef::displayName() const
@@ -206,15 +230,6 @@ void PropertyRef::printdoc(QIODevice *out) const
 	o << obj->metaObject()->property(index).name() << " = " << obj->metaObject()->property(index).typeName();
 }
 
-void PropertyRef::dumpDot(QTextStream &out) const
-{
-	Super::dumpDot(out);
-	if (obj) {
-		obj->dumpDot(out);
-		out << "  " << uniqName() << " -- " << obj->uniqName() << ";\n";
-	}
-}
-
 QString PropertyRef::dumpAll() const
 {
 	return displayName() + '<' + obj->dumpAll() + '>';
@@ -227,15 +242,14 @@ void PropertyRef::binding(BindObject *bo)
 	}
 }
 
-QStringList MethodRef::ls(const QString &prefix) const
+AbstractRef::Flags MethodRef::flags() const
 {
-	Q_UNUSED(prefix)
-	return QStringList();
+	return Flag::Callable;
 }
 
-QVariant MethodRef::exec(const QStringList &args)
+QVariant MethodRef::eval(Context *ctx)
 {
-	Q_UNUSED(args)
+	Q_UNUSED(ctx)
 	if (obj) {
 		QMetaMethod m = obj->metaObject()->method(index);
 		vmInfo() << "Runing method" << m.name() << "with tag" << m.tag();
@@ -245,12 +259,24 @@ QVariant MethodRef::exec(const QStringList &args)
 	return QVariant();
 }
 
+QStringList MethodRef::ls(const QString &prefix) const
+{
+	Q_UNUSED(prefix)
+	return QStringList();
+}
+
 QString MethodRef::displayName() const
 {
 	return obj->metaObject()->method(index).methodSignature();
 }
 
-ObjRef QObjectListRef::child(const QString &n) const
+QVariant NamespaceRef::eval(Context *ctx)
+{
+	Q_UNUSED(ctx)
+	return QVariant();
+}
+
+ObjRef NamespaceRef::member(const QString &n) const
 {
 	auto it = objs.find(n);
 	if (it != objs.end()) {
@@ -259,7 +285,7 @@ ObjRef QObjectListRef::child(const QString &n) const
 	return ErrorRef::create(QString("Ref error: %1 not found").arg(n));
 }
 
-QStringList QObjectListRef::ls(const QString &prefix) const
+QStringList NamespaceRef::ls(const QString &prefix) const
 {
 	QStringList ret;
 	for (auto it=objs.begin();it != objs.end();++it) {
@@ -270,13 +296,7 @@ QStringList QObjectListRef::ls(const QString &prefix) const
 	return ret;
 }
 
-QVariant QObjectListRef::exec(const QStringList &args)
-{
-	Q_UNUSED(args)
-	return QVariant();
-}
-
-QString QObjectListRef::displayName() const
+QString NamespaceRef::displayName() const
 {
 	return QString("<global>");
 }
@@ -326,9 +346,15 @@ ObjRef VariantRef::create(const QVariant &v)
 	return ObjRef(r);
 }
 
-QVariant ErrorRef::exec(const QStringList &)
+AbstractRef::Flags ErrorRef::flags() const
 {
-	return QString("Error object cannot be called");
+	return Flag::Constant;
+}
+
+QVariant ErrorRef::eval(Context *ctx)
+{
+	Q_UNUSED(ctx)
+	return error;
 }
 
 ObjRef to_child(const QSize& s, const QString &n)
@@ -363,12 +389,18 @@ QStringList filter(const QStringList& l, const QString& prefix)
 	return ret;
 }
 
-ObjRef VariantRef::child(const QString &n) const
+QVariant VariantRef::eval(Context *ctx)
+{
+	Q_UNUSED(ctx);
+	return val;
+}
+
+ObjRef VariantRef::member(const QString &n) const
 {
 	if (val.canConvert(QMetaType::QSize)) {
 		return to_child(val.toSize(), n);
 	}
-	return Super::child(n);
+	return Super::member(n);
 }
 
 QStringList VariantRef::ls(const QString &prefix) const
@@ -380,15 +412,25 @@ QStringList VariantRef::ls(const QString &prefix) const
 	return ret;
 }
 
-QVariant VariantRef::exec(const QStringList &args)
-{
-	Q_UNUSED(args);
-	return val;
-}
-
 QString VariantRef::displayName() const
 {
 	return QString("%1:%2").arg(val.typeName()).arg(val.toString());
+}
+
+AbstractRef::Flags BinaryOpRef::flags() const
+{
+	return left->isConst() && right->isConst() ? Flags(Flag::Constant) : Flags();
+}
+
+ObjRef BinaryOpRef::child(int index) const
+{
+	Q_ASSERT(index >= 0 && index < 2);
+	return index ? right : left;
+}
+
+QVariant BinaryOpRef::eval(Context *ctx)
+{
+	return evalop(left->eval(ctx).toReal(), right->eval(ctx).toReal());
 }
 
 QStringList BinaryOpRef::ls(const QString &) const
@@ -396,40 +438,24 @@ QStringList BinaryOpRef::ls(const QString &) const
 	return {};
 }
 
-QVariant BinaryOpRef::exec(const QStringList &args)
-{
-	return evalop(a->exec(args).toReal(), b->exec(args).toReal());
-}
-
 void BinaryOpRef::printdoc(QIODevice *out) const
 {
-	a->printdoc(out);
+	left->printdoc(out);
 	out->write(displayName().toLatin1());
-	b->printdoc(out);
-}
-
-void BinaryOpRef::dumpDot(QTextStream &out) const
-{
-	Super::dumpDot(out);
-	if (a) {
-		a->dumpDot(out);
-		out << "  " << uniqName() << " -- " << a->uniqName() << ";\n";
-	}
-	if (b) {
-		b->dumpDot(out);
-		out << "  " << uniqName() << " -- " << b->uniqName() << ";\n";
-	}
+	right->printdoc(out);
 }
 
 QString BinaryOpRef::dumpAll() const
 {
-	return "<" + a->dumpAll() + '>' + displayName() + '<' + b->dumpAll() + '>';
+	//return "<" + left->dumpAll() + '>' + displayName() + '<' + right->dumpAll() + '>';
+	Range r = fullRange();
+	return QString("<%1>%2<%3>").arg(r.beg).arg(displayName()).arg(r.end);
 }
 
 void BinaryOpRef::binding(BindObject *bo)
 {
-	a->binding(bo);
-	b->binding(bo);
+	left->binding(bo);
+	right->binding(bo);
 }
 
 qreal MathOpRef::evalop(qreal a, qreal b)
@@ -458,8 +484,8 @@ ObjRef MathOpRef::create(QChar op, const ObjRef &a, const ObjRef &b)
 {
 	auto* ref = new MathOpRef();
 	ref->_op = op;
-	ref->a = a;
-	ref->b = b;
+	ref->left = a;
+	ref->right = b;
 	return ObjRef(ref);
 }
 

@@ -164,7 +164,7 @@ void ScriptEngine::runCmd(const QString &cmd)
 QStringList ScriptEngine::complete(const QString &cmd, QString &prefix)
 {
 	QStringList sl = cmd.split('.', Qt::KeepEmptyParts);
-	return vm::QJSRef::create(m_engine->globalObject())->findChild(sl)->ls(prefix);
+	return vm::QJSRef::create(m_engine->globalObject())->findMember(sl)->ls(prefix);
 }
 
 JSContext::JSContext(QJSEngine *eng, vm::Context *parent)

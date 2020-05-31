@@ -42,14 +42,11 @@ void TestQx::cleanupTestCase()
 
 void TestQx::test_vmcontext()
 {
+	// 2*(2+2*(1+1))
 	qx::vm::ContextStdOut ccon(nullptr);
 	qx::vm::Ast ast(qx::vm::QObjectRef::create(this), &ccon);
-	ast.is_incomplete = true;
-	ast.parse("");
-	QString pref = ast.remainStr();
-	QStringList pp = ast.complete(pref);
-	qInfo() << pp;
-	ast.run();
+	QVariant ret = ast.parse("2*(2+2*(1+1))")->eval(&ccon);
+	QCOMPARE(ret, 12);
 }
 
 QTEST_APPLESS_MAIN(TestQx)

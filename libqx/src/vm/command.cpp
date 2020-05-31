@@ -5,9 +5,9 @@
 namespace qx {
 namespace vm {
 
-QVariant Command::exec(const QStringList &args)
+QVariant Command::eval(Context *ctx)
 {
-	return execfnc(args);
+	return execfnc(ctx);
 }
 
 

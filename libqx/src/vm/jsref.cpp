@@ -1,4 +1,5 @@
 #include "jsref.h"
+#include "../scriptengine.h"
 
 #include <QJSValueIterator>
 #include <QLoggingCategory>
@@ -13,7 +14,7 @@ ObjRef QJSRef::create(const QJSValue &js)
 	return ObjRef(r);
 }
 
-ObjRef QJSRef::child(const QString &n) const
+ObjRef QJSRef::member(const QString &n) const
 {
 	return QJSRef::create(val.property(n));
 }
@@ -54,9 +55,9 @@ QStringList QJSRef::ls(const QString &prefix) const
 	return ret;
 }
 
-QVariant QJSRef::exec(const QStringList &args)
+QVariant QJSRef::eval(Context* ctx)
 {
-	Q_UNUSED(args)
+	Q_UNUSED(ctx)
 	QJSValue ret = val.call();
 	return ret.toString();
 }
@@ -64,6 +65,35 @@ QVariant QJSRef::exec(const QStringList &args)
 QString QJSRef::displayName() const
 {
 	return val.toString();
+}
+
+ScriptRef::ScriptRef(ScriptEngine *eng)
+	: m_eng(eng)
+{
+
+}
+
+QVariant ScriptRef::eval(Context *ctx)
+{
+	// join strings
+	QString source;
+	for (auto it=_src.begin();it != _src.end();++it) {
+		source += (*it)->eval(ctx).toString();
+	}
+	vmInfo() << "Script:" << source;
+	QJSValue ret = m_eng->evaluate(source);
+	//TODO: check errors
+	return ret.toVariant();
+}
+
+QString ScriptRef::displayName() const
+{
+	return QString("{script}");
+}
+
+void ScriptRef::add(const ObjRef &ref)
+{
+	_src.append(ref);
 }
 
 } // namespace vm

@@ -42,7 +42,7 @@ public:
 
 	ObjRef rootRef() {return ObjRef(&m_objs);}
 private:
-	QObjectListRef m_objs;
+	NamespaceRef m_objs;
 };
 
 } // namespace vm
