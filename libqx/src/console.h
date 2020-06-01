@@ -34,7 +34,7 @@ public:
 //	static TermOut& err();
 //	static TermOut& out();
 
-	void setWindowTitle(const QString& title);
+	Q_INVOKABLE void setWindowTitle(const QString& title);
 	QString windowTitle() const {return m_windowTitle;}
 
 	//Q_SIGNAL void onCmd(char c);

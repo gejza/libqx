@@ -173,6 +173,18 @@ public:
 	static ObjRef create(const QString& err);
 };
 
+class LIBQX_EXPORT CallRef : public AbstractRef
+{
+	using Super = AbstractRef;
+public:
+	Flags flags() const override {return Flags(Flag::Callable);}
+	int childCount() const override {return _args.size();}
+	ObjRef child(int index) const override {return _args.at(index);}
+	void add(const ObjRef& ref);
+protected:
+	QVector<ObjRef> _args;
+};
+
 class LIBQX_EXPORT QObjectRef : public AbstractRef
 {
 	using Super = AbstractRef;
@@ -219,7 +231,7 @@ public:
 	void binding(BindObject *bo) override;
 };
 
-class LIBQX_EXPORT MethodRef : public AbstractRef
+class LIBQX_EXPORT MethodRef : public CallRef
 {
 public:
 	Flags flags() const override;
@@ -333,7 +345,7 @@ public:
 //	}
 };
 
-class NamespaceRef : public AbstractRef
+class LIBQX_EXPORT NamespaceRef : public AbstractRef
 {
 public:
 	Flags flags() const override {return Flags();}
@@ -418,5 +430,6 @@ inline QDebug operator<<(QDebug debug, const qx::vm::ObjRef& r)
 #define vmInfo() qCInfo(vmLog)
 #define vmWarning() qCWarning(vmLog)
 #define vmCritical() qCCritical(vmLog)
+#define vmFunc() vmDebug() << ">>>> ENTER FN" << Q_FUNC_INFO
 
 #endif // QX_VM_OBJREF_H

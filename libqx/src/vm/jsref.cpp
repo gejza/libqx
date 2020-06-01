@@ -77,7 +77,7 @@ QVariant ScriptRef::eval(Context *ctx)
 {
 	// join strings
 	QString source;
-	for (auto it=_src.begin();it != _src.end();++it) {
+	for (auto it=_args.begin();it != _args.end();++it) {
 		source += (*it)->eval(ctx).toString();
 	}
 	vmInfo() << "Script:" << source;
@@ -89,11 +89,6 @@ QVariant ScriptRef::eval(Context *ctx)
 QString ScriptRef::displayName() const
 {
 	return QString("{script}");
-}
-
-void ScriptRef::add(const ObjRef &ref)
-{
-	_src.append(ref);
 }
 
 } // namespace vm

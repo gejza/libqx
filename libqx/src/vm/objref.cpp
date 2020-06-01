@@ -15,7 +15,7 @@
 namespace qx {
 namespace vm {
 
-Q_LOGGING_CATEGORY(vmLog, "qx.vm", QtInfoMsg)
+Q_LOGGING_CATEGORY(vmLog, "qx.vm", QtDebugMsg)
 
 AbstractRef::AbstractRef()
 {
@@ -254,7 +254,60 @@ QVariant MethodRef::eval(Context *ctx)
 		QMetaMethod m = obj->metaObject()->method(index);
 		vmInfo() << "Runing method" << m.name() << "with tag" << m.tag();
 		//return obj->metaObject()->method(index).methodSignature();
-		return obj->metaObject()->method(index).invoke(obj);
+		QVariant rt(QMetaType::type(m.typeName()),
+				static_cast<void*>(NULL));
+
+			QGenericReturnArgument returnArgument(
+				m.typeName(),
+				const_cast<void*>(rt.constData())
+			);
+
+		if (childCount() == 4) {
+			QVariant a1 = child(0)->eval(ctx);
+			QVariant a2 = child(1)->eval(ctx);
+			QVariant a3 = child(2)->eval(ctx);
+			QVariant a4 = child(3)->eval(ctx);
+			if (!obj->metaObject()->method(index)
+				.invoke(obj, returnArgument,
+						Q_ARG(QVariant, a1), Q_ARG(QVariant, a2), Q_ARG(QVariant, a3), Q_ARG(QVariant, a4))) {
+				return QVariant();
+			}
+		}
+		if (childCount() == 3) {
+			QVariant a1 = child(0)->eval(ctx);
+			QVariant a2 = child(1)->eval(ctx);
+			QVariant a3 = child(2)->eval(ctx);
+			if (!obj->metaObject()->method(index)
+				.invoke(obj, returnArgument,
+						Q_ARG(QVariant, a1), Q_ARG(QVariant, a2), Q_ARG(QVariant, a3))) {
+				return QVariant();
+			}
+		}
+		if (childCount() == 2) {
+			QVariant a1 = child(0)->eval(ctx);
+			QVariant a2 = child(1)->eval(ctx);
+			if (!obj->metaObject()->method(index)
+				.invoke(obj, returnArgument,
+						Q_ARG(QVariant, a1), Q_ARG(QVariant, a2), Q_ARG(QVariant, a2))) {
+				return QVariant();
+			}
+		}
+		if (childCount() == 1) {
+			QVariant a1 = child(0)->eval(ctx);
+			if (!obj->metaObject()->method(index)
+				.invoke(obj, returnArgument,
+						Q_ARG(QVariant, a1))) {
+				return QVariant();
+			}
+		}
+		if (childCount() == 0) {
+			QVariant a1 = child(0)->eval(ctx);
+			if (!obj->metaObject()->method(index)
+				.invoke(obj, returnArgument)) {
+				return QVariant();
+			}
+		}
+		return rt;
 	}
 	return QVariant();
 }
@@ -355,6 +408,11 @@ QVariant ErrorRef::eval(Context *ctx)
 {
 	Q_UNUSED(ctx)
 	return error;
+}
+
+void CallRef::add(const ObjRef &ref)
+{
+	_args.append(ref);
 }
 
 ObjRef to_child(const QSize& s, const QString &n)

@@ -95,6 +95,7 @@ public:
 		String,
 		Number,
 		Operator,
+		Comma,
 		BeginParences,
 		EndParences,
 		ScriptBegin,
@@ -120,6 +121,8 @@ public:
 
 protected:
 	ObjRef parseScript();
+	ObjRef parseExpression();
+	ObjRef unaryExpression();
 	//Type parseExpression();
 
 	void pushMode(Mode m);
@@ -137,7 +140,6 @@ protected:
 
 	ObjRef _root;
 	Stack _stack;
-	bool _expec_expres = true;
 
 	Range _range;
 	Type _type;
