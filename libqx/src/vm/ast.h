@@ -75,6 +75,7 @@ struct Stack
 	bool isError() const;
 	void finish();
 	ObjRef get();
+	void dump(QTextStream& out);
 };
 
 class LIBQX_EXPORT Ast
@@ -94,6 +95,8 @@ public:
 		String,
 		Number,
 		Operator,
+		BeginParences,
+		EndParences,
 		ScriptBegin,
 		ScriptEnd,
 		BasicBegin,
@@ -110,15 +113,14 @@ public:
 
 	bool isNext(const char* str, int p) const;
 
-	Type next();
+	Type shift();
 	QString str() const;
 	const Range& range() const {return _range;}
 	QString remainStr() const;
 
-	void dump();
-
 protected:
 	ObjRef parseScript();
+	//Type parseExpression();
 
 	void pushMode(Mode m);
 	void popMode();
@@ -133,9 +135,9 @@ protected:
 	QStack<Mode> _modes;
 	Context* _ctx = nullptr;
 
-	Stack _stack;
-
 	ObjRef _root;
+	Stack _stack;
+	bool _expec_expres = true;
 
 	Range _range;
 	Type _type;

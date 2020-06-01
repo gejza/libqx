@@ -294,8 +294,7 @@ void Console::onTab()
 	ccon.con = this;
 	vm::Ast ctx(vm::Env::instance()->rootRef(), &ccon);
 	vm::ObjRef ret = ctx.parse(m_cmd, true);
-	ctx.dump();
-	qInfo() << "Return" << ret->displayName();
+	qInfo() << "Return" << ret->displayName() << ret->dumpAll();
 	QString pref = ctx.remainStr();
 	QStringList pp = ret->ls(pref);
 	if (pp.isEmpty()) {

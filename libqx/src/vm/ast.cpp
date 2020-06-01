@@ -113,8 +113,9 @@ ObjRef Ast::parse(const QString &cmd, bool incomplete)
 {
 	_src = cmd;
 	is_incomplete = incomplete;
+	_expec_expres = true;
 	while (1) {
-		Type t = next();
+		Type t = shift();
 		if (t == Type::Unfinished) {
 			return !_stack.heap.isEmpty() ? _stack.heap.top() : _root;
 		}
@@ -135,10 +136,14 @@ ObjRef Ast::parse(const QString &cmd, bool incomplete)
 			pushOp(o);
 		}
 		else if (t == Type::Name) {
-			pushName(str());
+			ObjRef oo = item(str());
+			vmDebug() << "Push" << oo;
+			_stack.heap.push(oo);
+			//pushName(str());
 		}
 		else if (t == Type::Number) {
-			ObjRef oo = VariantRef::create(str().toInt());
+			ObjRef oo = new ValueRef<int>(str().toInt());
+			//ObjRef oo = VariantRef::create(str().toInt());
 			oo->_range = _range;
 			vmDebug() << "Push" << oo;
 			_stack.heap.push(oo);
@@ -172,7 +177,7 @@ bool Ast::isNext(const char *str, int p) const
 	return *str == 0;
 }
 
-Ast::Type Ast::next()
+Ast::Type Ast::shift()
 {
 	if (_range.end >= _src.size()) {
 		return is_incomplete ? Type::Unfinished : Type::End;
@@ -211,6 +216,15 @@ Ast::Type Ast::next()
 		return Type::ScriptBegin;
 	}
 
+//	if (isNext("(", _range.end)) {
+//		_range.end++;
+//		return Type::BeginParences;
+//	}
+//	if (isNext(")", _range.end)) {
+//		_range.end++;
+//		return Type::EndParences;
+//	}
+
 	if (ops(_src.at(_range.end)) != _ops.end()) {
 		_range.end++;
 		return Type::Operator;
@@ -244,17 +258,17 @@ QString Ast::remainStr() const
 	return _src.mid(_range.beg);
 }
 
-void Ast::dump()
+void Stack::dump(QTextStream& out)
 {
 	QStringList hs;
-	for (auto it=_stack.heap.begin();it != _stack.heap.end();++it) {
+	for (auto it= heap.begin();it !=  heap.end();++it) {
 		hs << (*it)->dumpAll();
 	}
 	QString ho;
-	for (auto it=_stack.op.begin();it != _stack.op.end();++it) {
+	for (auto it= op.begin();it !=  op.end();++it) {
 		ho.append(it->str());
 	}
-	TermOut(_ctx->cout()) << "Heap:" << hs.join('|') << " op: " << ho << '\n';
+	out << "Heap:" << hs.join('|') << " op: " << ho << '\n';
 }
 
 ObjRef Ast::parseScript()
@@ -263,7 +277,7 @@ ObjRef Ast::parseScript()
 	ObjRefT<ScriptRef> sr;
 	sr = new ScriptRef(ScriptEngine::instance());
 	while (1) {
-		Type t = next();
+		Type t = shift();
 		if (t == Type::End) {
 			return ErrorRef::create(tr("Missing }}"));
 		}
@@ -282,9 +296,9 @@ ObjRef Ast::parseScript()
 		else {
 			return ErrorRef::create(tr("Not implemented token %1").arg((int)t));
 		}
-		if (!_stack.heap.isEmpty() && _stack.heap.top().isError()) {
-			return _stack.heap.top();
-		}
+//		if (!_stack.heap.isEmpty() && _stack.heap.top().isError()) {
+//			return _stack.heap.top();
+//		}
 	}
 	Q_UNREACHABLE();
 }
@@ -330,7 +344,7 @@ void Ast::pushOp(Op op)
 			_stack.heap.push(ErrorRef::create("syntax err '.'"));
 			return;
 		}
-		Type nt = next();
+		Type nt = shift();
 		if (nt == Type::Name) {
 			ObjRef p = _stack.heap.pop();
 			QString pn = str();
@@ -346,13 +360,14 @@ void Ast::pushOp(Op op)
 		_stack.heap.push(ErrorRef::create(QString("unexpected %1").arg(str())));
 		return;
 	}
-	if (op == '(') {
+	else if (op == '(') {
 		_stack.op.push(op);
 		return;
 	}
 	if (op == ')') {
 		while (!_stack.op.isEmpty() && _stack.op.top() != '(') {
-			dump();
+			TermOut o(_ctx->cout());
+			_stack.dump(o);
 			_stack.doOp(_stack.op.pop());
 		}
 		if (_stack.op.isEmpty()) {
