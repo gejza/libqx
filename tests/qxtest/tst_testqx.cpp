@@ -13,6 +13,7 @@ class Test : public QObject
 public:
 	Q_INVOKABLE QString aaa(int aa, int bb);
 	Q_INVOKABLE int count(const QString& str) const;
+	Q_INVOKABLE int noparam();
 	int fourfive() const {return 45;}
 };
 
@@ -107,17 +108,27 @@ void TestQx::test_eval_data()
 	QTest::newRow("call script") << "10+{{5+5}}" << "20";
 	QTest::newRow("callfnc") << "test.aaa(2,3)" << "aa:2-bb:3";
 	QTest::newRow("string arg") << "test.count('eeee')" << "4";
+	QTest::newRow("noparam call") << "test.noparam" << "5";
 }
 
 void TestQx::test_complete()
 {
-	QString cmd = "test.a";
+	//QString cmd = "test.a";
+	{
+		qx::vm::Ast ast(ns.data(), &ccon);
+		qx::vm::ObjRef r = ast.parse("test.", true);
+		qInfo() << r;
+		QStringList cl = r->lsm("a");
+		QCOMPARE(cl, QStringList{"aaa"});
+	}
+	{
+		qx::vm::Ast ast(ns.data(), &ccon);
+		qx::vm::ObjRef r = ast.parse("", true);
+		qInfo() << r;
+		QStringList cl = r->lsm("t");
+		QCOMPARE(cl, QStringList{"test"});
+	}
 
-	qx::vm::Ast ast(ns.data(), &ccon);
-	qx::vm::ObjRef r = ast.parse("test.", true);
-	qInfo() << r;
-	QStringList cl = r->lsm("a");
-	QCOMPARE(cl, QStringList{"aaa"});
 //	QStringList r2 = comp("");
 //	qInfo() << r2;
 	//	QCOMPARE(r2, QStringList());
@@ -142,6 +153,11 @@ QString Test::aaa(int aa, int bb)
 int Test::count(const QString &str) const
 {
 	return str.size();
+}
+
+int Test::noparam()
+{
+	return 5;
 }
 
 QTEST_GUILESS_MAIN(TestQx)

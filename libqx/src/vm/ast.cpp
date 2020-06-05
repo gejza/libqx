@@ -118,9 +118,9 @@ Ast::Ast(AbstractRef *ref, Context *ctx)
 
 ObjRef Ast::parse(const QString &cmd, bool incomplete)
 {
+	_sc._incomplete = incomplete;
 	_sc = cmd;
 	vmInfo() << "Parse:" << cmd;
-	_sc._incomplete = incomplete;
 	++_sc;
 	while (_sc != Type::Unfinished && _sc != Type::End && !_stack.isError()) {
 		if (_sc == Type::WhiteSpace) {

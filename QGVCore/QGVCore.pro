@@ -17,8 +17,13 @@ TARGET = QGVCore
 TEMPLATE = lib
 CONFIG += shared
 
-DESTDIR = ../lib
-DLLDESTDIR = ../bin
+isEmpty(PROJECT_TOP_BUILDDIR) {
+    PROJECT_TOP_BUILDDIR=$$shadowed($$PWD)/..
+}
+#message ( PROJECT_TOP_BUILDDIR: '$$PROJECT_TOP_BUILDDIR' )
+
+unix:DESTDIR = $$PROJECT_TOP_BUILDDIR/lib
+win32:DESTDIR = $$PROJECT_TOP_BUILDDIR/bin
 
 #GraphViz librairie
 !include(GraphViz.pri) {

@@ -218,7 +218,6 @@ QVariant MethodRef::eval(Context *ctx)
 			}
 		}
 		if (childCount() == 0) {
-			QVariant a1 = child(0)->eval(ctx);
 			if (!obj->metaObject()->method(index)
 				.invoke(obj, returnArgument)) {
 				return QVariant();

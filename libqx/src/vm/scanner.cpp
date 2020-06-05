@@ -10,6 +10,9 @@ Scanner &Scanner::operator=(const QString &str)
 	_src = str;
 	_pos = _end = 0;
 	_type = Type::Unknown;
+	if (str.isEmpty()) {
+		_type = _incomplete ? Type::Unfinished : Type::End;
+	}
 	return *this;
 }
 
