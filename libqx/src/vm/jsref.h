@@ -19,7 +19,9 @@ public:
 
 	QJSValue val;
 	ObjRef member(const QString &n) const override;
-	QStringList ls(const QString& prefix) const override;
+
+	MemberList members() const override;
+
 	QString displayName() const override;
 
 	static ObjRef create(const QJSValue &js);

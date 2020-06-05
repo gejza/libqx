@@ -1,6 +1,5 @@
 #include "context.h"
 #include "objref.h"
-#include "tokenizer.h"
 #include "env.h"
 #include "../stdstream.h"
 

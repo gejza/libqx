@@ -297,6 +297,7 @@ void Log::debugHandler(QtMsgType type, const QMessageLogContext& ctx, const QStr
 	//  }
 
 	if (type == QtFatalMsg) {
+		fprintf(stderr, "exit\n");
 		qApp->exit(EXIT_FAILURE);
 	}
 

@@ -7,9 +7,40 @@
 #include <qx/vm/context.h>
 
 #include <QApplication>
+#include <QGraphicsView>
 #include <QScreen>
 
+#include <QGVScene.h>
+
 //Q_DECLARE_METATYPE(QScreen)
+
+QGVNode* show(const qx::vm::ObjRef& ref, QGVScene* scene)
+{
+	QGVNode* ret = scene->addNode(ref->displayName());
+	for (int i=0;i < ref->childCount();++i) {
+		QGVNode* chn = show(ref->child(i), scene);
+		scene->addEdge(ret, chn);
+	}
+	return ret;
+}
+
+void show(const qx::vm::ObjRef& ref)
+{
+	QGVScene* sc = new QGVScene("graph");
+	show(ref, sc);
+	QGraphicsView* view = new QGraphicsView;
+	view->setScene(sc);
+
+	//Layout scene
+	sc->applyLayout();
+
+	//Fit in view
+	view->fitInView(sc->sceneRect(), Qt::KeepAspectRatio);
+	view->setWindowModality(Qt::ApplicationModal);
+	view->show();
+	//QEventLoop eloop;
+	//QObject::connect(view, &QWidget::close)
+}
 
 int main(int argc, char *argv[])
 {
@@ -35,6 +66,9 @@ int main(int argc, char *argv[])
 
 	qx::Log::setLevel("qx.vm", QtDebugMsg);
 	qx::Console c;
+//	QObject::connect(&c, &qx::Console::onObjRef, [](const qx::vm::ObjRef& ref){
+//		show(ref);
+//	});
 	qx::Log::registerOutput(&c);
 	qx::vm::Env::instance()->registerObject("app", &a);
 	qx::vm::Env::instance()->registerObject("con", &c);
@@ -43,6 +77,9 @@ int main(int argc, char *argv[])
 		if (uiopt.count()) {
 			w = new MainWindow();
 			w->show();
+		}
+		else {
+			a.setQuitOnLastWindowClosed(false);
 		}
 		c.grabInput();
 	}

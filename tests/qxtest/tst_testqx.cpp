@@ -28,14 +28,15 @@ public:
 	qx::vm::ObjRefT<qx::vm::NamespaceRef> ns;
 
 	qx::vm::ObjRef parse(const QString& str);
-	QStringList comp(const QString& str);
 
 private slots:
 	void initTestCase();
 	void cleanupTestCase();
+	void test_scanner();
 	void test_eval();
 	void test_eval_data();
 	void test_complete();
+	void test_help();
 };
 
 TestQx::TestQx() : ccon(nullptr)
@@ -53,12 +54,6 @@ qx::vm::ObjRef TestQx::parse(const QString &str)
 	return ast.parse(str);
 }
 
-QStringList TestQx::comp(const QString &str)
-{
-	qx::vm::Ast ast(ns.data(), &ccon);
-	return ast.parse(str, true)->ls("");
-}
-
 void TestQx::initTestCase()
 {
 	qx::Log::init();
@@ -72,6 +67,26 @@ void TestQx::initTestCase()
 void TestQx::cleanupTestCase()
 {
 
+}
+
+void TestQx::test_scanner()
+{
+	qx::vm::Scanner sc;
+	sc = "3*test.fourfive-'ss ss+34' ";
+	QCOMPARE(sc.shift(), qx::vm::Type::Number);
+	QCOMPARE(sc.shift(), qx::vm::Type::Operator);
+	QCOMPARE(sc.shift(), qx::vm::Type::Name);
+	QCOMPARE(sc.str(), "test");
+	QCOMPARE(sc.shift(), qx::vm::Type::Dot);
+	QCOMPARE(sc.shift(), qx::vm::Type::Name);
+	QCOMPARE(sc.shift(), qx::vm::Type::Operator);
+	QCOMPARE(sc.shift(), qx::vm::Type::String);
+	QCOMPARE(sc.str(), "ss ss+34");
+	sc = "test.";
+	sc._incomplete = true;
+	QCOMPARE(++sc, qx::vm::Type::Name);
+	QCOMPARE(++sc, qx::vm::Type::Dot);
+	QCOMPARE(++sc, qx::vm::Type::Unfinished);
 }
 
 void TestQx::test_eval()
@@ -96,9 +111,25 @@ void TestQx::test_eval_data()
 
 void TestQx::test_complete()
 {
+	QString cmd = "test.a";
+
+	qx::vm::Ast ast(ns.data(), &ccon);
+	qx::vm::ObjRef r = ast.parse("test.", true);
+	qInfo() << r;
+	QStringList cl = r->lsm("a");
+	QCOMPARE(cl, QStringList{"aaa"});
 //	QStringList r2 = comp("");
 //	qInfo() << r2;
-//	QCOMPARE(r2, QStringList());
+	//	QCOMPARE(r2, QStringList());
+}
+
+void TestQx::test_help()
+{
+	QString cmd = "test.aaa?";
+	qx::vm::ObjRef r = parse(cmd);
+	qInfo() << r->dumpAll();
+	QVariant ret = r->eval(&ccon);
+
 }
 
 

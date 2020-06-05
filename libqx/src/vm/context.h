@@ -3,7 +3,6 @@
 
 #include "../libqx_global.h"
 #include "objref.h"
-#include "tokenizer.h"
 
 #include <QStack>
 #include <QTextStream>

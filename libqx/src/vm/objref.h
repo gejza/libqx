@@ -1,7 +1,7 @@
 #ifndef QX_VM_OBJREF_H
 #define QX_VM_OBJREF_H
 
-#include "../libqx_global.h"
+#include "ref.h"
 #include <QDebug>
 #include <QMap>
 #include <QPointer>
@@ -104,61 +104,6 @@ public:
 	bool isError() const;
 };
 
-//TODO: presunout
-struct Range
-{
-	int beg = 0;
-	int end = 0;
-	bool isEmpty() const {return beg == end;}
-	int size() const {return end - beg;}
-	Range& operator|=(const Range& o) {
-		beg = qMin(beg, o.beg);
-		end = qMax(end, o.end);
-		return *this;
-	}
-};
-
-class LIBQX_EXPORT AbstractRef : public QSharedData
-{
-public:
-	enum class Flag {
-		Constant = 1,
-		Callable = 2,
-	};
-	Q_DECLARE_FLAGS(Flags, Flag)
-
-	AbstractRef();
-	virtual ~AbstractRef();
-	void detach();
-	QString uniqName() const;
-	bool isConst() const {return flags().testFlag(Flag::Constant);}
-	Range fullRange() const;
-
-	virtual Flags flags() const = 0;
-	virtual int childCount() const {return 0;}
-	virtual ObjRef child(int index) const;
-
-	virtual QVariant eval(Context* ctx) = 0;
-
-	virtual void binding(BindObject* bo);
-
-	virtual ObjRef member(const QString& n) const;
-	virtual ObjRef findMember(const QStringList& n) const final;
-	virtual QStringList ls(const QString&) const {return QStringList();}
-	virtual QString displayName() const = 0;
-	virtual ObjRef value() const;
-	virtual void printdoc(QIODevice* out) const;
-
-	void dumpDot(QTextStream &out) const;
-	virtual QString dumpAll() const;
-
-	Range _range;
-
-	Q_DISABLE_COPY(AbstractRef)
-};
-
-Q_DECLARE_OPERATORS_FOR_FLAGS(AbstractRef::Flags)
-
 class LIBQX_EXPORT ErrorRef : public AbstractRef
 {
 public:
@@ -166,11 +111,21 @@ public:
 	Flags flags() const override;
 	QVariant eval(Context *ctx) override;
 
-	QStringList ls(const QString&) const override {return QStringList();}
 	QString displayName() const override {return error;}
 	QString error;
 
 	static ObjRef create(const QString& err);
+};
+
+class LIBQX_EXPORT UnaryRef : public AbstractRef
+{
+	using Super = AbstractRef;
+public:
+	UnaryRef(const ObjRef& ref) : _child(ref) {}
+	int childCount() const override {return 1;}
+	ObjRef child(int index) const override;
+private:
+	ObjRef _child;
 };
 
 class LIBQX_EXPORT CallRef : public AbstractRef
@@ -195,7 +150,8 @@ public:
 
 	QPointer<QObject> obj;
 	ObjRef member(const QString &n) const override;
-	QStringList ls(const QString& prefix) const override;
+	QList<Member> members() const override;
+
 	QString displayName() const override;
 	void printdoc(QIODevice* out) const override;
 
@@ -217,11 +173,12 @@ public:
 	ObjRef child(int index) const override;
 	QVariant eval(Context *ctx) override;
 
+	MemberList members() const override;
+
 	ObjRefT<QObjectRef> obj;
 	//mutable QObjectRef* obj = nullptr;
 	int index = 0;
 	ObjRef member(const QString &n) const override;
-	QStringList ls(const QString& prefix) const override;
 	QString displayName() const override;
 	ObjRef value() const override;
 	void printdoc(QIODevice* out) const override;
@@ -239,7 +196,6 @@ public:
 
 	QPointer<QObject> obj;
 	int index = 0;
-	QStringList ls(const QString& prefix) const override;
 	QString displayName() const override;
 
 	static ObjRef create(QObject* o, int idx);
@@ -254,7 +210,6 @@ public:
 
 	QVariant val;
 	ObjRef member(const QString &n) const override;
-	QStringList ls(const QString& prefix) const override;
 	QString displayName() const override;
 
 	static ObjRef create(const QVariant& v);
@@ -273,7 +228,6 @@ public:
 	ObjRef right;
 	virtual qreal evalop(qreal left, qreal right) = 0;
 	//ObjRef child(const QString &n) const override;
-	QStringList ls(const QString& prefix) const override;
 	//ObjRef value() const override;
 	void printdoc(QIODevice* out) const override;
 	QString dumpAll() const override;
@@ -312,9 +266,6 @@ public:
 	T val;
 
 	//ObjRef child(const QString &n) const override;
-	QStringList ls(const QString&) const override {
-		return QStringList();
-	}
 	QString displayName() const override {
 		return QMetaType::typeName(qMetaTypeId<T>());
 	}
@@ -326,7 +277,7 @@ class ObjectRef : public AbstractRef
 	using Super = AbstractRef;
 public:
 	const T* obj = nullptr;
-	static QStringList ls_obj(const T* v);
+	static MemberList ls_obj(const T* v);
 
 	ObjectRef(const T* v) : obj(v) {}
 	//ObjRef child(const QString &n) const override;
@@ -334,9 +285,8 @@ public:
 		Q_UNUSED(ctx)
 		return QVariant();
 	}
-	QStringList ls(const QString&) const override {
+	MemberList members() const override {
 		return ls_obj(obj);
-//		return QStringList();
 	}
 
 	QString displayName() const override;
@@ -345,22 +295,38 @@ public:
 //	}
 };
 
+class LIBQX_EXPORT HelpRef : public UnaryRef
+{
+	using Super = UnaryRef;
+public:
+	HelpRef(const ObjRef& ref) : UnaryRef(ref) {}
+	Flags flags() const override {return Flags(Flag::Callable);}
+	QVariant eval(Context *ctx) override;
+
+//	QStringList ls(const QString&) const override {return QStringList();}
+	QString displayName() const override;
+//	QString error;
+
+//	static ObjRef create(const QString& err);
+};
+
 class LIBQX_EXPORT NamespaceRef : public AbstractRef
 {
 public:
 	Flags flags() const override {return Flags();}
 	QVariant eval(Context *ctx) override;
 
+	MemberList members() const override;
+
 	QMap<QString, ObjRef> objs;
 	ObjRef member(const QString &n) const override;
-	QStringList ls(const QString& prefix) const override;
 	QString displayName() const override;
 };
 
 template<typename T>
 ObjRefT<T> &ObjRefT<T>::operator=(T *o) {
 	if (o != d) {
-		if (o) o->ref.ref();
+		if (o) o->ref();
 		std::swap(o, d);
 		if (o) o->detach();
 	}
@@ -369,15 +335,14 @@ ObjRefT<T> &ObjRefT<T>::operator=(T *o) {
 
 inline ObjRef::ObjRef(const AbstractRef *ref) {
 	d = const_cast<AbstractRef*>(ref);
-	if (d) d->ref.ref();
+	if (d) d->ref();
 }
 
-inline ObjRef::ObjRef(const ObjRef &o) { d = o.d; if (d) d->ref.ref(); }
+inline ObjRef::ObjRef(const ObjRef &o) { d = o.d; if (d) d->ref(); }
 
 inline ObjRef &ObjRef::operator=(const ObjRef &o) {
 	if (o.d != d) {
-		if (o.d)
-			o.d->ref.ref();
+		if (o.d) o.d->ref();
 		AbstractRef *old = d;
 		d = o.d;
 		if (old) {
@@ -389,7 +354,7 @@ inline ObjRef &ObjRef::operator=(const ObjRef &o) {
 
 inline ObjRef &ObjRef::operator=(AbstractRef *o) {
 	if (o != d) {
-		if (o) o->ref.ref();
+		if (o) o->ref();
 		std::swap(o, d);
 		if (o) o->detach();
 	}
@@ -430,6 +395,7 @@ inline QDebug operator<<(QDebug debug, const qx::vm::ObjRef& r)
 #define vmInfo() qCInfo(vmLog)
 #define vmWarning() qCWarning(vmLog)
 #define vmCritical() qCCritical(vmLog)
+#define vmFatal qFatal
 #define vmFunc() vmDebug() << ">>>> ENTER FN" << Q_FUNC_INFO
 
 #endif // QX_VM_OBJREF_H

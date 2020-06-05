@@ -11,9 +11,7 @@ class AbstractCommand : public AbstractRef
 public:
 	AbstractCommand(const QString& name) : m_name(name) {}
 	Flags flags() const override {return Flag::Callable;}
-	QStringList ls(const QString&) const override {
-		return QStringList();
-	}
+
 	QString displayName() const override {
 		return m_name;
 	}

@@ -3,17 +3,21 @@ HEADERS += \
     $$PWD/bindobject.h \
     $$PWD/command.h \
     $$PWD/context.h \
+    $$PWD/def.h \
     $$PWD/env.h \
     $$PWD/jsref.h \
     $$PWD/objref.h \
-    $$PWD/tokenizer.h
+    $$PWD/ref.h \
+    $$PWD/scanner.h
 
 SOURCES += \
     $$PWD/ast.cpp \
     $$PWD/bindobject.cpp \
     $$PWD/command.cpp \
     $$PWD/context.cpp \
+    $$PWD/def.cpp \
     $$PWD/env.cpp \
     $$PWD/jsref.cpp \
     $$PWD/objref.cpp \
-    $$PWD/tokenizer.cpp
+    $$PWD/ref.cpp \
+    $$PWD/scanner.cpp

@@ -10,7 +10,7 @@ namespace vm {
 
 Env::Env()
 {
-	m_objs.ref.ref();
+	m_objs.ref();
 //	Q_ASSERT(self == nullptr);
 	//	self = this;
 }

@@ -38,6 +38,7 @@ public:
 	QString windowTitle() const {return m_windowTitle;}
 
 	//Q_SIGNAL void onCmd(char c);
+	Q_SIGNAL void onObjRef(const vm::ObjRef& ref);
 
 	void addInputData(const char* c, size_t n);
 

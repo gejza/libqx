@@ -136,6 +136,7 @@ void Console::exec(const QString &src)
 			ccon.ctx_err(ref.value<vm::ErrorRef>()->error);
 			return;
 		}
+		emit onObjRef(ref);
 		TermOut(ccon.cout()) << "Ref:" << ref->dumpAll() << '\n';
 		{
 			QFile f("test.dot");
@@ -296,7 +297,7 @@ void Console::onTab()
 	vm::ObjRef ret = ctx.parse(m_cmd, true);
 	qInfo() << "Return" << ret->displayName() << ret->dumpAll();
 	QString pref = ctx.remainStr();
-	QStringList pp = ret->ls(pref);
+	QStringList pp = ret->lsm(pref);
 	if (pp.isEmpty()) {
 		return;
 	}

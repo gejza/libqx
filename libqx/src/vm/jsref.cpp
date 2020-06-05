@@ -19,9 +19,9 @@ ObjRef QJSRef::member(const QString &n) const
 	return QJSRef::create(val.property(n));
 }
 
-QStringList QJSRef::ls(const QString &prefix) const
+AbstractRef::MemberList QJSRef::members() const
 {
-	QStringList ret;
+	MemberList ret;
 	{
 		QJSValueIterator it(val.prototype());
 		if (!it.hasNext()) {
@@ -32,9 +32,7 @@ QStringList QJSRef::ls(const QString &prefix) const
 			if (it.name() == "chapters") {
 				continue;
 			}
-			if (prefix.isEmpty() || it.name().startsWith(prefix)) {
-				ret << it.name();
-			}
+			ret << Member{Member::Type::Child, it.name()};
 		}
 	}
 	{
@@ -47,9 +45,7 @@ QStringList QJSRef::ls(const QString &prefix) const
 			if (it.name() == "chapters") {
 				continue;
 			}
-			if (prefix.isEmpty() || it.name().startsWith(prefix)) {
-				ret << it.name();
-			}
+			ret << Member{Member::Type::Property, it.name()};
 		}
 	}
 	return ret;
