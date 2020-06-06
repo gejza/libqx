@@ -6,6 +6,7 @@ HEADERS += \
     $$PWD/def.h \
     $$PWD/env.h \
     $$PWD/jsref.h \
+    $$PWD/nsref.h \
     $$PWD/objref.h \
     $$PWD/ref.h \
     $$PWD/scanner.h
@@ -18,6 +19,7 @@ SOURCES += \
     $$PWD/def.cpp \
     $$PWD/env.cpp \
     $$PWD/jsref.cpp \
+    $$PWD/nsref.cpp \
     $$PWD/objref.cpp \
     $$PWD/ref.cpp \
     $$PWD/scanner.cpp

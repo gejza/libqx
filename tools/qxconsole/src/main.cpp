@@ -70,8 +70,8 @@ int main(int argc, char *argv[])
 //		show(ref);
 //	});
 	qx::Log::registerOutput(&c);
-	qx::vm::Env::instance()->registerObject("app", &a);
-	qx::vm::Env::instance()->registerObject("con", &c);
+	qx::vm::NamespaceRef::global()->registerObject("app", &a);
+	qx::vm::NamespaceRef::global()->registerObject("con", &c);
 	MainWindow* w = nullptr;
 	if (parser.positionalArgumentList.isEmpty()) {
 		if (uiopt.count()) {

@@ -27,47 +27,6 @@ Env *Env::instance()
 	return &__env;
 }
 
-void Env::addCmd(ObjRef cmd)
-{
-	m_objs.objs.insert(cmd->displayName(), cmd);
-}
-
-Command *Env::addCmd(const QString &name, Command::ExecFunc fnc)
-{
-	auto* nc = new Command(name);
-	nc->execfnc = fnc;
-	addCmd(nc);
-	return nc;
-}
-
-void Env::registerObject(const QString &name, QObject *obj)
-{
-	vmInfo() << "Registering object" << name << obj;
-	m_objs.objs.insert(name, QObjectRef::create(obj));
-}
-
-void Env::registerRef(const QString &name, const ObjRef &ref)
-{
-	vmInfo() << "Registering ref" << name << ref;
-	m_objs.objs.insert(name, ref);
-}
-
-void Env::help(QTextStream &out) const
-{
-	//	for (auto it=m_cmds.begin();it != m_cmds.end();++it) {
-	//		if (it->flags & Cmd::HiddenFromHelp) {
-	//			continue;
-	//		}
-	//		out << it->name << it->description << '\n';
-	//	}
-	if (!m_objs.objs.isEmpty()) {
-		out << "Objects:" << '\n';
-	}
-	for (auto it=m_objs.objs.begin();it != m_objs.objs.end();++it) {
-		out << it.key() << " = " << it.value()->displayName() << '\n';
-	}
-}
-
 void Env::runCmd(const QString &cmd, Context *ctx)
 {
 	Ast sp(ObjRef(&m_objs), ctx);

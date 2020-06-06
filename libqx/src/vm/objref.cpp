@@ -244,35 +244,6 @@ QString HelpRef::displayName() const
 	return QString("help(%1)").arg(child(0)->displayName());
 }
 
-QVariant NamespaceRef::eval(Context *ctx)
-{
-	Q_UNUSED(ctx)
-	return QVariant();
-}
-
-AbstractRef::MemberList NamespaceRef::members() const
-{
-	MemberList ret;
-	for (auto it=objs.begin();it != objs.end();++it) {
-		ret << Member{Member::Type::Child, it.key()};
-	}
-	return ret;
-}
-
-ObjRef NamespaceRef::member(const QString &n) const
-{
-	auto it = objs.find(n);
-	if (it != objs.end()) {
-		return it.value();
-	}
-	return ErrorRef::create(QString("Ref error: %1 not found").arg(n));
-}
-
-QString NamespaceRef::displayName() const
-{
-	return QString("<global>");
-}
-
 //ObjRef ObjRef::fromProperty(QObject *o, int idx) {
 //	PropertyRef* r = new PropertyRef;
 //	r->obj = o;

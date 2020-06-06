@@ -6,6 +6,7 @@
 #include <QMap>
 #include <QPointer>
 #include <QSharedData>
+#include <QLoggingCategory>
 
 class QObject;
 class QJSValue;
@@ -43,6 +44,8 @@ public:
 	inline bool operator==(const T *ptr) const { return d == ptr; }
 	inline bool operator!=(const T *ptr) const { return d != ptr; }
 
+	ObjRefT() = default;
+	explicit ObjRefT(T* ref);
 	~ObjRefT() {
 		if (d) d->detach();
 	}
@@ -310,18 +313,12 @@ public:
 //	static ObjRef create(const QString& err);
 };
 
-class LIBQX_EXPORT NamespaceRef : public AbstractRef
-{
-public:
-	Flags flags() const override {return Flags();}
-	QVariant eval(Context *ctx) override;
-
-	MemberList members() const override;
-
-	QMap<QString, ObjRef> objs;
-	ObjRef member(const QString &n) const override;
-	QString displayName() const override;
-};
+template<typename T>
+ObjRefT<T>::ObjRefT(T *o) : d(o) {
+	if (d) {
+		d->ref();
+	}
+}
 
 template<typename T>
 ObjRefT<T> &ObjRefT<T>::operator=(T *o) {
@@ -333,12 +330,9 @@ ObjRefT<T> &ObjRefT<T>::operator=(T *o) {
 	return *this;
 }
 
-inline ObjRef::ObjRef(const AbstractRef *ref) {
-	d = const_cast<AbstractRef*>(ref);
-	if (d) d->ref();
-}
+inline ObjRef::ObjRef(const AbstractRef *ref) : ObjRefT<AbstractRef>(const_cast<AbstractRef*>(ref)) {}
 
-inline ObjRef::ObjRef(const ObjRef &o) { d = o.d; if (d) d->ref(); }
+inline ObjRef::ObjRef(const ObjRef &o) : ObjRefT<AbstractRef>(o.data()) { }
 
 inline ObjRef &ObjRef::operator=(const ObjRef &o) {
 	if (o.d != d) {

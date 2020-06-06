@@ -5,6 +5,7 @@
 #include <qx/log.h>
 #include <qx/vm/context.h>
 #include <qx/vm/ast.h>
+#include <qx/vm/env.h>
 
 class Test : public QObject
 {
@@ -62,7 +63,7 @@ void TestQx::initTestCase()
 	auto* tst = new Test();
 	tst->setParent(this);
 	ns = new qx::vm::NamespaceRef();
-	ns->objs.insert("test", qx::vm::QObjectRef::create(tst));
+	ns->registerObject("test", tst);
 }
 
 void TestQx::cleanupTestCase()

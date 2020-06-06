@@ -4,6 +4,7 @@
 #include "../libqx_global.h"
 #include "objref.h"
 #include "command.h"
+#include "nsref.h"
 
 class QTextStream;
 
@@ -19,22 +20,7 @@ public:
 	~Env();
 	static Env* instance();
 
-	void addCmd(ObjRef cmd);
-	Command *addCmd(const QString& name, Command::ExecFunc fnc);
 
-	template<typename Ret, typename... Args>
-	CommandV<Ret, Args...>* addCmdV(const QString& name, typename CommandV<Ret, Args...>::ExecFunc fnc) {
-		auto* nc = new CommandV<Ret, Args...>(name);
-		nc->execfnc = fnc;
-		addCmd(nc);
-		return nc;
-	}
-
-	void registerObject(const QString& name, QObject *obj);
-	void registerRef(const QString& name, const ObjRef& ref);
-
-	void help(QTextStream& out) const;
-	void runCmd(const QString& cmd, Context* ctx);
 
 	//QStringList complete2(const QString& cmd, QString& prefix);
 
@@ -42,6 +28,7 @@ public:
 
 	ObjRef rootRef() {return ObjRef(&m_objs);}
 private:
+	void runCmd(const QString& cmd, Context* ctx);
 	NamespaceRef m_objs;
 };
 
