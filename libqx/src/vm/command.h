@@ -35,7 +35,7 @@ public:
 	QVariant eval(Context *ctx) override;
 
 	//using ExecFunc = std::function<Ret(Args...)>;
-	using ExecFunc = std::function<QVariant(Context *ctx)>;
+	using ExecFunc = std::function<QVariant(const QStringList& args, Context *ctx)>;
 
 	//using CompleteFunc = std::function<QStringList(const QStringList& prev_args, const QString& arg)>;
 	//int exec(const QStringList& args);

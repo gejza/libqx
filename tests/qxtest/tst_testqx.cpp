@@ -7,15 +7,32 @@
 #include <qx/vm/ast.h>
 #include <qx/vm/env.h>
 
+class Test2 : public QObject
+{
+	Q_OBJECT
+	Q_PROPERTY(int fourtwo READ fourtwo CONSTANT)
+public:
+	int fourtwo() const {return 42;}
+};
+
 class Test : public QObject
 {
 	Q_OBJECT
 	Q_PROPERTY(int fourfive READ fourfive CONSTANT)
+	Q_PROPERTY(Test2* test2 READ test2)
 public:
 	Q_INVOKABLE QString aaa(int aa, int bb);
 	Q_INVOKABLE int count(const QString& str) const;
 	Q_INVOKABLE int noparam();
 	int fourfive() const {return 45;}
+	Test2* test2() {
+		if (!tst2) {
+			tst2 = new Test2;
+			tst2->setParent(this);
+		}
+		return tst2;
+	}
+	Test2* tst2 = nullptr;
 };
 
 class TestQx : public QObject
@@ -39,6 +56,7 @@ private slots:
 	void test_eval_data();
 	void test_complete();
 	void test_help();
+	void test_types();
 };
 
 TestQx::TestQx() : ccon(nullptr)
@@ -141,6 +159,17 @@ void TestQx::test_help()
 	qx::vm::ObjRef r = parse(cmd);
 	qInfo() << r->dumpAll();
 	QVariant ret = r->eval(&ccon);
+
+}
+
+void TestQx::test_types()
+{
+	auto* t = new Test;
+	qx::vm::ObjRefT<qx::vm::QObjectRef> tt(new qx::vm::QObjectRef(t));
+	int ipt2 = tt->metaObject()->indexOfProperty("test2");
+	QMetaProperty pp = tt->metaObject()->property(ipt2);
+	const QMetaObject *mto = QMetaType::metaObjectForType(pp.userType());
+	QCOMPARE(mto, &Test2::staticMetaObject);
 
 }
 

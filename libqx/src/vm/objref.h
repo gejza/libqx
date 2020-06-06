@@ -283,6 +283,7 @@ public:
 	static MemberList ls_obj(const T* v);
 
 	ObjectRef(const T* v) : obj(v) {}
+	Flags flags() const override {return Flags(Flag::Struct);}
 	//ObjRef child(const QString &n) const override;
 	QVariant eval(Context *ctx) override {
 		Q_UNUSED(ctx)
@@ -367,6 +368,9 @@ const QLoggingCategory &vmLog();
 
 } // namespace vm
 } // namespace qx
+
+Q_DECLARE_OPAQUE_POINTER(qx::vm::AbstractRef*)
+Q_DECLARE_METATYPE(qx::vm::ObjRef)
 
 inline QDebug operator<<(QDebug debug, const qx::vm::Range& r)
 {

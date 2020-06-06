@@ -4,12 +4,15 @@
 #include <qx/scriptmodule.h>
 #include <qx/htmlformater.h>
 
+#include <QAbstractItemView>
 #include <QBoxLayout>
+#include <QCompleter>
 #include <QElapsedTimer>
 #include <QJSEngine>
 #include <QJSValue>
 #include <QJSValueIterator>
 #include <QLineEdit>
+#include <QMetaProperty>
 #include <QPlainTextEdit>
 #include <QPushButton>
 #include <QScrollBar>
@@ -46,7 +49,7 @@ public:
 		color = Qt::gray;
 	}
 
-	Qt::GlobalColor color = Qt::transparent;
+	Qt::GlobalColor color = Qt::gray;
 };
 
 PromptLabel::PromptLabel(QWidget *parent)
@@ -71,6 +74,13 @@ InputEdit::InputEdit(QWidget *parent)
 	setFrame(false);
 	setSizePolicy(QSizePolicy::MinimumExpanding, sizePolicy().verticalPolicy());
 	setClearButtonEnabled(true);
+}
+
+void InputEdit::complete(QCompleter* c)
+{
+	QRect cr = cursorRect();
+	cr.setWidth(c->popup()->sizeHintForColumn(0) + c->popup()->verticalScrollBar()->sizeHint().width());
+	c->complete(cr);
 }
 
 CommandLine::CommandLine(QWidget *parent)
@@ -134,6 +144,19 @@ ConsoleWidget::ConsoleWidget(QWidget *parent)
 	m_output = new ConsoleOutput(this);
 	m_cmdLine = new CommandLine(this);
 	m_cmdLine->setPrompt("con>");
+	m_comModel = new CompModel();
+	m_comModel->_rows = QStringList{"app", "con", "eeerr"};
+	for (int i=0;i < metaObject()->propertyCount();i++) {
+		m_comModel->_rows.append(metaObject()->property(i).name());
+	}
+	m_comp = new QCompleter(m_comModel, this);
+	m_comp->setWidget(m_cmdLine->editor());
+
+	//connect(m_cmdLine->editor(), &QLineEdit::textChanged, m_comp, &QCompleter::setCompletionPrefix);
+
+
+	//m_cmdLine->editor()->setCompleter(m_comp);
+
 	connect(m_cmdLine, &CommandLine::lineEntered, this, &ConsoleWidget::executeScript);
 	connect(m_cmdLine, &CommandLine::lineEdited, this, [this](const QString& content){
 		if (m_historyPosition >= m_history.size()) {
@@ -361,7 +384,7 @@ void ConsoleWidget::executeScript(const QString& cmd1)
 	m_cmdOutput.clear();
 //	ccon.con = this;
 	{
-		vm::Ast sp(vm::Env::instance()->rootRef(), &cctx);
+		vm::Ast sp(vm::NamespaceRef::global(), &cctx);
 		vm::ObjRef ref = sp.parse(script);
 		if (ref.isError()) {
 			appendError(ref.value<vm::ErrorRef>()->error);
@@ -422,6 +445,8 @@ bool ConsoleWidget::focusNextPrevChild(bool next)
 	return false;
 }
 
+
+
 void ConsoleWidget::keyPressEvent(QKeyEvent *event)
 {
 	if (event->key() == Qt::Key_Up) {
@@ -431,7 +456,7 @@ void ConsoleWidget::keyPressEvent(QKeyEvent *event)
 		moveHistory(1);
 	}
 	else if (event->key() == Qt::Key_Tab) {
-		qInfo() << "complete";
+		onTab();
 	}
 	else {
 		Super::keyPressEvent(event);
@@ -470,6 +495,41 @@ void ConsoleWidget::keyPressEvent(QKeyEvent *event)
 void ConsoleWidget::retranslateUi()
 {
 	setWindowTitle(tr("Console"));
+}
+
+void ConsoleWidget::onTab()
+{
+	QString cmd = m_cmdLine->input();
+	ConsoleContext ccon(m_output);
+	//ccon.con = this;
+	vm::Ast ctx(vm::NamespaceRef::global(), &ccon);
+	vm::ObjRef ret = ctx.parse(cmd, true);
+	qInfo() << "Return" << ret->displayName() << ret->dumpAll();
+	QString pref = ctx.remainStr();
+	QStringList pp = ret->lsm("");
+	if (pp.isEmpty()) {
+		m_comp->popup()->hide();
+		return;
+	}
+	m_comModel->setList(pp);
+	m_comp->setCompletionPrefix(pref);
+	qInfo() << "complete" << pref;
+	//m_comp->setCompletionPrefix(m_cmdLine->input());
+	m_cmdLine->editor()->complete(m_comp);
+}
+
+QVariant CompModel::data(const QModelIndex &index, int role) const
+{
+	if (role == Qt::DisplayRole) {
+		return data(index, Qt::EditRole);
+	}
+	if (role == Qt::EditRole) {
+		return _rows.at(index.row());
+	}
+	if (role == Qt::DecorationRole) {
+		return QIcon::fromTheme("document-new");
+	}
+	return QVariant();
 }
 
 

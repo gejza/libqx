@@ -26,7 +26,7 @@ public:
 
 	//ObjRef findRef(const QString& n);
 
-	ObjRef rootRef() {return ObjRef(&m_objs);}
+	//ObjRef rootRef() {return ObjRef(&m_objs);}
 private:
 	void runCmd(const QString& cmd, Context* ctx);
 	NamespaceRef m_objs;

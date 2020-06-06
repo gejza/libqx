@@ -26,7 +26,7 @@ ObjRef UnaryRef::child(int index) const
 
 AbstractRef::Flags QObjectRef::flags() const
 {
-	return Flags();
+	return Flags(Flag::Struct);
 }
 
 QVariant QObjectRef::eval(Context *ctx)

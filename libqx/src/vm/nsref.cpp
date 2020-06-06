@@ -1,3 +1,4 @@
+#include "context.h"
 #include "nsref.h"
 
 namespace qx {
@@ -12,17 +13,44 @@ QVariant NamespaceRef::eval(Context *ctx)
 AbstractRef::MemberList NamespaceRef::members() const
 {
 	MemberList ret;
+	for (auto it=props.begin();it != props.end();++it) {
+		ret << Member{Member::Type::Property, it.key()};
+	}
 	for (auto it=objs.begin();it != objs.end();++it) {
 		ret << Member{Member::Type::Child, it.key()};
 	}
 	return ret;
 }
 
+class HelpNsRef : public CallRef
+{
+public:
+	QVariant eval(Context *ctx) override {
+		QTextStream o(ctx->cout());
+		_ns->help(o);
+		return QVariant();
+	}
+	QString displayName() const override {return QStringLiteral("help");}
+	const NamespaceRef* _ns = nullptr;
+protected:
+};
+
 ObjRef NamespaceRef::member(const QString &n) const
 {
+	if (n == "help") {
+		auto* hlp_ns = new HelpNsRef;
+		hlp_ns->_ns = this;
+		return hlp_ns;
+	}
+
 	auto it = objs.find(n);
 	if (it != objs.end()) {
 		return it.value();
+	}
+
+	auto it2 = props.find(n);
+	if (it2 != props.end()) {
+		return it2.value()();
 	}
 	return ErrorRef::create(QString("Ref error: %1 not found").arg(n));
 }
@@ -40,6 +68,12 @@ void NamespaceRef::help(QTextStream &out) const
 	//		}
 	//		out << it->name << it->description << '\n';
 	//	}
+	if (!props.isEmpty()) {
+		out << "Props:" << '\n';
+	}
+	for (auto it=props.begin();it != props.end();++it) {
+		out << it.key() << '\n';
+	}
 	if (!objs.isEmpty()) {
 		out << "Objects:" << '\n';
 	}
@@ -73,9 +107,15 @@ void NamespaceRef::registerRef(const QString &name, const ObjRef &ref)
 	objs.insert(name, ref);
 }
 
+void NamespaceRef::registerProp(const QString &name, NamespaceRef::PropFunc fnc)
+{
+	vmInfo() << "Registering prop" << name;
+	props.insert(name, fnc);
+}
+
 NamespaceRef *NamespaceRef::global()
 {
-	static ObjRefT<NamespaceRef> __ns;
+	static ObjRefT<NamespaceRef> __ns(new NamespaceRef);
 	return __ns.data();
 }
 

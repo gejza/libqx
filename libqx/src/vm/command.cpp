@@ -7,7 +7,7 @@ namespace vm {
 
 QVariant Command::eval(Context *ctx)
 {
-	return execfnc(ctx);
+	return execfnc(QStringList(), ctx);
 }
 
 

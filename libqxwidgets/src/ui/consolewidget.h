@@ -6,6 +6,7 @@
 #include <qx/log.h>
 #include <qx/vm/context.h>
 
+#include <QAbstractItemModel>
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QLineEdit>
@@ -33,6 +34,7 @@ class InputEdit : public QLineEdit
 	using Super = QLineEdit;
 public:
 	explicit InputEdit(QWidget *parent = nullptr);
+	void complete(QCompleter *c);
 };
 
 class CommandLine : public QWidget
@@ -65,7 +67,7 @@ public:
 	{
 		m_inputEdit->setCursorPosition(position);
 	}
-	QWidget *editor() const
+	InputEdit *editor() const
 	{
 		return m_inputEdit;
 	}
@@ -86,6 +88,24 @@ public:
 	explicit ConsoleOutput(QWidget *parent = nullptr);
 	void scrollToBottom();
 	int charactersPerLine() const;
+};
+
+
+class CompModel : public QAbstractListModel
+{
+	Q_OBJECT
+	using Super = QAbstractListModel;
+public:
+	explicit CompModel(QObject *parent = nullptr) : Super(parent) {}
+
+	int rowCount(const QModelIndex &parent = QModelIndex()) const override {Q_UNUSED(parent);return _rows.count();}
+	QVariant data(const QModelIndex &index, int role = Qt::DisplayRole) const override;
+	QStringList _rows;
+	void setList(const QStringList& lst) {
+		beginResetModel();
+		_rows = lst;
+		endResetModel();
+	}
 };
 
 class LIBQXWIDGETS_EXPORT ConsoleWidget : public QWidget, public LogOutput
@@ -117,6 +137,8 @@ protected:
 	void moveHistory(int direction);
 
 	void retranslateUi();
+
+	void onTab();
 private:
 	ConsoleOutput *m_output = nullptr;
 	CommandLine *m_cmdLine = nullptr;
@@ -126,6 +148,8 @@ private:
 	//QPointer<qx::ScriptEngine> m_eng;
 	QString m_cmdOutput;
 	QTextStream m_outStr;
+	QCompleter* m_comp = nullptr;
+	CompModel* m_comModel = nullptr;
 };
 
 } // namespace ui

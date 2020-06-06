@@ -51,6 +51,7 @@ public:
 		Constant = 1 << 0,
 		Callable = 1 << 1,
 		Help = 1 << 2,
+		Struct = 1 << 3,
 	};
 	Q_DECLARE_FLAGS(Flags, Flag)
 

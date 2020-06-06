@@ -130,7 +130,7 @@ void Console::exec(const QString &src)
 {
 	ConsoleContext ccon(this);
 	{
-		vm::Ast sp(vm::Env::instance()->rootRef(), &ccon);
+		vm::Ast sp(vm::NamespaceRef::global(), &ccon);
 		vm::ObjRef ref = sp.parse(src);
 		if (ref.isError()) {
 			ccon.ctx_err(ref.value<vm::ErrorRef>()->error);
@@ -148,7 +148,7 @@ void Console::exec(const QString &src)
 		}
 		QVariant ret = ref->eval(&ccon);
 		if (ret.isValid()) {
-			TermOut(ccon.cout()) << "Ret:" << ret.toString() << '\n';
+			TermOut(ccon.cout()) << "Ret:" << ret.type() << ":" << ret.typeName() << ":" << ret.toString() << '\n';
 
 		}
 	}
@@ -293,7 +293,7 @@ void Console::onTab()
 	m_tabPressed++;
 	ConsoleContext ccon(this);
 	ccon.con = this;
-	vm::Ast ctx(vm::Env::instance()->rootRef(), &ccon);
+	vm::Ast ctx(vm::NamespaceRef::global(), &ccon);
 	vm::ObjRef ret = ctx.parse(m_cmd, true);
 	qInfo() << "Return" << ret->displayName() << ret->dumpAll();
 	QString pref = ctx.remainStr();
