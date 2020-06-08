@@ -31,6 +31,8 @@ public:
 	QString remainStr() const {return _src.mid(_pos);}
 	bool atEnd() const {return _pos >= _src.size();}
 
+	ObjRef getValue() const;
+
 	bool _incomplete = false;
 	bool _skipws = false;
 protected:

@@ -1,6 +1,6 @@
 #include "dbenv.h"
 
-#include "../log.h"
+#include <qx/log.h>
 
 #include <QFileInfo>
 #include <db.h>

@@ -29,15 +29,15 @@ void Stack::doOp(Op op)
 {
 	if (QString("+-*/^").indexOf(op._c->_c) >= 0 && heap.size() >= 2) {
 		auto a = popTwo();
-		vmDebug() << "Process" << a.first << op.str() << a.second;
 		ObjRef oo = MathOpRef::create(op._c->_c, a.first, a.second);
 		oo->_range = op.range;
-		vmDebug() << "Push" << oo;
+		vmDebug() << "Reduce" << a.first << a.second << "to" << oo;
 		heap.push(oo);
 	}
 	else if (op == ',') {
 		if (heap.size() >= 2 && heap.at(heap.size()-2).value<CallRef>()) {
 			ObjRef arg = heap.pop();
+			vmDebug() << "Reduce arg" << arg << "to call" << heap.top();
 			heap.top().value<CallRef>()->add(arg);
 		}
 	}
@@ -142,20 +142,9 @@ ObjRef Ast::unaryExpression()
 	while (_sc == Type::WhiteSpace) {
 		++_sc;
 	}
-	if (_sc == Type::Number) {
-		ObjRef oo = new ValueRef<int>(_sc.str().toInt());
-		//ObjRef oo = VariantRef::create(str().toInt());
-		oo->_range = _sc.range();
-		vmDebug() << "Exp" << oo;
-		//st.heap.push(oo);
-		++_sc;
-		return oo;
-	}
-	if (_sc == Type::String) {
-		ObjRef oo = new ValueRef<QString>(_sc.str());
-		//ObjRef oo = VariantRef::create(str().toInt());
-		oo->_range = _sc.range();
-		vmDebug() << "Exp" << oo;
+	if (_sc == Type::Number || _sc == Type::String) {
+		ObjRef oo = _sc.getValue();
+		vmDebug() << "Shift" << oo;
 		//st.heap.push(oo);
 		++_sc;
 		return oo;
@@ -196,7 +185,7 @@ ObjRef Ast::unaryExpression()
 		return e;
 	}
 	ObjRef val = item(_sc.str());
-	vmDebug() << "Push" << val;
+	vmDebug() << "Shift" << val;
 	++_sc;
 	while (_sc != Type::End && !val.isError()) {
 		if (_sc == Type::Dot) {
@@ -209,7 +198,7 @@ ObjRef Ast::unaryExpression()
 			QString pn = _sc.str();
 			ObjRef ch = val->member(pn);
 			ch->_range = _sc.range();
-			vmDebug() << "Switch" << val << "to" << ch;
+			vmDebug() << "Reduce" << val << "to" << ch;
 			val = ch;
 			++_sc;
 			continue;
@@ -356,7 +345,7 @@ void Ast::pushName(const QString &str)
 //	}
 //	else {
 		ObjRef oo = item(str);
-		vmDebug() << "Push" << oo;
+		vmDebug() << "Shift" << oo;
 		_stack.heap.push(oo);
 		//	}
 }
@@ -375,7 +364,7 @@ void Ast::pushOp(Op op)
 			QString pn = _sc.str();
 			ObjRef ch = p->member(pn);
 			ch->_range = _sc.range();
-			vmDebug() << "Switch" << p << "to" << ch;
+			vmDebug() << "Reduce" << p << "to" << ch;
 			_stack.heap.push(ch);
 			return;
 		}

@@ -20,6 +20,8 @@ isEmpty(PROJECT_TOP_BUILDDIR) {
     PROJECT_TOP_BUILDDIR=$$shadowed($$PWD)/../..
 }
 
+QMAKE_RPATHDIR += ../lib
+
 INCLUDEPATH += $$PWD/../../libqx/include
 DEPENDPATH += $$PWD/../../libqx
 

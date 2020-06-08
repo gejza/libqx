@@ -31,6 +31,4 @@ SOURCES += \
 
 include(ui/ui.pri)
 include(vm/vm.pri)
-with-db {
-include(db/db.pri)
-}
+

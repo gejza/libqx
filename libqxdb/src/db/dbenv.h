@@ -1,7 +1,7 @@
 #ifndef QX_DB_DBENV_H
 #define QX_DB_DBENV_H
 
-#include "../libqx_global.h"
+#include "../libqxdb_global.h"
 
 #include <QObject>
 #include <QScopedPointer>
@@ -20,7 +20,7 @@ class DbEnvPrivate;
 
 class DbCursorPrivate;
 
-class LIBQX_EXPORT DbCursor
+class LIBQXDB_EXPORT DbCursor
 {
 	Q_DECLARE_PRIVATE(DbCursor)
 public:
@@ -32,7 +32,7 @@ private:
 	mutable QSharedPointer<DbCursorPrivate> d_ptr;
 };
 
-class LIBQX_EXPORT DbEnv : public QObject
+class LIBQXDB_EXPORT DbEnv : public QObject
 {
 	Q_OBJECT
 

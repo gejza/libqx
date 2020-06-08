@@ -49,6 +49,21 @@ QString Scanner::str() const
 	return _src.mid(_pos, _end-_pos);
 }
 
+ObjRef Scanner::getValue() const
+{
+	if (type() == Type::Number) {
+		ObjRef oo = new ValueRef<int>(str().toInt());
+		//ObjRef oo = VariantRef::create(str().toInt());
+		oo->_range = range();
+		return oo;
+	}
+	Q_ASSERT(type() == Type::String);
+	ObjRef oo = new ValueRef<QString>(str());
+	//ObjRef oo = VariantRef::create(str().toInt());
+	oo->_range = range();
+	return oo;
+}
+
 Type Scanner::scan()
 {
 	if (atEnd()) {
