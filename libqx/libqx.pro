@@ -23,10 +23,6 @@ win32:DESTDIR = $$PROJECT_TOP_BUILDDIR/bin
 
 include(src/src.pri)
 
-with-db {
-LIBS += -ldb
-}
-
 # Default rules for deployment.
 unix {
     target.path = $${INSTALL_PREFIX}/lib
