@@ -279,10 +279,10 @@ class ObjectRef : public AbstractRef
 {
 	using Super = AbstractRef;
 public:
-	const T* obj = nullptr;
+	T* obj = nullptr;
 	static MemberList ls_obj(const T* v);
 
-	ObjectRef(const T* v) : obj(v) {}
+	ObjectRef(T* v) : obj(v) {}
 	Flags flags() const override {return Flags(Flag::Struct);}
 	//ObjRef child(const QString &n) const override;
 	QVariant eval(Context *ctx) override {
