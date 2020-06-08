@@ -134,12 +134,7 @@ int ConsoleOutput::charactersPerLine() const
 ConsoleWidget::ConsoleWidget(QWidget *parent)
 	: Super(parent), m_outStr(&m_cmdOutput)
 {
-#ifndef QT_NO_STYLE_STYLESHEET
-	//TODO: font for other platforms
-	QString sheet = QString::fromLatin1("font-size: 16px; font-family: \"Source Code Pro\";"
-										"background: black; color: aquamarine");
-	setStyleSheet(sheet);
-#endif
+
 
 	m_output = new ConsoleOutput(this);
 	m_cmdLine = new CommandLine(this);
@@ -167,11 +162,19 @@ ConsoleWidget::ConsoleWidget(QWidget *parent)
 
 	setObjectName(QLatin1String("ConsoleDock"));
 
-	QVBoxLayout *layout = new QVBoxLayout(this);
+	auto* layout = new QVBoxLayout(this);
 	layout->setMargin(0);
 	layout->setSpacing(0);
 
 	m_output->setReadOnly(true);
+
+#ifndef QT_NO_STYLE_STYLESHEET
+	//TODO: font for other platforms
+	QString sheet = QString::fromLatin1("font-size: 16px; font-family: \"Source Code Pro\";"
+										"background: black; color: aquamarine");
+	m_output->setStyleSheet(sheet);
+	m_cmdLine->setStyleSheet(sheet);
+#endif
 
 	/*
 	QFont f("Source Code Pro", 12);

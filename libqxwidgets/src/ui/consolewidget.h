@@ -126,7 +126,6 @@ public:
 	void appendScriptResult(const QString &tempName, const QString &result);
 
 	void logMessage(QtMsgType type, const QMessageLogContext &context, const QString &msg) override;
-
 protected:
 	void changeEvent(QEvent *e) override;
 	bool focusNextPrevChild(bool next) override;
