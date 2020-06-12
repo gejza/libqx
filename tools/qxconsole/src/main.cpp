@@ -10,37 +10,37 @@
 #include <QGraphicsView>
 #include <QScreen>
 
-#include <QGVScene.h>
+//#include <QGVScene.h>
 
 //Q_DECLARE_METATYPE(QScreen)
 
-QGVNode* show(const qx::vm::ObjRef& ref, QGVScene* scene)
-{
-	QGVNode* ret = scene->addNode(ref->displayName());
-	for (int i=0;i < ref->childCount();++i) {
-		QGVNode* chn = show(ref->child(i), scene);
-		scene->addEdge(ret, chn);
-	}
-	return ret;
-}
+//QGVNode* show(const qx::vm::ObjRef& ref, QGVScene* scene)
+//{
+//	QGVNode* ret = scene->addNode(ref->displayName());
+//	for (int i=0;i < ref->childCount();++i) {
+//		QGVNode* chn = show(ref->child(i), scene);
+//		scene->addEdge(ret, chn);
+//	}
+//	return ret;
+//}
 
-void show(const qx::vm::ObjRef& ref)
-{
-	QGVScene* sc = new QGVScene("graph");
-	show(ref, sc);
-	QGraphicsView* view = new QGraphicsView;
-	view->setScene(sc);
+//void show(const qx::vm::ObjRef& ref)
+//{
+////	QGVScene* sc = new QGVScene("graph");
+////	show(ref, sc);
+////	QGraphicsView* view = new QGraphicsView;
+////	view->setScene(sc);
 
-	//Layout scene
-	sc->applyLayout();
+//	//Layout scene
+//	sc->applyLayout();
 
-	//Fit in view
-	view->fitInView(sc->sceneRect(), Qt::KeepAspectRatio);
-	view->setWindowModality(Qt::ApplicationModal);
-	view->show();
-	//QEventLoop eloop;
-	//QObject::connect(view, &QWidget::close)
-}
+//	//Fit in view
+//	view->fitInView(sc->sceneRect(), Qt::KeepAspectRatio);
+//	view->setWindowModality(Qt::ApplicationModal);
+//	view->show();
+//	//QEventLoop eloop;
+//	//QObject::connect(view, &QWidget::close)
+//}
 
 int main(int argc, char *argv[])
 {
