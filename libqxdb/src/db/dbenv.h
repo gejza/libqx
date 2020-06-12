@@ -24,10 +24,15 @@ class LIBQXDB_EXPORT DbCursor
 {
 	Q_DECLARE_PRIVATE(DbCursor)
 public:
+	explicit DbCursor();
 	DbCursor(DbCursorPrivate* priv);
+
+	DbCursor& operator=(DbCursor&& o);
+
 	bool next();
 	QByteArray key() const;
 	QByteArray value() const;
+	void free();
 private:
 	mutable QSharedPointer<DbCursorPrivate> d_ptr;
 };

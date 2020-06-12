@@ -409,15 +409,16 @@ void Console::runCmd()
 		showPrompt();
 		return;
 	}
+	QString cmd = m_cmd;
 	finishPrompt();
-	m_history.append(m_cmd);
-	exec(m_cmd);
+	m_cmd.clear();
+	m_history.append(cmd);
+	exec(cmd);
 	if (m_historyFile) {
-		m_historyFile->write(m_cmd.toUtf8());
+		m_historyFile->write(cmd.toUtf8());
 		m_historyFile->write("\n", 1);
 	}
 	m_historyPos = m_history.size();
-	m_cmd.clear();
 	m_cursorPos = 0;
 	showPrompt();
 }

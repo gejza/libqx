@@ -3,6 +3,7 @@
 
 #include "libqx_global.h"
 
+#include <QCoreApplication>
 #include <QJsonArray>
 #include <QtGlobal>
 #include <functional>
@@ -32,13 +33,16 @@ private:
 
 class LIBQX_EXPORT Utils
 {
+	Q_DECLARE_TR_FUNCTIONS(Utils)
 public:
 	static QString objectName(QObject* obj);
 
 	static QString classNameString(const char* clsname);
 	static QString classNameString(const QMetaObject* mo);
 
-	static QString fileSizeToString(qint64 size);
+	Q_DECL_DEPRECATED static QString fileSizeToString(qint64 size);
+	static QString msecsToString(qint64 t);
+	static QString secsToString(qint64 t);
 
 	static void loadJsonToObject(QObject* o, const QJsonObject& json);
 	static void saveJsonFromObject(QJsonObject& json, const QObject* o);

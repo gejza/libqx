@@ -6,6 +6,7 @@
 #include <QWidget>
 
 class QVBoxLayout;
+class QToolBar;
 
 namespace qx {
 namespace ui {
@@ -17,7 +18,10 @@ class LIBQXWIDGETS_EXPORT Widget2 : public QWidget
 public:
 	explicit Widget2(QWidget *parent = nullptr);
 	void addMessage(const QString& msg, const QIcon& icon);
-private:
+protected:
+	QToolBar* toolBar();
+
+	QToolBar* _tb = nullptr;
 	QVBoxLayout *layout = nullptr;
 	int _infoPos = 0;
 };

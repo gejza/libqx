@@ -8,6 +8,7 @@
 
 Q_LOGGING_CATEGORY(logDb,"qx.db", QtInfoMsg)
 
+#define dbDebug() qCDebug(logDb)
 #define dbInfo() qCInfo(logDb)
 #define dbWarning() qCWarning(logDb)
 #define dbCritical() qCCritical(logDb)
@@ -260,7 +261,7 @@ QByteArray DbEnv::get(int db, const QByteArray &key, bool req)
 void DbEnv::put(int db, const QByteArray &key, const QByteArray &val)
 {
 	Q_D(DbEnv);
-	dbInfo() << "Put" << key << "to " << d->dbName(db) << "with" << val.size();
+	dbDebug() << "Put" << key << "to " << d->dbName(db) << "with" << val.size();
 	QBT k(key), v(val);
 	DB* _db = d->db(db);
 	Q_CHECK_PTR(_db);
@@ -437,9 +438,20 @@ void DbEnv::printStat(int db)
 	_db->stat_print(_db, DB_STAT_ALL);
 }
 
+DbCursor::DbCursor()
+{
+
+}
+
 DbCursor::DbCursor(DbCursorPrivate *priv)
 {
 	d_ptr.reset(priv);
+}
+
+DbCursor &DbCursor::operator=(DbCursor &&o)
+{
+	qSwap(d_ptr, o.d_ptr);
+	return *this;
 }
 
 bool DbCursor::next()
@@ -453,6 +465,7 @@ bool DbCursor::next()
 		dbWarning() << "Cursor return error";
 		d->cp->dbp->err(d->cp->dbp, ret, "Enumerate cursor return error");
 	}
+	d_ptr.clear();
 	return false;
 }
 
@@ -464,6 +477,11 @@ QByteArray DbCursor::key() const
 QByteArray DbCursor::value() const
 {
 	return d_ptr->data;
+}
+
+void DbCursor::free()
+{
+	d_ptr.reset();
 }
 
 } // namespace db

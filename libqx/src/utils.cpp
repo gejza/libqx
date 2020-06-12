@@ -5,6 +5,8 @@
 #include <QString>
 #include <QDebug>
 #include <QMetaProperty>
+#include <QTime>
+#include <QLocale>
 
 namespace qx {
 
@@ -38,13 +40,37 @@ QString Utils::classNameString(const QMetaObject *mo)
 
 QString Utils::fileSizeToString(qint64 size)
 {
-	int unit = 0;
-	const char *units [] = {"B", "kB", "MB", "GB"};
-	while (unit<3 && size>1023) {
-		unit++;
-		size /= 1024;
+	return QLocale().formattedDataSize(size);
+}
+
+QString Utils::msecsToString(qint64 t)
+{
+	if (t < 60000) {
+		return tr("%1s").arg(t / 1000);
 	}
-	return QString("%1 %2").arg(size).arg(units[unit]);
+	QString ret;
+	if (t > (24*60*60*1000)) {
+		ret = tr("%1d ").arg(t / (24*60*60*1000));
+		t = t % (24*60*60*1000);
+	}
+	ret += QTime::fromMSecsSinceStartOfDay(t).toString();
+	return ret;
+	/*
+	t = t / 1000;
+	if (t < 60) {
+	}
+	t = t / 60;
+	if (t < 60) {
+		return QString("%1m").arg(t);
+	}
+	t = t / 60;
+	return QString("%1h").arg(t);
+	*/
+}
+
+QString Utils::secsToString(qint64 t)
+{
+	return msecsToString(t * 1000);
 }
 
 QVariant toTypedVariant(QVariant::Type type, const QJsonValue& jv)

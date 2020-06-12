@@ -1,6 +1,7 @@
 #include "infobar.h"
 #include "widget2.h"
 
+#include <QToolBar>
 #include <QVBoxLayout>
 
 namespace qx {
@@ -11,7 +12,7 @@ Widget2::Widget2(QWidget *parent) : QWidget(parent)
 	layout = new QVBoxLayout(this);
 	layout->setMargin(0);
 	layout->setSpacing(0);
-	layout->addStretch(1);
+	//layout->addStretch(1);
 }
 
 void Widget2::addMessage(const QString &msg, const QIcon &icon)
@@ -20,7 +21,17 @@ void Widget2::addMessage(const QString &msg, const QIcon &icon)
 	InfoBar* ib = new InfoBar(this);
 	ib->setIcon(icon);
 	ib->setText(msg);
-	layout->insertWidget(p, ib);
+	layout->insertWidget(_infoPos+p, ib);
+}
+
+QToolBar *Widget2::toolBar()
+{
+	if (!_tb) {
+		_tb = new QToolBar(this);
+		layout->insertWidget(0, _tb);
+		_infoPos++;
+	}
+	return _tb;
 }
 
 } // namespace ui
