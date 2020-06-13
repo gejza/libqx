@@ -40,7 +40,7 @@ public:
 	static QString classNameString(const char* clsname);
 	static QString classNameString(const QMetaObject* mo);
 
-	Q_DECL_DEPRECATED static QString fileSizeToString(qint64 size);
+	static QString fileSizeToString(qint64 size);
 	static QString msecsToString(qint64 t);
 	static QString secsToString(qint64 t);
 

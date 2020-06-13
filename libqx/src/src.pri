@@ -1,4 +1,5 @@
 HEADERS += \
+    $$PWD/abstractmodel.h \
     $$PWD/cmdline.h \
     $$PWD/console.h \
     $$PWD/htmlformater.h \
@@ -15,6 +16,7 @@ HEADERS += \
     $$PWD/vm.h
 
 SOURCES += \
+    $$PWD/abstractmodel.cpp \
     $$PWD/cmdline.cpp \
     $$PWD/console.cpp \
     $$PWD/htmlformater.cpp \
