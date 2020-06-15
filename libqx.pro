@@ -5,11 +5,16 @@ TEMPLATE = subdirs
 SUBDIRS += \
     libqx \
 	libqxwidgets \
-	libqxdb \
+	libqxext \
+
+!android {
+SUBDIRS += \
+    libqxdb \
 	tests \
-    tools
+	tools
 
 
+}
 
 
 

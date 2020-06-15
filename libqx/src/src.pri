@@ -18,19 +18,25 @@ HEADERS += \
 SOURCES += \
     $$PWD/abstractmodel.cpp \
     $$PWD/cmdline.cpp \
-    $$PWD/console.cpp \
     $$PWD/htmlformater.cpp \
     $$PWD/iostream.cpp \
-    $$PWD/log.cpp \
-    $$PWD/logprivate.cpp \
-    $$PWD/plugin.cpp \
-    $$PWD/pluginmanager.cpp \
     $$PWD/scriptengine.cpp \
     $$PWD/scriptmodule.cpp \
-    $$PWD/stdstream.cpp \
     $$PWD/utils.cpp \
     $$PWD/vm.cpp
 
 include(ui/ui.pri)
 include(vm/vm.pri)
+
+!android {
+SOURCES += \
+    $$PWD/console.cpp \
+	$$PWD/log.cpp \
+	$$PWD/logprivate.cpp \
+	$$PWD/plugin.cpp \
+	$$PWD/pluginmanager.cpp \
+	$$PWD/stdstream.cpp \
+
+
+}
 
