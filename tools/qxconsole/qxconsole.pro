@@ -28,15 +28,12 @@ DEPENDPATH += $$PWD/../../libqx
 INCLUDEPATH += $$PWD/../../libqxwidgets/include
 DEPENDPATH += $$PWD/../../libqxwidgets
 
-INCLUDEPATH += $$PWD/../../QGVCore
-DEPENDPATH += $$PWD/../../QGVCore
-
 DESTDIR = $$PROJECT_TOP_BUILDDIR/bin
 
 unix:LIBDIR = $$PROJECT_TOP_BUILDDIR/lib
 win32:LIBDIR = $$DESTDIR
 
-LIBS += -L$$LIBDIR/ -lqx -lqxwidgets -lQGVCore
+LIBS += -L$$LIBDIR/ -lqxwidgets -lqx
 
 include(src/src.pri)
 

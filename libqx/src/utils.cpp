@@ -73,6 +73,50 @@ QString Utils::secsToString(qint64 t)
 	return msecsToString(t * 1000);
 }
 
+QStringList Utils::parseCsvLine(const QString &line, int lineno)
+{
+	QStringList ret;
+	int pos = 0;
+	while (pos < line.size()) {
+		if (line.at(pos).isSpace()) {
+			pos++;
+			continue;
+		}
+		if (line.at(pos) == '\"') {
+			int end = line.indexOf('\"', pos+1);
+			if (end < 0) {
+				qWarning() << "Unterminated string at" << lineno << pos;
+				return ret;
+			}
+			ret << line.mid(pos+1, end-pos-1);
+			pos = end+1;
+		}
+		else {
+			int end = line.indexOf(',', pos);
+			ret << line.mid(pos, end-pos).trimmed();
+			if (end >= 0) {
+				pos = end;
+			}
+			else {
+				return ret;
+			}
+		}
+		while (pos < line.size() && line.at(pos).isSpace()) {
+			pos++;
+		}
+		if (pos == line.size()) {
+			return ret;
+		}
+		int end = line.indexOf(',', pos);
+		if (end < 0) {
+			qWarning() << "Parse error at" << lineno << pos;
+			return ret;
+		}
+		pos = end+1;
+	}
+	return ret;
+}
+
 QVariant toTypedVariant(QVariant::Type type, const QJsonValue& jv)
 {
 	switch (type) {

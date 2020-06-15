@@ -6,6 +6,7 @@
 #include <qx/vm/context.h>
 #include <qx/vm/ast.h>
 #include <qx/vm/env.h>
+#include <qx/utils.h>
 
 class Test2 : public QObject
 {
@@ -57,6 +58,8 @@ private slots:
 	void test_complete();
 	void test_help();
 	void test_types();
+
+	void test_utils_parsecsvline();
 };
 
 TestQx::TestQx() : ccon(nullptr)
@@ -173,7 +176,18 @@ void TestQx::test_types()
 
 }
 
+void TestQx::test_utils_parsecsvline()
+{
+	QCOMPARE(qx::Utils::parseCsvLine(" 1 , 1 ", 0), QStringList({"1","1"}));
+	QCOMPARE(qx::Utils::parseCsvLine(" \"aaa\"  ", 0), QStringList({"aaa"}));
+	// empty
+	QCOMPARE(qx::Utils::parseCsvLine("1,,", 0), QStringList({"1","",""}));
 
+	QCOMPARE(qx::Utils::parseCsvLine(" 23 , tt tt, \"str , with \", a", 0),  QStringList({"23","tt tt", "str , with ", "a"}));
+
+	//QTest::ignoreMessage(QtWarningMsg, QRegularExpression(".*"));
+	QCOMPARE(qx::Utils::parseCsvLine(" a , \" ", 0), QStringList({"a"}));
+}
 
 QString Test::aaa(int aa, int bb)
 {
