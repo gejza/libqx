@@ -27,6 +27,7 @@ SOURCES += \
 
 include(ui/ui.pri)
 include(vm/vm.pri)
+include(meta/meta.pri)
 
 !android {
 SOURCES += \

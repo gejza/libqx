@@ -24,6 +24,21 @@
 //	return ret;
 //}
 
+struct AA
+{
+	AA(int n) {
+		nn = n;
+		printf("init %d\n", n);
+	}
+	~AA() {
+		printf("init %d\n", nn);
+	}
+	int nn;
+};
+
+static AA a(2000);
+static AA b(101);
+
 //void show(const qx::vm::ObjRef& ref)
 //{
 ////	QGVScene* sc = new QGVScene("graph");
@@ -52,6 +67,7 @@ int main(int argc, char *argv[])
 	QCoreApplication::setApplicationName("qxconsole");
 	QCoreApplication::setApplicationVersion("0.1.0");
 
+	QMetaProperty
 	//parser.setApplicationDescription("Description: This is example of console application");
 
 	qx::Log::addOptions(parser);

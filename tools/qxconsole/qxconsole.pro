@@ -14,8 +14,6 @@ DEFINES += QT_DEPRECATED_WARNINGS
 # You can also select to disable deprecated APIs only up to a certain version of Qt.
 #DEFINES += QT_DISABLE_DEPRECATED_BEFORE=0x060000    # disables all the APIs deprecated before Qt 6.0.0
 
-QMAKE_CXXFLAGS += -Werror
-
 isEmpty(PROJECT_TOP_BUILDDIR) {
     PROJECT_TOP_BUILDDIR=$$shadowed($$PWD)/../..
 }
@@ -37,7 +35,34 @@ LIBS += -L$$LIBDIR/ -lqxwidgets -lqx
 
 include(src/src.pri)
 
+
+
 # Default rules for deployment.
 qnx: target.path = /tmp/$${TARGET}/bin
 else: unix:!android: target.path = /opt/$${TARGET}/bin
 !isEmpty(target.path): INSTALLS += target
+
+#mytarget.target = .buildfile
+#mytarget.commands = touch $$mytarget.target
+#mytarget.depends = mytarget2
+
+#mytarget2.commands = @echo Building $$mytarget.target
+#QMAKE_EXTRA_TARGETS += mytarget mytarget2
+
+#PRE_TARGETDEPS += .buildfile
+
+#M4_OPT = -s
+
+new_moc.output  = mc_${QMAKE_FILE_BASE}.cpp
+new_moc.commands = m4 ${M$_OPT} cpp.m4 ${QMAKE_FILE_NAME} > ${QMAKE_FILE_OUT}
+#new_moc.depend_command = g++ -E -M ${QMAKE_FILE_NAME} | sed "s,^.*: ,,"
+new_moc.input = MC_SOURCES
+new_moc.depends = cpp.m4
+new_moc.variable_out = GENERATED_SOURCES
+new_moc.dependency_type = TYPE_C
+new_moc.CONFIG += no_link
+QMAKE_EXTRA_COMPILERS += new_moc
+
+DISTFILES += \
+    cpp.m4
+

@@ -14,13 +14,13 @@ MainWindow::MainWindow(QWidget *parent)
 	qx::Log::registerOutput(c);
 	setCentralWidget(c);
 
+	QT_INIT_METAOBJECT
+	QMetaObject mo;
 //	auto* m_ctrl = new qx::ObjectPropertyBrowser(this);
 //	dockIt2(m_ctrl, Qt::RightDockWidgetArea);
 //	m_ctrl->setObject(c);
 
 }
 
-MainWindow::~MainWindow()
-{
-}
+
 
