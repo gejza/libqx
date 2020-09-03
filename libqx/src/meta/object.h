@@ -1,19 +1,19 @@
 #ifndef QX_META_OBJECT_H
 #define QX_META_OBJECT_H
 
-#include <QtCore/qglobal.h>
+#include "../libqx_global.h"
 
 namespace qx {
 namespace meta {
 
 class PropertyData;
 
-class Property
+class LIBQX_EXPORT Property
 {
 public:
-	Property(PropertyData* d);
+	Property(const PropertyData* d);
 
-	PropertyData* _d = nullptr;
+	const PropertyData* _d = nullptr;
 };
 
 } // namespace meta

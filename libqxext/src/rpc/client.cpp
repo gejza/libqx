@@ -21,7 +21,7 @@ void Client::sendNext()
 void Client::onConnected()
 {
 		qInfo() << "WebSocket connected";
-		emit msg("connected");
+		//emit msg("connected");
 	connect(&m_webSocket, &QWebSocket::textMessageReceived,
 			this, &Client::onTextMessageReceived);
 	//m_webSocket.sendTextMessage(QStringLiteral("Hello, world!"));

@@ -33,6 +33,8 @@ win32:LIBDIR = $$DESTDIR
 
 LIBS += -L$$LIBDIR/ -lqxwidgets -lqx
 
+include(../../m4/m4.pri)
+
 include(src/src.pri)
 
 

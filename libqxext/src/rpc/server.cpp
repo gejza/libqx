@@ -38,7 +38,6 @@ void Server::onNewConnection()
 
 void Server::processTextMessage(QString message)
 {
-	emit methodNext();
 	QWebSocket *pClient = qobject_cast<QWebSocket *>(sender());
 	qInfo() << "Message received:" << message;
 	if (pClient) {
@@ -62,6 +61,13 @@ void Server::socketDisconnected()
 	if (pClient) {
 		m_clients.removeAll(pClient);
 		pClient->deleteLater();
+	}
+}
+
+void Server::sendAll(QString message)
+{
+	for (auto it=m_clients.begin(); it != m_clients.end();++it) {
+		(*it)->sendTextMessage(message);
 	}
 }
 

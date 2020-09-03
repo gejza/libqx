@@ -7,4 +7,4 @@ SOURCES += \
 
 FORMS +=
 
-MC_SOURCES += $$PWD/test.mc
+#MC_SOURCES += $$PWD/test.mc

@@ -7,6 +7,7 @@ namespace meta {
 struct PropertyData
 {
 	const char* name;
+	int type = 0;
 };
 
 } // namespace meta

@@ -23,9 +23,3 @@ QX_PROPERTY(url)
 	nullptr
 } };*/
 
-
-MainWindow::~MainWindow()
-{
-
-	//chyba;
-}
