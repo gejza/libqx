@@ -2,6 +2,7 @@ HEADERS += \
     $$PWD/abstractmodel.h \
     $$PWD/cmdline.h \
     $$PWD/console.h \
+    $$PWD/dobject.h \
     $$PWD/htmlformater.h \
     $$PWD/iostream.h \
     $$PWD/libqx_global.h \
@@ -18,6 +19,7 @@ HEADERS += \
 SOURCES += \
     $$PWD/abstractmodel.cpp \
     $$PWD/cmdline.cpp \
+    $$PWD/dobject.cpp \
     $$PWD/htmlformater.cpp \
     $$PWD/iostream.cpp \
     $$PWD/scriptengine.cpp \
