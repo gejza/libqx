@@ -6,7 +6,111 @@
 #include <QCommandLineParser>
 
 namespace qx {
+namespace cl {
 
+}
+
+class LIBQX_EXPORT CmdLineOption
+{
+public:
+	Q_DISABLE_COPY(CmdLineOption)
+
+	CmdLineOption() {}
+	virtual ~CmdLineOption() = default;
+
+	virtual void parsed() {}
+	virtual void setValue(const QString& value);
+
+	CmdLineOption& setName(const QString& name) {_name = name; return *this;}
+	CmdLineOption& setShortName(QChar c) {_shortName = c;return *this;}
+	CmdLineOption& setDescription(const QString &description) {_description=description;return *this;}
+
+	CmdLineOption& setValueName(const QString &name) {_valueName = name; return *this;}
+	QString valueName() const {return _valueName;}
+
+	QString description() const {return _description;}
+	bool isHiddenFromHelp() const {return false;}
+	QStringList names() const;
+
+	bool isReqValue() const {return !_valueName.isEmpty();}
+	bool isNoValue() const {return !isReqValue();}
+private:
+	QString _name;
+	QChar _shortName = 0;
+	//! The documentation name for the value, if one is expected
+	//! Example: "-o <file>" means valueName == "file"
+	QString _valueName;
+	//! The description used for this option.
+	QString _description;
+};
+
+class CmdLineOptionSwitch : public CmdLineOption
+{
+public:
+	CmdLineOptionSwitch(bool* ref) : m_ref(ref) {}
+	void parsed() Q_DECL_OVERRIDE;
+private:
+	bool* m_ref = nullptr;
+};
+
+class CmdLineOptionCount : public CmdLineOption
+{
+public:
+	CmdLineOptionCount& bind(int* ref) { m_ref = ref;return *this;}
+	//int count() const {return d ? d->_parsed : 0;}
+	void parsed() Q_DECL_OVERRIDE;
+private:
+	int* m_ref = nullptr;
+};
+
+class CmdLineOptionValue : public CmdLineOption
+{
+public:
+
+};
+
+class LIBQX_EXPORT CmdLineArgument
+{
+public:
+	Q_DISABLE_COPY(CmdLineArgument)
+	CmdLineArgument() = default;
+	virtual ~CmdLineArgument() = default;
+
+	QString name;
+	QString description;
+	QString syntax;
+};
+
+// options group
+class LIBQX_EXPORT CmdLineDescription
+{
+	Q_DECLARE_TR_FUNCTIONS(CmdLineDescription)
+public:
+	CmdLineDescription();
+	void addOption(CmdLineOption* opt);
+	CmdLineOption& addOption(const QString& name, bool* ref);
+	CmdLineOptionCount& addCountOption(const QString& name, int* ref);
+
+	CmdLineArgument& addArgument(const QString& name, QString* str);
+protected:
+	QList<CmdLineOption*> m_opts;
+	QList<CmdLineArgument*> m_args;
+	bool _help_opt = false;
+};
+
+class LIBQX_EXPORT CmdLineCommand : public CmdLineDescription
+{
+public:
+	Q_DISABLE_COPY(CmdLineCommand)
+	CmdLineCommand() {}
+	virtual ~CmdLineCommand() = default;
+
+	QString name;
+	QString description;
+};
+
+
+/*
 class LIBQX_EXPORT CmdLineOptionData
 {
 public:
@@ -18,23 +122,8 @@ public:
 	Q_DECLARE_FLAGS(Flags, Flag)
 
 	explicit CmdLineOptionData(const QString &name);
-//    explicit QCommandLineOption(const QString &name);
-//    explicit QCommandLineOption(const QStringList &names);
-//    /*implicit*/ QCommandLineOption(const QString &name, const QString &description,
-//                                const QString &valueName = QString(),
-//                                const QString &defaultValue = QString());
-//    /*implicit*/ QCommandLineOption(const QStringList &names, const QString &description,
-//                                const QString &valueName = QString(),
-//                                const QString &defaultValue = QString());
-//    QCommandLineOption(const QCommandLineOption &other);
 
 	virtual ~CmdLineOptionData();
-
-//    QCommandLineOption &operator=(const QCommandLineOption &other);
-//    QCommandLineOption &operator=(QCommandLineOption &&other) noexcept { swap(other); return *this; }
-
-//    void swap(QCommandLineOption &other) noexcept
-//    { qSwap(d, other.d); }
 
 	QStringList names() const;
 
@@ -72,47 +161,66 @@ public:
 	QString _value;
 	Flags _flags;
 };
+*/
 
-class CmdLineOption
+/*
+class CmdLineOption2
 {
 public:
-	CmdLineOption() {}
-	CmdLineOption(CmdLineOptionData* ref) {
+	CmdLineOption2() {}
+	CmdLineOption2(CmdLineOptionData* ref) {
 		d = ref;
 		if (d) d->ref.ref();
 	}
-	inline CmdLineOption(CmdLineOption &o) : d(o.d) { if (d) d->ref.ref(); }
-	~CmdLineOption() {
+	inline CmdLineOption2(CmdLineOption2 &o) : d(o.d) { if (d) d->ref.ref(); }
+	~CmdLineOption2() {
 		 if (d) d->detach();
 	}
 
-	inline CmdLineOption & operator=(const CmdLineOption &o);
+	inline CmdLineOption2 & operator=(const CmdLineOption2 &o);
 	//inline CmdLineOption &operator=(AbstractRef *o);
-	inline CmdLineOption(CmdLineOption &&o) noexcept : d(o.d) { o.d = nullptr; }
-	inline CmdLineOption &operator=(CmdLineOption &&other) noexcept;
+	inline CmdLineOption2(CmdLineOption2 &&o) noexcept : d(o.d) { o.d = nullptr; }
+	inline CmdLineOption2 &operator=(CmdLineOption2 &&other) noexcept;
 
-	CmdLineOption& addShortName(QChar c) {d->_shortNames.append(c);return *this;}
-	CmdLineOption& setDescription(const QString &description) {d->_description=description;return *this;}
+	CmdLineOption2& addShortName(QChar c) {d->_shortNames.append(c);return *this;}
+	CmdLineOption2& setDescription(const QString &description) {d->_description=description;return *this;}
 	QString description() const {return d->_description;}
 	int count() const {return d ? d->_parsed : 0;}
 
-	CmdLineOption& setDefaultValue(const QString &defaultValue) {d->_value=defaultValue;return *this;}
+	CmdLineOption2& setDefaultValue(const QString &defaultValue) {d->_value=defaultValue;return *this;}
 	QString value() const {return d ? d->_value : QString();}
 private:
 	CmdLineOptionData* d = nullptr;
 };
 
-inline CmdLineOption &CmdLineOption::operator=(CmdLineOption &&other) noexcept
+inline CmdLineOption2 &CmdLineOption2::operator=(CmdLineOption2 &&other) noexcept
 {
 	if (d) d->detach();
 	d = std::move(other.d);
 	return *this;
 }
 
+*/
+
 // cmd line
 // app [options] command [options]
 
-class LIBQX_EXPORT CmdLine // : public
+class CmdLine;
+
+/** Class which provides convenient creation syntax to option_description.
+ */
+class LIBQX_EXPORT CmdLineOptionsInit {
+public:
+	CmdLineOptionsInit(CmdLine* owner) {_owner = owner;}
+
+	CmdLineOptionsInit& operator()(const char* name, const char* description);
+	CmdLineOptionsInit& operator()(const char* name, char short_name, const char* description);
+	CmdLineOptionsInit& operator()(const char* name, char short_name, int* ref, const char* description);
+private:
+	CmdLine* _owner;
+};
+
+class LIBQX_EXPORT CmdLine : public CmdLineDescription
 {
 	Q_DECLARE_TR_FUNCTIONS(CmdLine)
 public:
@@ -121,32 +229,38 @@ public:
 	void setApplicationDescription(const QString &description) {_desc=description;}
 	QString applicationDescription() const {return _desc;}
 
+
+	CmdLineOptionValue& addValueOpton();
+	CmdLineArgument& addArgument();
+	CmdLineCommand& addCommand();
+	void addCommand(CmdLineCommand* cmd);
+
+	CmdLineOptionsInit addOptions() {return CmdLineOptionsInit(this);};
+
 	int process(const QStringList &arguments);
 	int process();
 
 	bool parse2(const QStringList &arguments);
 	QString errorText() const;
 
-	CmdLineOptionData* findOption(const QString& name);
+	CmdLineOption* findOption(const QString& name);
 
-	//bool parseOptionValue(const QString &optionName, const QString &argument,
-	//						 QStringList::const_iterator *argumentIterator,
-	//						 QStringList::const_iterator argsEnd);
-
-	CmdLineOption addOption(const QString& name);
-	CmdLineOption addValueOption(const QString& name);
+	//CmdLineOption2 addOption(const QString& name);
+	//CmdLineOption2 addValueOption(const QString& name);
 
 	void showVersion();
 	void showHelp();
 	QString helpText() const;
 
-	QVector<CmdLineOptionData*> _opts;
+	QList<CmdLineCommand*> m_cmds;
+	//QVector<CmdLineOptionData*> _opts;
+
 	void clearOpts();
-	CmdLineOption _version_opt;
-	CmdLineOption _help_opt;
+	bool _version_opt = false;
 
 	//QCommandLineParser parser;
 	QString _desc;
+
 
 	//! Error text set when parse() returns false
 	 QString _errorText;
@@ -182,6 +296,11 @@ public:
 	 bool builtinHelpOption;
 	 //! True if parse() needs to be called
 	 bool needsParsing;
+};
+
+class LIBQX_EXPORT CmdLineC : public CmdLine
+{
+public:
 };
 
 } // namespace qx

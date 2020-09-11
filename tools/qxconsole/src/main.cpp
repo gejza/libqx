@@ -55,7 +55,8 @@ int main(int argc, char *argv[])
 	//parser.setApplicationDescription("Description: This is example of console application");
 
 	qx::Log::addOptions(parser);
-	auto uiopt = parser.addOption("ui");
+	bool uiopt = false;
+	parser.addOption("ui", &uiopt);
 
 	QApplication a(argc, argv);
 	qRegisterMetaType<QScreen*>();
@@ -74,7 +75,7 @@ int main(int argc, char *argv[])
 	qx::vm::NamespaceRef::global()->registerObject("con", &c);
 	MainWindow* w = nullptr;
 	if (parser.positionalArgumentList.isEmpty()) {
-		if (uiopt.count()) {
+		if (uiopt) {
 			w = new MainWindow();
 			w->show();
 		}

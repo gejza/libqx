@@ -23,7 +23,8 @@ public:
 	void processBinaryMessage(QByteArray message);
 	void socketDisconnected();
 
-	Q_SIGNAL void methodNext();
+	void sendAll(QString message);
+
 private:
 	QWebSocketServer *m_pWebSocketServer;
 	QList<QWebSocket *> m_clients;

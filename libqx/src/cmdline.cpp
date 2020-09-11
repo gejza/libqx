@@ -6,12 +6,66 @@
 
 namespace qx {
 
+void CmdLineOption::setValue(const QString &value)
+{
+
+}
+
+QStringList CmdLineOption::names() const
+{
+	QStringList ret;
+	ret << _name;
+	if (!_shortName.isNull()) {
+		ret << QString(_shortName);
+	}
+	return ret;
+}
+
+CmdLineDescription::CmdLineDescription()
+{
+	addOption(qsl("help"), &_help_opt).setName("help").setShortName('h').setDescription(tr("Displays help on commandline options."));
+
+}
+
+void CmdLineDescription::addOption(CmdLineOption *opt)
+{
+	m_opts << opt;
+}
+
+CmdLineOption &CmdLineDescription::addOption(const QString &name, bool *ref)
+{
+	auto* o = new CmdLineOptionSwitch(ref);
+	o->setName(name);
+	addOption(o);
+	return *o;
+}
+
+CmdLineOptionCount &CmdLineDescription::addCountOption(const QString &name, int *ref)
+{
+	auto* o = new CmdLineOptionCount();
+	o->setName(name);
+	o->bind(ref);
+	addOption(o);
+	return *o;
+}
+
+CmdLineArgument &CmdLineDescription::addArgument(const QString &name, QString *str)
+{
+	auto* a = new CmdLineArgument();
+	a->name = name;
+	m_args << a;
+	return *a;
+}
+
 CmdLine::CmdLine()
 {
-	_version_opt = addOption(qsl("version"));
+	addOption(qsl("version"), &_version_opt).setShortName('V').setDescription(tr("Displays version information."));
+	/*_version_opt = addOption(qsl("version"));
 	_version_opt.setDescription(tr("Displays version information.")).addShortName('V');
 	_help_opt = addOption(qsl("help"));
 	_help_opt.setDescription(tr("Displays help on commandline options.")).addShortName('h');
+	*/
+
 //	addHelpOption();
 //	addVersionOption();
 
@@ -34,6 +88,11 @@ CmdLine::CmdLine()
 CmdLine::~CmdLine()
 {
 	clearOpts();
+}
+
+void CmdLine::addCommand(CmdLineCommand *cmd)
+{
+	m_cmds << cmd;
 }
 
 enum MessageType { UsageMessage, ErrorMessage };
@@ -70,12 +129,12 @@ int CmdLine::process(const QStringList &arguments)
 		//qt_call_post_routines();
 		return EXIT_FAILURE;
 	}
-	if (_version_opt.count() > 0) {
+	if (_version_opt) {
 		showVersion();
 		//TODO
 		return EXIT_FAILURE;
 	}
-	if (_help_opt.count() > 0) {
+	if (_help_opt > 0) {
 		showHelp();
 		return EXIT_FAILURE;
 	}
@@ -122,7 +181,8 @@ int CmdLine::process()
 //	return true;
 //}
 
-CmdLineOption CmdLine::addOption(const QString &name)
+/*
+CmdLineOption2 CmdLine::addOption(const QString &name)
 {
 	CmdLineOptionData* o = new CmdLineOptionData(name);
 	o->ref.ref();
@@ -130,13 +190,14 @@ CmdLineOption CmdLine::addOption(const QString &name)
 	return o;
 }
 
-CmdLineOption CmdLine::addValueOption(const QString &name)
+CmdLineOption2 CmdLine::addValueOption(const QString &name)
 {
 	CmdLineOptionData* o = new CmdLineOptionData(name);
 	o->ref.ref();
 	_opts.append(o);
 	return o;
 }
+*/
 
 void CmdLine::showVersion()
 {
@@ -209,7 +270,7 @@ QString CmdLine::helpText() const
 	//QList<QCommandLineOption> options = commandLineOptionList;
 	//if (include_qt)
 	//    QCoreApplication::instance()->d_func()->addQtOptions(&options);
-	if (!_opts.isEmpty())
+	if (!m_opts.isEmpty())
 		usage += QLatin1Char(' ') + tr("[options]");
 	for (const PositionalArgumentDefinition &arg : positionalArgumentDefinitions)
 		usage += QLatin1Char(' ') + arg.syntax;
@@ -217,13 +278,13 @@ QString CmdLine::helpText() const
 	if (!_desc.isEmpty())
 	   text += _desc + nl;
 	text += nl;
-	if (!_opts.isEmpty())
+	if (!m_opts.isEmpty())
 		text += tr("Options:") + nl;
 	QStringList optionNameList;
-	optionNameList.reserve(_opts.size());
+	optionNameList.reserve(m_opts.size());
 	int longestOptionNameString = 0;
-	for (const CmdLineOptionData* option : qAsConst(_opts)) {
-		if (option->flags() & QCommandLineOption::HiddenFromHelp)
+	for (const CmdLineOption* option : qAsConst(m_opts)) {
+		if (option->isHiddenFromHelp())
 			continue;
 		const QStringList optionNames = option->names();
 		QString optionNamesString;
@@ -241,28 +302,37 @@ QString CmdLine::helpText() const
 	}
 	++longestOptionNameString;
 	auto optionNameIterator = optionNameList.cbegin();
-	for (const CmdLineOptionData* option : qAsConst(_opts)) {
-		if (option->flags() & QCommandLineOption::HiddenFromHelp)
+	for (const CmdLineOption* option : qAsConst(m_opts)) {
+		if (option->isHiddenFromHelp())
 			continue;
-		text += wrapText(*optionNameIterator, longestOptionNameString, option->_description);
+		text += wrapText(*optionNameIterator, longestOptionNameString, option->description());
 		++optionNameIterator;
 	}
 	if (!positionalArgumentDefinitions.isEmpty()) {
-		if (!_opts.isEmpty())
+		if (!m_opts.isEmpty())
 			text += nl;
 		text += tr("Arguments:") + nl;
 		for (const PositionalArgumentDefinition &arg : positionalArgumentDefinitions)
 			text += wrapText(arg.name, longestOptionNameString, arg.description);
+	}
+
+	if (!m_cmds.isEmpty()) {
+		if (!m_opts.isEmpty())
+			text += nl;
+		text += tr("Commands:") + nl;
+		for (const auto* cmd : m_cmds) {
+			text += wrapText(cmd->name, longestOptionNameString, cmd->description);
+		}
 	}
 	return text;
 }
 
 void CmdLine::clearOpts()
 {
-	for (auto* o : _opts) {
-		o->detach();
+	for (auto* o : m_opts) {
+		delete o;
 	}
-	_opts.clear();
+	m_opts.clear();
 }
 
 bool CmdLine::parse2(const QStringList &args)
@@ -282,10 +352,10 @@ bool CmdLine::parse2(const QStringList &args)
 			if (argument.length() > 2) {
 				int assign_pos = argument.indexOf('=', 2);
 				QString optionName = argument.mid(2, assign_pos >= 0 ? assign_pos-2 : -1);
-				CmdLineOptionData *opt = findOption(optionName);
+				CmdLineOption *opt = findOption(optionName);
 				if (opt) {
 					//TODO append
-					opt->_parsed++;
+					opt->parsed();
 					if (assign_pos != -1 && opt->isNoValue()) {
 						_errorText = tr("Unexpected value after '%1'.").arg(argument.left(assign_pos));
 						return false;
@@ -295,7 +365,7 @@ bool CmdLine::parse2(const QStringList &args)
 						return false;
 					}
 					else {
-						opt->_value = argument.mid(assign_pos+1);
+						opt->setValue(argument.mid(assign_pos+1));
 					}
 				}
 				else {
@@ -314,10 +384,10 @@ bool CmdLine::parse2(const QStringList &args)
 			}
 			for (int pos = 1 ; pos < argument.size(); ++pos) {
 				QString optionName = argument.mid(pos, 1);
-				CmdLineOptionData *opt = findOption(optionName);
+				CmdLineOption *opt = findOption(optionName);
 				if (opt) {
 					//TODO append
-					opt->_parsed++;
+					opt->parsed();
 				}
 				else {
 					unknownOptionNames << optionName;
@@ -347,9 +417,9 @@ QString CmdLine::errorText() const
 	return QString();
 }
 
-CmdLineOptionData *CmdLine::findOption(const QString &name)
+CmdLineOption *CmdLine::findOption(const QString &name)
 {
-	for (auto it=_opts.begin();it != _opts.end();++it) {
+	for (auto it=m_opts.begin();it != m_opts.end();++it) {
 		if ((*it)->names().contains(name)) {
 			return *it;
 		}
@@ -357,31 +427,25 @@ CmdLineOptionData *CmdLine::findOption(const QString &name)
 	return nullptr;
 }
 
-CmdLineOptionData::CmdLineOptionData(const QString &name)
+CmdLineOptionsInit &CmdLineOptionsInit::operator()(const char *name, char short_name, int *ref, const char *description)
 {
-	_name = name;
+	_owner->addCountOption(name, ref).setShortName(short_name).setDescription(description);
+	return *this;
 }
 
-CmdLineOptionData::~CmdLineOptionData()
+void CmdLineOptionCount::parsed()
 {
-	//qInfo() << "Delete" << _name;
-}
-
-QStringList CmdLineOptionData::names() const
-{
-	QStringList ret;
-	ret << _name;
-	for (int i=0;i < _shortNames.count();++i) {
-		ret << _shortNames.mid(i, 1);
-	}
-	return ret;
-}
-
-void CmdLineOptionData::detach()
-{
-	if (!ref.deref()) {
-		delete this;
+	if (m_ref) {
+		(*m_ref)++;
 	}
 }
+
+void CmdLineOptionSwitch::parsed()
+{
+	Q_ASSERT(m_ref != nullptr);
+	*m_ref = !*m_ref;
+}
+
+
 
 } // namespace qx

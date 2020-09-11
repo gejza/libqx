@@ -24,23 +24,6 @@ Log::Log()
 
 QLoggingCategory::CategoryFilter oldCategoryFilter;
 
-/*int toprior(QtMsgType type)
-{
-	switch (type) {
-	case QtInfoMsg: return 1;
-	case QtWarningMsg: return 2;
-	case QtCriticalMsg: return 3;
-	case QtFatalMsg: return 4;
-	default:
-		 return 0;
-	};
-}
-
-QtMsgType isless(QtMsgType t1, QtMsgType t2)
-{
-	return toprior(t1) < toprior(t2) ? t2 : t1;
-}*/
-
 void category_filter(QLoggingCategory *category)
 {
 	__log->filter(category);
@@ -195,7 +178,8 @@ void Log::addOptions(CmdLine &parser)
 {
 	//QCommandLineOption verbose_option("b", QCoreApplication::translate("log", "Show verbose"));
 	//parser.addOption(verbose_option);
-	parser.addOption("verbose").setDescription(QCoreApplication::translate("log", "Show verbose"));
+	int nverb = 0;
+	parser.addCountOption("verbose", &nverb).setShortName('v').setDescription(QCoreApplication::translate("log", "Verbose level"));
 }
 
 void myMessageOutput(QtMsgType type, const QMessageLogContext &context, const QString &msg)
