@@ -12,8 +12,8 @@ isEmpty(PROJECT_TOP_BUILDDIR) {
     PROJECT_TOP_BUILDDIR=$$shadowed($$PWD)/../..
 }
 
-QMAKE_CXXFLAGS += --coverage
-QMAKE_LFLAGS += --coverage
+#QMAKE_CXXFLAGS += --coverage
+#QMAKE_LFLAGS += --coverage
 
 QMAKE_RPATHDIR += ../lib
 INCLUDEPATH += $$PWD/../../libqx/include
