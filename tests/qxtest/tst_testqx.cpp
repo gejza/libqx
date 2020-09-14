@@ -63,8 +63,11 @@ void TestQx::test_arg_parser()
 	parser.setApplicationDescription("Qx Console");
 	int nverb = 0;
 	parser.addCountOption("verbose", &nverb).setShortName('v').setDescription("Verbose Level");
-	QCOMPARE(parser.process(QString("test -vvv").split(' ')), 0);
+	QString db_opt = "emb5";
+	parser.addValueOption("db", &db_opt).setValueName("dir").setShortName('d');
+	QCOMPARE(parser.process(QString("test -vvv --db=data2.aaa").split(' ')), 0);
 	QCOMPARE(nverb, 3);
+	QCOMPARE(db_opt, "data2.aaa");
 }
 
 void TestQx::test_arg_parser2()
@@ -83,7 +86,13 @@ void TestQx::test_arg_parser2()
 
 void TestQx::test_arg_command()
 {
+	qx::CmdLineC parser;
+	auto* cmd = new qx::CmdLineCommand();
+	cmd->name = "info";
+	parser.addCommand(cmd);
 
+	//auto verb = parser.addOption("verbose").addShortName('v').setDescription("Verbose Level");
+	QCOMPARE(parser.process(QString("test -ddd info").split(' ')), cmd);
 }
 
 QTEST_GUILESS_MAIN(TestQx)

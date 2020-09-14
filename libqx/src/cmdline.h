@@ -66,7 +66,10 @@ private:
 class CmdLineOptionValue : public CmdLineOption
 {
 public:
-
+	CmdLineOptionValue(QString* ref) : m_ref(ref) {}
+	void setValue(const QString& value) Q_DECL_OVERRIDE;
+private:
+	QString* m_ref = nullptr;
 };
 
 class LIBQX_EXPORT CmdLineArgument
@@ -90,8 +93,13 @@ public:
 	void addOption(CmdLineOption* opt);
 	CmdLineOption& addOption(const QString& name, bool* ref);
 	CmdLineOptionCount& addCountOption(const QString& name, int* ref);
+	CmdLineOptionValue& addValueOption(const QString& name, QString* str);
 
 	CmdLineArgument& addArgument(const QString& name, QString* str);
+
+	CmdLineOption* findOption(const QString& name);
+
+	QStringList::const_iterator processArgs(QStringList::const_iterator fst, QStringList::const_iterator lst);
 protected:
 	QList<CmdLineOption*> m_opts;
 	QList<CmdLineArgument*> m_args;
@@ -230,7 +238,6 @@ public:
 	QString applicationDescription() const {return _desc;}
 
 
-	CmdLineOptionValue& addValueOpton();
 	CmdLineArgument& addArgument();
 	CmdLineCommand& addCommand();
 	void addCommand(CmdLineCommand* cmd);
@@ -243,7 +250,7 @@ public:
 	bool parse2(const QStringList &arguments);
 	QString errorText() const;
 
-	CmdLineOption* findOption(const QString& name);
+
 
 	//CmdLineOption2 addOption(const QString& name);
 	//CmdLineOption2 addValueOption(const QString& name);
@@ -300,7 +307,11 @@ public:
 
 class LIBQX_EXPORT CmdLineC : public CmdLine
 {
+	using Super = CmdLine;
 public:
+	CmdLineCommand* findCommand(const QString& name);
+	CmdLineCommand* process(const QStringList &arguments);
+	CmdLineCommand* process();
 };
 
 } // namespace qx

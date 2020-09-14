@@ -49,12 +49,84 @@ CmdLineOptionCount &CmdLineDescription::addCountOption(const QString &name, int 
 	return *o;
 }
 
+CmdLineOptionValue &CmdLineDescription::addValueOption(const QString &name, QString *str)
+{
+	auto* o = new CmdLineOptionValue(str);
+	o->setName(name);
+	addOption(o);
+	return *o;
+}
+
 CmdLineArgument &CmdLineDescription::addArgument(const QString &name, QString *str)
 {
 	auto* a = new CmdLineArgument();
 	a->name = name;
 	m_args << a;
 	return *a;
+}
+
+QStringList::const_iterator CmdLineDescription::processArgs(QStringList::const_iterator fst, QStringList::const_iterator lst)
+{
+	auto argumentIterator = fst;
+	++argumentIterator; // skip executable name
+	while (argumentIterator != lst) {
+		QString argument = *argumentIterator;
+		if (argument.startsWith(qsl("--"))) {
+			if (argument.length() > 2) {
+				int assign_pos = argument.indexOf('=', 2);
+				QString optionName = argument.mid(2, assign_pos >= 0 ? assign_pos-2 : -1);
+				CmdLineOption *opt = findOption(optionName);
+				if (opt) {
+					//TODO append
+					opt->parsed();
+					if (assign_pos != -1 && opt->isNoValue()) {
+						throw std::logic_error(tr("Unexpected value after '%1'.").arg(argument.left(assign_pos)).toStdString());
+						//_errorText = tr("Unexpected value after '%1'.").arg(argument.left(assign_pos));
+						//return false;
+					}
+					else if (opt->isReqValue() && assign_pos == -1) {
+						//_errorText = tr("Missing value after '%1'.").arg(argument);
+						throw std::logic_error(tr("Missing value after '%1'.").arg(argument).toStdString());
+						//return false;
+					}
+					else {
+						opt->setValue(argument.mid(assign_pos+1));
+					}
+				}
+				else {
+					throw std::logic_error(tr("Unknown option '%1'.").arg(optionName).toStdString());
+					//unknownOptionNames << optionName;
+					//err = true;
+				}
+			} else {
+				break;
+			}
+		}
+		else if (argument.startsWith('-')) {
+//			if (argument.size() == 1) { // single dash ("stdin")
+//				positionalArgumentList.append(argument);
+//				continue;
+//				//TODO
+//			}
+			for (int pos = 1 ; pos < argument.size(); ++pos) {
+				QString optionName = argument.mid(pos, 1);
+				CmdLineOption *opt = findOption(optionName);
+				if (opt) {
+					//TODO append
+					opt->parsed();
+				}
+				else {
+					throw std::logic_error(tr("Unknown option '%1'.").arg(optionName).toStdString());
+				}
+			}
+		}
+		else {
+			return argumentIterator;
+		}
+		argumentIterator++;
+	}
+
+	return argumentIterator;
 }
 
 CmdLine::CmdLine()
@@ -357,6 +429,7 @@ bool CmdLine::parse2(const QStringList &args)
 					//TODO append
 					opt->parsed();
 					if (assign_pos != -1 && opt->isNoValue()) {
+						throw std::logic_error(tr("Unexpected value after '%1'.").arg(argument.left(assign_pos)).toStdString());
 						_errorText = tr("Unexpected value after '%1'.").arg(argument.left(assign_pos));
 						return false;
 					}
@@ -417,7 +490,7 @@ QString CmdLine::errorText() const
 	return QString();
 }
 
-CmdLineOption *CmdLine::findOption(const QString &name)
+CmdLineOption *CmdLineDescription::findOption(const QString &name)
 {
 	for (auto it=m_opts.begin();it != m_opts.end();++it) {
 		if ((*it)->names().contains(name)) {
@@ -444,6 +517,43 @@ void CmdLineOptionSwitch::parsed()
 {
 	Q_ASSERT(m_ref != nullptr);
 	*m_ref = !*m_ref;
+}
+
+void CmdLineOptionValue::setValue(const QString &value)
+{
+	Q_ASSERT(m_ref != nullptr);
+	*m_ref = value;
+}
+
+CmdLineCommand *CmdLineC::findCommand(const QString &name)
+{
+	for (auto* cmd : qAsConst(m_cmds)) {
+		if (cmd->name == name) {
+			return cmd;
+		}
+	}
+	return nullptr;
+}
+
+CmdLineCommand *CmdLineC::process(const QStringList &arguments)
+{
+	auto it = processArgs(arguments.begin(), arguments.end());
+	if (it != arguments.end()) {
+		QString cmd_name = *it++;
+		auto* cmd = findCommand(cmd_name);
+		if (!cmd) {
+			throw std::logic_error(tr("Unknown command '%1'.").arg(cmd_name).toStdString());
+			//_errorText = tr("Unknown command '%1'.").arg(cmd_name);
+			return nullptr;
+		}
+		cmd->processArgs(it, arguments.end());
+	}
+	return nullptr;
+}
+
+CmdLineCommand *CmdLineC::process()
+{
+	return process(QCoreApplication::arguments());
 }
 
 
