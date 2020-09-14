@@ -6,20 +6,7 @@
 
 namespace qx {
 
-void CmdLineOption::setValue(const QString &value)
-{
 
-}
-
-QStringList CmdLineOption::names() const
-{
-	QStringList ret;
-	ret << _name;
-	if (!_shortName.isNull()) {
-		ret << QString(_shortName);
-	}
-	return ret;
-}
 
 CmdLineDescription::CmdLineDescription()
 {
@@ -27,31 +14,31 @@ CmdLineDescription::CmdLineDescription()
 
 }
 
-void CmdLineDescription::addOption(CmdLineOption *opt)
+void CmdLineDescription::addOption(cl::Option *opt)
 {
 	m_opts << opt;
 }
 
-CmdLineOption &CmdLineDescription::addOption(const QString &name, bool *ref)
+cl::Option &CmdLineDescription::addOption(const QString &name, bool *ref)
 {
-	auto* o = new CmdLineOptionSwitch(ref);
+	auto* o = new cl::OptionSwitch(ref);
 	o->setName(name);
 	addOption(o);
 	return *o;
 }
 
-CmdLineOptionCount &CmdLineDescription::addCountOption(const QString &name, int *ref)
+cl::OptionCount &CmdLineDescription::addCountOption(const QString &name, int *ref)
 {
-	auto* o = new CmdLineOptionCount();
+	auto* o = new cl::OptionCount();
 	o->setName(name);
 	o->bind(ref);
 	addOption(o);
 	return *o;
 }
 
-CmdLineOptionValue &CmdLineDescription::addValueOption(const QString &name, QString *str)
+cl::OptionValue &CmdLineDescription::addValueOption(const QString &name, QString *str)
 {
-	auto* o = new CmdLineOptionValue(str);
+	auto* o = new cl::OptionValue(str);
 	o->setName(name);
 	addOption(o);
 	return *o;
@@ -75,7 +62,7 @@ QStringList::const_iterator CmdLineDescription::processArgs(QStringList::const_i
 			if (argument.length() > 2) {
 				int assign_pos = argument.indexOf('=', 2);
 				QString optionName = argument.mid(2, assign_pos >= 0 ? assign_pos-2 : -1);
-				CmdLineOption *opt = findOption(optionName);
+				cl::Option *opt = findOption(optionName);
 				if (opt) {
 					//TODO append
 					opt->parsed();
@@ -110,7 +97,7 @@ QStringList::const_iterator CmdLineDescription::processArgs(QStringList::const_i
 //			}
 			for (int pos = 1 ; pos < argument.size(); ++pos) {
 				QString optionName = argument.mid(pos, 1);
-				CmdLineOption *opt = findOption(optionName);
+				cl::Option *opt = findOption(optionName);
 				if (opt) {
 					//TODO append
 					opt->parsed();
@@ -355,7 +342,7 @@ QString CmdLine::helpText() const
 	QStringList optionNameList;
 	optionNameList.reserve(m_opts.size());
 	int longestOptionNameString = 0;
-	for (const CmdLineOption* option : qAsConst(m_opts)) {
+	for (const cl::Option* option : qAsConst(m_opts)) {
 		if (option->isHiddenFromHelp())
 			continue;
 		const QStringList optionNames = option->names();
@@ -374,7 +361,7 @@ QString CmdLine::helpText() const
 	}
 	++longestOptionNameString;
 	auto optionNameIterator = optionNameList.cbegin();
-	for (const CmdLineOption* option : qAsConst(m_opts)) {
+	for (const cl::Option* option : qAsConst(m_opts)) {
 		if (option->isHiddenFromHelp())
 			continue;
 		text += wrapText(*optionNameIterator, longestOptionNameString, option->description());
@@ -424,7 +411,7 @@ bool CmdLine::parse2(const QStringList &args)
 			if (argument.length() > 2) {
 				int assign_pos = argument.indexOf('=', 2);
 				QString optionName = argument.mid(2, assign_pos >= 0 ? assign_pos-2 : -1);
-				CmdLineOption *opt = findOption(optionName);
+				cl::Option *opt = findOption(optionName);
 				if (opt) {
 					//TODO append
 					opt->parsed();
@@ -457,7 +444,7 @@ bool CmdLine::parse2(const QStringList &args)
 			}
 			for (int pos = 1 ; pos < argument.size(); ++pos) {
 				QString optionName = argument.mid(pos, 1);
-				CmdLineOption *opt = findOption(optionName);
+				cl::Option *opt = findOption(optionName);
 				if (opt) {
 					//TODO append
 					opt->parsed();
@@ -490,7 +477,7 @@ QString CmdLine::errorText() const
 	return QString();
 }
 
-CmdLineOption *CmdLineDescription::findOption(const QString &name)
+cl::Option *CmdLineDescription::findOption(const QString &name)
 {
 	for (auto it=m_opts.begin();it != m_opts.end();++it) {
 		if ((*it)->names().contains(name)) {
@@ -504,25 +491,6 @@ CmdLineOptionsInit &CmdLineOptionsInit::operator()(const char *name, char short_
 {
 	_owner->addCountOption(name, ref).setShortName(short_name).setDescription(description);
 	return *this;
-}
-
-void CmdLineOptionCount::parsed()
-{
-	if (m_ref) {
-		(*m_ref)++;
-	}
-}
-
-void CmdLineOptionSwitch::parsed()
-{
-	Q_ASSERT(m_ref != nullptr);
-	*m_ref = !*m_ref;
-}
-
-void CmdLineOptionValue::setValue(const QString &value)
-{
-	Q_ASSERT(m_ref != nullptr);
-	*m_ref = value;
 }
 
 CmdLineCommand *CmdLineC::findCommand(const QString &name)
