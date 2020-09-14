@@ -9,7 +9,7 @@ class QCommandLineParser;
 
 namespace qx {
 
-class CmdLine;
+namespace cl { class OptionsDescription; }
 
 class LogOutput
 {
@@ -26,7 +26,7 @@ public:
 	static void registerOutput(LogOutput* out);
 	static void unregisterOutput(LogOutput* out);
 
-	static void addOptions(CmdLine& parser);
+	static void addOptions(cl::OptionsDescription& desc);
 	//static Log *instance();
 	// Specifies format of output console messages.
 	// NOTE: QT_NO_DEBUG_OUTPUT - disables debug outputs completely!!!

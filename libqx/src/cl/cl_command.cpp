@@ -9,5 +9,10 @@ Command::Command(const QString &name)
 
 }
 
+void Command::exec()
+{
+
+}
+
 } // namespace cl
 } // namespace qx

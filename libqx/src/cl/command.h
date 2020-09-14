@@ -13,6 +13,8 @@ class LIBQX_EXPORT Command : public CmdArgs
 public:
 	Command(const QString& name);
 	QString name() const {return m_name;}
+
+	virtual void exec();
 private:
 	QString m_name;
 };

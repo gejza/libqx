@@ -149,7 +149,7 @@ CmdLine::~CmdLine()
 	clearOpts();
 }
 
-void CmdLine::addCommand(CmdLineCommand *cmd)
+void CmdLine::addCommand(cl::Command *cmd)
 {
 	m_cmds << cmd;
 }
@@ -380,7 +380,7 @@ QString CmdLine::helpText() const
 			text += nl;
 		text += tr("Commands:") + nl;
 		for (const auto* cmd : m_cmds) {
-			text += wrapText(cmd->name, longestOptionNameString, cmd->description);
+			text += wrapText(cmd->name(), longestOptionNameString, cmd->description());
 		}
 	}
 	return text;
@@ -487,23 +487,17 @@ cl::Option *CmdLineDescription::findOption(const QString &name)
 	return nullptr;
 }
 
-CmdLineOptionsInit &CmdLineOptionsInit::operator()(const char *name, char short_name, int *ref, const char *description)
-{
-	_owner->addCountOption(name, ref).setShortName(short_name).setDescription(description);
-	return *this;
-}
-
-CmdLineCommand *CmdLineC::findCommand(const QString &name)
+cl::Command *CmdLineC::findCommand(const QString &name)
 {
 	for (auto* cmd : qAsConst(m_cmds)) {
-		if (cmd->name == name) {
+		if (cmd->name() == name) {
 			return cmd;
 		}
 	}
 	return nullptr;
 }
 
-CmdLineCommand *CmdLineC::process(const QStringList &arguments)
+cl::Command *CmdLineC::process(const QStringList &arguments)
 {
 	auto it = processArgs(arguments.begin(), arguments.end());
 	if (it != arguments.end()) {
@@ -514,12 +508,12 @@ CmdLineCommand *CmdLineC::process(const QStringList &arguments)
 			//_errorText = tr("Unknown command '%1'.").arg(cmd_name);
 			return nullptr;
 		}
-		cmd->processArgs(it, arguments.end());
+		//cmd->processArgs(it, arguments.end());
 	}
 	return nullptr;
 }
 
-CmdLineCommand *CmdLineC::process()
+cl::Command *CmdLineC::process()
 {
 	return process(QCoreApplication::arguments());
 }

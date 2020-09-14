@@ -26,8 +26,8 @@ private slots:
 
 	void test_arg_parser();
 	void test_cl_parser();
-	void test_arg_parser2();
 	void test_cl_parser2();
+	void test_cl_args();
 	void test_arg_command();
 };
 
@@ -89,20 +89,6 @@ void TestQx::test_cl_parser()
 	QCOMPARE(db_opt, "data2.aaa");
 }
 
-void TestQx::test_arg_parser2()
-{
-	qx::CmdLine parser;
-	parser.setApplicationDescription("Qx Console");
-	int dbgn = 0;
-	parser.addOptions()
-			("debug", 'd', &dbgn, "debug option");
-
-	//auto verb = parser.addOption("verbose").addShortName('v').setDescription("Verbose Level");
-	QCOMPARE(parser.process(QString("test -ddd").split(' ')), 0);
-	QCOMPARE(dbgn, 3);
-	//QCOMPARE(verb.count(), 3);
-}
-
 void TestQx::test_cl_parser2()
 {
 	qx::cl::CmdArgs parser;
@@ -115,6 +101,17 @@ void TestQx::test_cl_parser2()
 	QCOMPARE(parser.process(QString("test -ddd").split(' ')), 0);
 	QCOMPARE(dbgn, 3);
 	//QCOMPARE(verb.count(), 3);
+}
+
+void TestQx::test_cl_args()
+{
+	qx::cl::CmdArgs parser;
+	QString name, value;
+	parser.addArgument("name", &name);
+	parser.addArgument("value", &value);
+	QCOMPARE(parser.process(QString("test v1 v2").split(' ')), 0);
+	QCOMPARE(name, "v1");
+	QCOMPARE(value, "v2");
 }
 
 void TestQx::test_arg_command()

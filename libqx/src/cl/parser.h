@@ -12,13 +12,12 @@ namespace cl {
 
 class OptionsDescription;
 
-class LIBQX_EXPORT Parser
-{
-	Q_DECLARE_TR_FUNCTIONS(Parser)
-public:
-	Parser(const QStringList& opts);
-	static int parse(OptionsDescription& desc, const QStringList& opts, int from = 0);
+enum class ParseMode {
+	GlobalOpts,
+	FilterOpts,
 };
+
+QStringList LIBQX_EXPORT parse_cmdl(OptionsDescription& desc, ParseMode mode, const QStringList& opts);
 
 } // namespace cl
 } // namespace qx

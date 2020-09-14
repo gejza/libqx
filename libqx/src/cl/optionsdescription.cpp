@@ -1,12 +1,21 @@
 #include "optionsdescription.h"
 #include "option.h"
+#include "../utils.h"
 
 namespace qx {
 namespace cl {
 
 OptionsDescription::OptionsDescription()
 {
+	addOption(qsl("help"), &_help_opt).setName("help").setShortName('h').setDescription(tr("Displays help on commandline options."));
+}
 
+Option &OptionsDescription::addOption(const QString &name, bool *ref)
+{
+	auto* o = new cl::OptionSwitch(ref);
+	o->setName(name);
+	addOption(o);
+	return *o;
 }
 
 OptionCount &OptionsDescription::addCountOption(const QString &name, int *ref)

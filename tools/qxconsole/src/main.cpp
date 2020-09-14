@@ -2,9 +2,9 @@
 
 #include <qx/log.h>
 #include <qx/console.h>
-#include <qx/cmdline.h>
 #include <qx/vm/env.h>
 #include <qx/vm/context.h>
+#include <qx/cl/cmdargs.h>
 
 #include <QApplication>
 #include <QGraphicsView>
@@ -44,7 +44,7 @@
 
 int main(int argc, char *argv[])
 {
-	qx::CmdLine parser;
+	qx::cl::CmdArgs parser;
 	parser.setApplicationDescription("Qx Console");
 
 	qx::Log::init();

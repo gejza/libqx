@@ -1,7 +1,8 @@
 #include "console.h"
 #include "log.h"
 #include "logprivate.h"
-#include "cmdline.h"
+#include "cl/optionsdescription.h"
+#include "cl/option.h"
 
 #include <QDir>
 #include <QCoreApplication>
@@ -174,12 +175,12 @@ void Log::unregisterOutput(LogOutput *out)
 	__log->outs.removeAll(out);
 }
 
-void Log::addOptions(CmdLine &parser)
+void Log::addOptions(cl::OptionsDescription &desc)
 {
 	//QCommandLineOption verbose_option("b", QCoreApplication::translate("log", "Show verbose"));
 	//parser.addOption(verbose_option);
 	int nverb = 0;
-	parser.addCountOption("verbose", &nverb).setShortName('v').setDescription(QCoreApplication::translate("log", "Verbose level"));
+	desc.addCountOption("verbose", &nverb).setShortName('v').setDescription(QCoreApplication::translate("log", "Verbose level"));
 }
 
 void myMessageOutput(QtMsgType type, const QMessageLogContext &context, const QString &msg)

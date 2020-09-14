@@ -2,6 +2,7 @@
 #define QX_CMDLINE_H
 
 #include "cl/option.h"
+#include "cl/command.h"
 #include "libqx_global.h"
 
 #include <QString>
@@ -46,35 +47,6 @@ protected:
 	bool _help_opt = false;
 };
 
-class LIBQX_EXPORT CmdLineCommand : public CmdLineDescription
-{
-public:
-	Q_DISABLE_COPY(CmdLineCommand)
-	CmdLineCommand() {}
-	virtual ~CmdLineCommand() = default;
-
-	QString name;
-	QString description;
-};
-
-// cmd line
-// app [options] command [options]
-
-class CmdLine;
-
-/** Class which provides convenient creation syntax to option_description.
- */
-class LIBQX_EXPORT CmdLineOptionsInit {
-public:
-	CmdLineOptionsInit(CmdLine* owner) {_owner = owner;}
-
-	CmdLineOptionsInit& operator()(const char* name, const char* description);
-	CmdLineOptionsInit& operator()(const char* name, char short_name, const char* description);
-	CmdLineOptionsInit& operator()(const char* name, char short_name, int* ref, const char* description);
-private:
-	CmdLine* _owner;
-};
-
 class LIBQX_EXPORT CmdLine : public CmdLineDescription
 {
 	Q_DECLARE_TR_FUNCTIONS(CmdLine)
@@ -86,10 +58,8 @@ public:
 
 
 	CmdLineArgument& addArgument();
-	CmdLineCommand& addCommand();
-	void addCommand(CmdLineCommand* cmd);
-
-	CmdLineOptionsInit addOptions() {return CmdLineOptionsInit(this);};
+	cl::Command& addCommand();
+	void addCommand(cl::Command* cmd);
 
 	int process(const QStringList &arguments);
 	int process();
@@ -106,7 +76,7 @@ public:
 	void showHelp();
 	QString helpText() const;
 
-	QList<CmdLineCommand*> m_cmds;
+	QList<cl::Command*> m_cmds;
 	//QVector<CmdLineOptionData*> _opts;
 
 	void clearOpts();
@@ -156,9 +126,9 @@ class LIBQX_EXPORT CmdLineC : public CmdLine
 {
 	using Super = CmdLine;
 public:
-	CmdLineCommand* findCommand(const QString& name);
-	CmdLineCommand* process(const QStringList &arguments);
-	CmdLineCommand* process();
+	cl::Command* findCommand(const QString& name);
+	cl::Command* process(const QStringList &arguments);
+	cl::Command* process();
 };
 
 } // namespace qx

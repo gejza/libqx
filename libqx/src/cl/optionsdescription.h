@@ -4,6 +4,7 @@
 #include "../libqx_global.h"
 
 #include <QList>
+#include <QCoreApplication>
 
 namespace qx {
 namespace cl {
@@ -29,9 +30,14 @@ private:
 
 class LIBQX_EXPORT OptionsDescription
 {
+	Q_DECLARE_TR_FUNCTIONS(OptionsDescription)
 public:
 	OptionsDescription();
+	Q_DISABLE_COPY(OptionsDescription)
+	// obsolete
+	void setApplicationDescription(const QString& desc) {setDescription(desc);}
 	void setDescription(const QString& desc) {m_desc = desc;}
+	QString description() const {return m_desc;}
 
 	void addOption(Option* opt) {m_opts << opt;}
 	Option& addOption(const QString& name, bool* ref);
@@ -41,7 +47,9 @@ public:
 	OptionsDescriptionInit addOptions() {return OptionsDescriptionInit(this);};
 
 	Option* findOption(const QString& name);
-private:
+protected:
+	bool _help_opt = false;
+
 	QString m_desc;
 	QList<Option*> m_opts;
 };

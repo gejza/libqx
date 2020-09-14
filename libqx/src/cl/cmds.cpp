@@ -22,17 +22,22 @@ Command *Cmds::findCommand(const QString &name)
 
 Command *Cmds::parse(const QStringList &args)
 {
-	int ci = Parser::parse(*this, args, 1);
-	if (ci >= args.count()) {
+	QStringList carg = parse_cmdl(*this, ParseMode::GlobalOpts, args);
+	if (carg.isEmpty()) {
 		throw std::logic_error(tr("Missing command.").toStdString());
 	}
-	QString cmd_name = args.value(ci);
+	QString cmd_name = carg.value(0);
 	auto* cmd = findCommand(cmd_name);
 	if (!cmd) {
 		throw std::logic_error(tr("Unknown command '%1'.").arg(cmd_name).toStdString());
 	}
-	cmd->parse(args.mid(ci));
+	cmd->parse(carg);
 	return cmd;
+}
+
+Command *Cmds::process()
+{
+	return parse(QCoreApplication::arguments());
 }
 
 } // namespace cl

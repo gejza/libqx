@@ -18,12 +18,15 @@ class LIBQX_EXPORT Cmds : public OptionsDescription
 	Q_DECLARE_TR_FUNCTIONS(Cmds)
 public:
 	Cmds();
+
 	void addCommand(Command* cmd) {m_cmds << cmd;}
 	Command* findCommand(const QString& name);
 
 	Command* parse(const QStringList& args);
+	Command* process();
 private:
 	QList<Command*> m_cmds;
+	bool _help_opt = false;
 };
 
 } // namespace cl
