@@ -174,6 +174,7 @@ QString CmdArgs::helpText() const
 		longestOptionNameString = qMax(longestOptionNameString, optionNamesString.length());
 	}
 	++longestOptionNameString;
+
 	auto optionNameIterator = optionNameList.cbegin();
 	for (const cl::Option* option : qAsConst(m_opts)) {
 		if (option->isHiddenFromHelp())

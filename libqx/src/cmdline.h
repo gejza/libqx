@@ -122,15 +122,6 @@ public:
 	 //bool needsParsing;
 };
 
-class LIBQX_EXPORT CmdLineC : public CmdLine
-{
-	using Super = CmdLine;
-public:
-	cl::Command* findCommand(const QString& name);
-	cl::Command* process(const QStringList &arguments);
-	cl::Command* process();
-};
-
 } // namespace qx
 
 #endif // QX_CMDLINE_H
