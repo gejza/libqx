@@ -487,36 +487,6 @@ cl::Option *CmdLineDescription::findOption(const QString &name)
 	return nullptr;
 }
 
-cl::Command *CmdLineC::findCommand(const QString &name)
-{
-	for (auto* cmd : qAsConst(m_cmds)) {
-		if (cmd->name() == name) {
-			return cmd;
-		}
-	}
-	return nullptr;
-}
-
-cl::Command *CmdLineC::process(const QStringList &arguments)
-{
-	auto it = processArgs(arguments.begin(), arguments.end());
-	if (it != arguments.end()) {
-		QString cmd_name = *it++;
-		auto* cmd = findCommand(cmd_name);
-		if (!cmd) {
-			throw std::logic_error(tr("Unknown command '%1'.").arg(cmd_name).toStdString());
-			//_errorText = tr("Unknown command '%1'.").arg(cmd_name);
-			return nullptr;
-		}
-		//cmd->processArgs(it, arguments.end());
-	}
-	return nullptr;
-}
-
-cl::Command *CmdLineC::process()
-{
-	return process(QCoreApplication::arguments());
-}
 
 
 

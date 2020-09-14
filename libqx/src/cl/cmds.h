@@ -23,10 +23,14 @@ public:
 	Command* findCommand(const QString& name);
 
 	Command* parse(const QStringList& args);
+	Command* process(const QStringList& args);
 	Command* process();
+
+	void showVersion();
+	void showHelp();
+	QString helpText() const;
 private:
 	QList<Command*> m_cmds;
-	bool _help_opt = false;
 };
 
 } // namespace cl
