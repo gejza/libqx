@@ -131,7 +131,9 @@ Command *Cmds::process(const QStringList &args)
 		throw std::logic_error(tr("Unknown command '%1'.").arg(cmd_name).toStdString());
 	}
 	//cmd->parse(carg);
-	cmd->process(carg);
+	if (cmd->process(carg)) {
+		return nullptr;
+	}
 	return cmd;
 }
 
