@@ -4,6 +4,8 @@
 #include "argument.h"
 #include "../utils.h"
 
+#include <QDebug>
+
 #define qsltr qsl
 
 namespace {
