@@ -56,7 +56,7 @@ int main(int argc, char *argv[])
 
 	qx::Log::addOptions(parser);
 	bool uiopt = false;
-	parser.addOption("ui", &uiopt);
+	parser.addOption("ui", &uiopt, "Show gui");
 
 	QApplication a(argc, argv);
 	qRegisterMetaType<QScreen*>();

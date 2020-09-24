@@ -22,6 +22,7 @@ public:
 	QMap<int, QVariant> allProps() const;
 	QList<int> propIds() const;
 	QVariant prop(int pid, const QVariant& def = QVariant()) const;
+	QVariant prop(const QString& name, const QVariant& def = QVariant()) const;
 	bool hasProp(int pid) const;
 	bool removeProp(int pid);
 

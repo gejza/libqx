@@ -40,7 +40,7 @@ public:
 	QString description() const {return m_desc;}
 
 	void addOption(Option* opt) {m_opts << opt;}
-	Option& addOption(const QString& name, bool* ref);
+	Option& addOption(const QString& name, bool* ref, const QString& desc);
 	OptionCount& addCountOption(const QString& name, int* ref);
 	OptionValue& addValueOption(const QString& name, QString* str);
 

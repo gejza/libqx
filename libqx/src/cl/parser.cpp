@@ -41,7 +41,7 @@ QStringList parse_cmdl(OptionsDescription &desc, ParseMode mode, const QStringLi
 					throw std::logic_error(qsltr("Unknown option '%1'.").arg(optionName).toStdString());
 				}
 			} else {
-				ret.append(opts.mid(ci));
+				ret.append(opts.mid(ci-1));
 				break;
 			}
 		}

@@ -6,28 +6,9 @@
 namespace qx {
 namespace cl {
 
-class LIBQX_EXPORT Argument
-{
-public:
-	Q_DISABLE_COPY(Argument)
-	Argument() = default;
-	virtual ~Argument() = default;
-
-	virtual void setValue(const QString& arg) = 0;
-
-	QString name;
-	QString description;
-	QString syntax;
-};
-
-class ArgumentValue : public Argument
-{
-public:
-	ArgumentValue(QString* ref) : m_ref(ref) {}
-	void setValue(const QString& value) Q_DECL_OVERRIDE;
-private:
-	QString* m_ref = nullptr;
-};
+class Argument;
+class ArgumentValue;
+class ArgumentValueList;
 
 class LIBQX_EXPORT CmdArgs : public OptionsDescription
 {
@@ -35,8 +16,9 @@ public:
 	CmdArgs();
 
 	void addArgument(Argument* arg) {m_args << arg;}
-	ArgumentValue& addArgument(const QString& name, QString* str);
 
+	ArgumentValue& addArgument(const QString& name, QString* str, bool req = false);
+	ArgumentValueList& addArgument(const QString& name, QStringList* str, const QString& desc = QString());
 
 	int parse(const QStringList& args);
 

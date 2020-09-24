@@ -7,13 +7,16 @@ namespace cl {
 
 OptionsDescription::OptionsDescription()
 {
-	addOption(qsl("help"), &_help_opt).setName("help").setShortName('h').setDescription(tr("Displays help on commandline options."));
+	addOption(qsl("h,help"), &_help_opt, tr("Displays help on commandline options."));
 }
 
-Option &OptionsDescription::addOption(const QString &name, bool *ref)
+Option &OptionsDescription::addOption(const QString &name, bool *ref, const QString &desc)
 {
 	auto* o = new cl::OptionSwitch(ref);
 	o->setName(name);
+	if (!desc.isEmpty()) {
+		o->setDescription(desc);
+	}
 	addOption(o);
 	return *o;
 }

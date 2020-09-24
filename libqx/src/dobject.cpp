@@ -47,6 +47,16 @@ QList<int> DObject::propIds() const
 	return m_d->nvals.keys();
 }
 
+QVariant DObject::prop(int pid, const QVariant &def) const
+{
+	return m_d->nvals.value(pid, def);
+}
+
+QVariant DObject::prop(const QString &name, const QVariant &def) const
+{
+	return m_d->svals.value(name, def);
+}
+
 bool DObject::hasProp(int pid) const
 {
 	return m_d->nvals.contains(pid);

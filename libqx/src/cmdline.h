@@ -3,6 +3,7 @@
 
 #include "cl/option.h"
 #include "cl/command.h"
+#include "cl/argument.h"
 #include "libqx_global.h"
 
 #include <QString>
@@ -12,18 +13,7 @@
 
 namespace qx {
 
-
-class LIBQX_EXPORT CmdLineArgument
-{
-public:
-	Q_DISABLE_COPY(CmdLineArgument)
-	CmdLineArgument() = default;
-	virtual ~CmdLineArgument() = default;
-
-	QString name;
-	QString description;
-	QString syntax;
-};
+#if 0
 
 // options group
 class LIBQX_EXPORT CmdLineDescription
@@ -36,14 +26,14 @@ public:
 	cl::OptionCount& addCountOption(const QString& name, int* ref);
 	cl::OptionValue& addValueOption(const QString& name, QString* str);
 
-	CmdLineArgument& addArgument(const QString& name, QString* str);
+	cl::Argument& addArgument(const QString& name, QString* str);
 
 	cl::Option* findOption(const QString& name);
 
 	QStringList::const_iterator processArgs(QStringList::const_iterator fst, QStringList::const_iterator lst);
 protected:
 	QList<cl::Option*> m_opts;
-	QList<CmdLineArgument*> m_args;
+	QList<cl::Argument*> m_args;
 	bool _help_opt = false;
 };
 
@@ -57,7 +47,7 @@ public:
 	QString applicationDescription() const {return _desc;}
 
 
-	CmdLineArgument& addArgument();
+	cl::Argument& addArgument();
 	cl::Command& addCommand();
 	void addCommand(cl::Command* cmd);
 
@@ -102,14 +92,7 @@ public:
 	 QStringList unknownOptionNames;
 	 //! Application description
 	 //QString description;
-	 //! Documentation for positional arguments
-	 struct PositionalArgumentDefinition
-	 {
-		 QString name;
-		 QString description;
-		 QString syntax;
-	 };
-	 QVector<PositionalArgumentDefinition> positionalArgumentDefinitions;
+
 	 //! The parsing mode for "-abc"
 	 //QCommandLineParser::SingleDashWordOptionMode singleDashWordOptionMode;
 	 //! How to parse "arg -option"
@@ -121,6 +104,8 @@ public:
 	 //! True if parse() needs to be called
 	 //bool needsParsing;
 };
+
+#endif
 
 } // namespace qx
 

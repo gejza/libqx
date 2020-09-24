@@ -6,11 +6,11 @@
 
 namespace qx {
 
-
+#if 0
 
 CmdLineDescription::CmdLineDescription()
 {
-	addOption(qsl("help"), &_help_opt).setName("help").setShortName('h').setDescription(tr("Displays help on commandline options."));
+	addOption(qsl("h,help"), &_help_opt).setDescription(tr("Displays help on commandline options."));
 
 }
 
@@ -44,13 +44,13 @@ cl::OptionValue &CmdLineDescription::addValueOption(const QString &name, QString
 	return *o;
 }
 
-CmdLineArgument &CmdLineDescription::addArgument(const QString &name, QString *str)
-{
-	auto* a = new CmdLineArgument();
-	a->name = name;
-	m_args << a;
-	return *a;
-}
+//cl::Argument &CmdLineDescription::addArgument(const QString &name, QString *str)
+//{
+//	auto* a = new CmdLineArgument();
+//	a->name = name;
+//	m_args << a;
+//	return *a;
+//}
 
 QStringList::const_iterator CmdLineDescription::processArgs(QStringList::const_iterator fst, QStringList::const_iterator lst)
 {
@@ -320,72 +320,6 @@ static QString wrapText(const QString &names, int longestOptionNameString, const
 	return text;
 }
 
-QString CmdLine::helpText() const
-{
-	const QLatin1Char nl('\n');
-	QString text;
-	QString usage;
-	usage += QCoreApplication::instance()->arguments().constFirst(); // executable name
-	//QList<QCommandLineOption> options = commandLineOptionList;
-	//if (include_qt)
-	//    QCoreApplication::instance()->d_func()->addQtOptions(&options);
-	if (!m_opts.isEmpty())
-		usage += QLatin1Char(' ') + tr("[options]");
-	for (const PositionalArgumentDefinition &arg : positionalArgumentDefinitions)
-		usage += QLatin1Char(' ') + arg.syntax;
-	text += tr("Usage: %1").arg(usage) + nl;
-	if (!_desc.isEmpty())
-	   text += _desc + nl;
-	text += nl;
-	if (!m_opts.isEmpty())
-		text += tr("Options:") + nl;
-	QStringList optionNameList;
-	optionNameList.reserve(m_opts.size());
-	int longestOptionNameString = 0;
-	for (const cl::Option* option : qAsConst(m_opts)) {
-		if (option->isHiddenFromHelp())
-			continue;
-		const QStringList optionNames = option->names();
-		QString optionNamesString;
-		for (const QString &optionName : optionNames) {
-			const int numDashes = optionName.length() == 1 ? 1 : 2;
-			optionNamesString += QLatin1String("--", numDashes) + optionName + QLatin1String(", ");
-		}
-		if (!optionNames.isEmpty())
-			optionNamesString.chop(2); // remove trailing ", "
-		const auto valueName = option->valueName();
-		if (!valueName.isEmpty())
-			optionNamesString += QLatin1String(" <") + valueName + QLatin1Char('>');
-		optionNameList.append(optionNamesString);
-		longestOptionNameString = qMax(longestOptionNameString, optionNamesString.length());
-	}
-	++longestOptionNameString;
-	auto optionNameIterator = optionNameList.cbegin();
-	for (const cl::Option* option : qAsConst(m_opts)) {
-		if (option->isHiddenFromHelp())
-			continue;
-		text += wrapText(*optionNameIterator, longestOptionNameString, option->description());
-		++optionNameIterator;
-	}
-	if (!positionalArgumentDefinitions.isEmpty()) {
-		if (!m_opts.isEmpty())
-			text += nl;
-		text += tr("Arguments:") + nl;
-		for (const PositionalArgumentDefinition &arg : positionalArgumentDefinitions)
-			text += wrapText(arg.name, longestOptionNameString, arg.description);
-	}
-
-	if (!m_cmds.isEmpty()) {
-		if (!m_opts.isEmpty())
-			text += nl;
-		text += tr("Commands:") + nl;
-		for (const auto* cmd : m_cmds) {
-			text += wrapText(cmd->name(), longestOptionNameString, cmd->description());
-		}
-	}
-	return text;
-}
-
 void CmdLine::clearOpts()
 {
 	for (auto* o : m_opts) {
@@ -487,7 +421,7 @@ cl::Option *CmdLineDescription::findOption(const QString &name)
 	return nullptr;
 }
 
-
+#endif
 
 
 } // namespace qx

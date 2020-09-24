@@ -1,4 +1,5 @@
 HEADERS += \
+    $$PWD/argument.h \
     $$PWD/cmdargs.h \
     $$PWD/cmds.h \
     $$PWD/command.h \
@@ -7,6 +8,7 @@ HEADERS += \
     $$PWD/parser.h
 
 SOURCES += \
+    $$PWD/argument.cpp \
     $$PWD/cl_command.cpp \
     $$PWD/cmdargs.cpp \
     $$PWD/cmds.cpp \

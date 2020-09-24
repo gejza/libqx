@@ -16,7 +16,7 @@ public:
 	Q_DISABLE_COPY(Option)
 
 	QStringList names() const;
-	Option& setName(const QString& name) {_name = name; return *this;}
+	Option& setName(const QString& name);
 	Option& setShortName(QChar c) {_shortName = c;return *this;}
 
 	QString description() const {return _description;}

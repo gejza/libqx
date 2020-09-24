@@ -119,10 +119,12 @@ Command *Cmds::process(const QStringList &args)
 	QStringList carg = parse_cmdl(*this, ParseMode::GlobalOpts, args);
 	if (_help_opt) {
 		showHelp();
+		exit(0);
 		return nullptr;
 	}
 
 	if (carg.isEmpty()) {
+		return nullptr;
 		throw std::logic_error(tr("Missing command.").toStdString());
 	}
 	QString cmd_name = carg.value(0);
@@ -132,6 +134,7 @@ Command *Cmds::process(const QStringList &args)
 	}
 	//cmd->parse(carg);
 	if (cmd->process(carg)) {
+		exit(0);
 		return nullptr;
 	}
 	return cmd;

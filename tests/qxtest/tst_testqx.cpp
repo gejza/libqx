@@ -6,6 +6,8 @@
 #include <qx/log.h>
 #include <qx/utils.h>
 
+#include <qx/dobject.h>
+
 #include <qx/cl/parser.h>
 #include <qx/cl/cmds.h>
 #include <qx/cl/command.h>
@@ -24,11 +26,12 @@ private slots:
 
 	void test_utils_parsecsvline();
 
-	void test_arg_parser();
 	void test_cl_parser();
 	void test_cl_parser2();
 	void test_cl_args();
 	void test_arg_command();
+
+	void test_dobject();
 };
 
 TestQx::TestQx()
@@ -63,19 +66,6 @@ void TestQx::test_utils_parsecsvline()
 	QCOMPARE(qx::Utils::parseCsvLine(" a , \" ", 0), QStringList({"a"}));
 }
 
-void TestQx::test_arg_parser()
-{
-	qx::CmdLine parser;
-	parser.setApplicationDescription("Qx Console");
-	int nverb = 0;
-	parser.addCountOption("verbose", &nverb).setShortName('v').setDescription("Verbose Level");
-	QString db_opt = "emb5";
-	parser.addValueOption("db", &db_opt).setValueName("dir").setShortName('d');
-	QCOMPARE(parser.process(QString("test -vvv --db=data2.aaa").split(' ')), 0);
-	QCOMPARE(nverb, 3);
-	QCOMPARE(db_opt, "data2.aaa");
-}
-
 void TestQx::test_cl_parser()
 {
 	qx::cl::CmdArgs parser;
@@ -83,7 +73,7 @@ void TestQx::test_cl_parser()
 	int nverb = 0;
 	parser.addCountOption("verbose", &nverb).setShortName('v').setDescription("Verbose Level");
 	QString db_opt = "emb5";
-	parser.addValueOption("db", &db_opt).setValueName("dir").setShortName('d');
+	parser.addValueOption("d,db", &db_opt).setValueName("dir");
 	QCOMPARE(parser.process(QString("test -vvv --db=data2.aaa").split(' ')), 0);
 	QCOMPARE(nverb, 3);
 	QCOMPARE(db_opt, "data2.aaa");
@@ -109,9 +99,16 @@ void TestQx::test_cl_args()
 	QString name, value;
 	parser.addArgument("name", &name);
 	parser.addArgument("value", &value);
-	QCOMPARE(parser.process(QString("test v1 v2").split(' ')), 0);
+	QStringList l1, l2;
+	parser.addArgument("l1", &l1);
+	parser.addArgument("l2", &l2);
+
+	QCOMPARE(parser.process(QString("test v1 v2 a b c -- a b c").split(' ')), 0);
 	QCOMPARE(name, "v1");
 	QCOMPARE(value, "v2");
+	QCOMPARE(l1, (QStringList{"a", "b", "c"}));
+	QCOMPARE(l2, (QStringList{"a", "b", "c"}));
+
 }
 
 void TestQx::test_arg_command()
@@ -125,6 +122,17 @@ void TestQx::test_arg_command()
 	//QVERIFY_EXCEPTION_THROWN(parser.process(QString("test info").split(' ')), std::logic_error);
 	//QCOMPARE(parser.process(QString("test info").split(' ')), cmd);
 	QCOMPARE(c, cmd);
+}
+
+void TestQx::test_dobject()
+{
+	qx::DObject d;
+	d.setProperty("aaa", 4);
+	d.setProperty(23, "rrr");
+	QByteArray dp = d.pack();
+	qx::DObject d2 = qx::DObject::unpack(dp);
+	QCOMPARE(d2.prop("aaa"), 4);
+	QCOMPARE(d2.prop(23), "rrr");
 }
 
 QTEST_GUILESS_MAIN(TestQx)

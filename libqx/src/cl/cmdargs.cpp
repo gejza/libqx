@@ -1,7 +1,10 @@
 #include "cmdargs.h"
 #include "parser.h"
 #include "option.h"
+#include "argument.h"
 #include "../utils.h"
+
+#define qsltr qsl
 
 namespace {
 enum MessageType { UsageMessage, ErrorMessage };
@@ -88,10 +91,20 @@ CmdArgs::CmdArgs()
 {
 }
 
-ArgumentValue &CmdArgs::addArgument(const QString &name, QString *str)
+ArgumentValue &CmdArgs::addArgument(const QString &name, QString *str, bool req)
 {
 	auto* ret = new ArgumentValue(str);
 	ret->name = name;
+	ret->setRequired(req);
+	addArgument(ret);
+	return *ret;
+}
+
+ArgumentValueList &CmdArgs::addArgument(const QString &name, QStringList *str, const QString &desc)
+{
+	auto* ret = new ArgumentValueList(str);
+	ret->name = name;
+	ret->setDescription(desc);
 	addArgument(ret);
 	return *ret;
 }
@@ -99,10 +112,31 @@ ArgumentValue &CmdArgs::addArgument(const QString &name, QString *str)
 int CmdArgs::parse(const QStringList &args)
 {
 	QStringList pa = parse_cmdl(*this, ParseMode::FilterOpts, args);
-	int na = 0;
-	while (na < pa.count() && m_args.count()) {
-		m_args.at(na)->setValue(pa.at(na));
-		na++;
+	auto ica = m_args.begin();
+	auto ipa = pa.begin();
+	while (ica != m_args.end()) {
+		if (ipa == pa.end()) {
+			// dosly argumenty
+			if ((*ica)->isReqValue()) {
+				// error req
+				throw std::logic_error(qsltr("Argument '%1' is requiered.").arg((*ica)->name).toStdString());
+			}
+			break;
+		}
+		if (*ipa == "--" && (*ica)->isMultiply()) {
+			++ica; ++ipa;
+			continue;
+		}
+		(*ica)->setValue(*ipa);
+		++ipa;
+		if (!(*ica)->isMultiply()) {
+			++ica;
+		}
+	}
+	// unknown args
+	while (ipa != pa.end()) {
+		qWarning() << "Unknown positional argument" << *ipa;
+		++ipa;
 	}
 	return 0;
 }
@@ -143,10 +177,19 @@ QString CmdArgs::helpText() const
 	//QList<QCommandLineOption> options = commandLineOptionList;
 	//if (include_qt)
 	//    QCoreApplication::instance()->d_func()->addQtOptions(&options);
-	if (!m_opts.isEmpty())
+	if (!m_opts.isEmpty()) {
 		usage += QLatin1Char(' ') + tr("[options]");
-	for (const Argument* arg : m_args)
-		usage += QLatin1Char(' ') + arg->syntax;
+	}
+	bool mult_arg = false;
+	for (const Argument* arg : m_args) {
+		if (mult_arg) {
+			usage += qsl(" [--]");
+		}
+		usage += QLatin1Char(' ') + arg->syntax();
+		if (arg->isMultiply()) {
+			mult_arg = true;
+		}
+	}
 	text += tr("Usage: %1").arg(usage) + nl;
 	if (!m_desc.isEmpty())
 	   text += m_desc + nl;
@@ -187,7 +230,7 @@ QString CmdArgs::helpText() const
 			text += nl;
 		text += tr("Arguments:") + nl;
 		for (const auto* arg : m_args)
-			text += wrapText(arg->name, longestOptionNameString, arg->description);
+			text += wrapText(arg->name, longestOptionNameString, arg->description());
 	}
 
 	/*
@@ -201,12 +244,6 @@ QString CmdArgs::helpText() const
 	}
 	*/
 	return text;
-}
-
-void ArgumentValue::setValue(const QString &value)
-{
-	Q_ASSERT(m_ref != nullptr);
-	*m_ref = value;
 }
 
 } // namespace cl
