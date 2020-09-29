@@ -1,6 +1,7 @@
 #include <QtTest>
 
 #include <qx/db/dbenv.h>
+#include <qx/db/dbtablemodel.h>
 #include <qx/utils.h>
 
 class TestQxDb : public QObject
@@ -16,6 +17,7 @@ private slots:
 	void cleanupTestCase();
 	void test_basic_setget();
 	void bench_small();
+	void test_model();
 private:
 	void reopendb();
 
@@ -92,6 +94,17 @@ void TestQxDb::bench_small()
 		QByteArray d2 = db->get(1, qx::pack((quint32)p), true);
 		QCOMPARE(d2, d);
 	}
+}
+
+void TestQxDb::test_model()
+{
+	reopendb();
+	for (int i=0;i < 1000;i++) {
+		QByteArray d = randomData(100, 200);
+		db->put(1, qx::pack((quint32)i), d);
+	}
+	auto* m = new qx::db::DbTableModel(db, 1, this);
+	auto tester = new QAbstractItemModelTester(m);
 }
 
 QTEST_APPLESS_MAIN(TestQxDb)

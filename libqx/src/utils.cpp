@@ -73,6 +73,23 @@ QString Utils::secsToString(qint64 t)
 	return msecsToString(t * 1000);
 }
 
+QString Utils::printable(const QByteArray &data)
+{
+	QString ret;
+	//return QString::fromLatin1(data);
+	for (auto it=data.begin();it != data.end();++it) {
+		QChar c(*it);
+		if (c.isPrint()) {
+			ret.append(c);
+		}
+		else {
+			unsigned int ii = *it;
+			ret.append(QString("\\%1").arg(ii));
+		}
+	}
+	return ret;
+}
+
 QStringList Utils::parseCsvLine(const QString &line, int lineno)
 {
 	QStringList ret;

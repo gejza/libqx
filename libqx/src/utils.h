@@ -44,6 +44,8 @@ public:
 	static QString msecsToString(qint64 t);
 	static QString secsToString(qint64 t);
 
+	static QString printable(const QByteArray& data);
+
 	static QStringList parseCsvLine(const QString& line, int lineno);
 
 	static void loadJsonToObject(QObject* o, const QJsonObject& json);
