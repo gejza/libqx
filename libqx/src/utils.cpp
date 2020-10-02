@@ -7,6 +7,7 @@
 #include <QMetaProperty>
 #include <QTime>
 #include <QLocale>
+#include <QJsonDocument>
 
 namespace qx {
 
@@ -132,6 +133,12 @@ QStringList Utils::parseCsvLine(const QString &line, int lineno)
 		pos = end+1;
 	}
 	return ret;
+}
+
+QByteArray Utils::jsonToByteArray(const QJsonObject &json)
+{
+	QJsonDocument d(json);
+	return d.toJson();
 }
 
 QVariant toTypedVariant(QVariant::Type type, const QJsonValue& jv)

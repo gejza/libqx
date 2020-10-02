@@ -11,13 +11,23 @@ DbTableModel::DbTableModel(qx::db::DbEnv *db, int dbnum, QObject *parent)
 {
 }
 
+void DbTableModel::addColumn(const QString &name, DbTableModel::FStr f)
+{
+	beginInsertColumns(QModelIndex(), m_cols.count(), m_cols.count());
+	Column c;
+	c.name = name;
+	c.f = f;
+	m_cols.append(c);
+	endInsertColumns();
+}
+
 QVariant DbTableModel::headerData(int section, Qt::Orientation orientation, int role) const
 {
-	if (orientation != Qt::Horizontal || role != Qt::DisplayRole)
+	if (orientation != Qt::Horizontal || role != Qt::DisplayRole) {
 		return QVariant();
-	switch (section) {
-	case 0: return tr("Key");
-	case 1: return tr("Data");
+	}
+	if (section < m_cols.count()) {
+		return m_cols.at(section).name;
 	}
 
 	return QVariant();
@@ -36,7 +46,7 @@ int DbTableModel::columnCount(const QModelIndex &parent) const
 	if (parent.isValid())
 		return 0;
 
-	return 2;
+	return m_cols.count();
 }
 
 QVariant DbTableModel::data(const QModelIndex &index, int role) const
@@ -48,13 +58,7 @@ QVariant DbTableModel::data(const QModelIndex &index, int role) const
 		return data(index, Qt::EditRole);
 	}
 	if (role == Qt::EditRole) {
-		if (index.column() == 0) {
-			return qx::Utils::printable(m_rows.at(index.row()).k);
-		}
-		if (index.column() == 1) {
-			return qx::Utils::printable(m_rows.at(index.row()).d);
-			//return qx::Utils::printable(m_db->get(m_dbNum, m_keys.value(index.row()), true));
-		}
+		return m_cols.at(index.column()).f(m_rows.at(index.row()));
 	}
 
 	return QVariant();

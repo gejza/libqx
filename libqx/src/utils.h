@@ -48,6 +48,8 @@ public:
 
 	static QStringList parseCsvLine(const QString& line, int lineno);
 
+	static QByteArray jsonToByteArray(const QJsonObject& json);
+
 	static void loadJsonToObject(QObject* o, const QJsonObject& json);
 	static void saveJsonFromObject(QJsonObject& json, const QObject* o);
 	static QJsonObject saveJsonFromObject(const QObject* o);

@@ -14,8 +14,16 @@ class LIBQXDB_EXPORT DbTableModel : public QAbstractTableModel
 	Q_OBJECT
 	using Super = QAbstractTableModel;
 public:
+	struct Row
+	{
+		QByteArray k;
+		QByteArray d;
+	};
+	using FStr = std::function<QVariant(const Row&)>;
+
 	explicit DbTableModel(qx::db::DbEnv* db, int dbnum, QObject *parent = nullptr);
 
+	void addColumn(const QString& name, FStr f);
 	// Header:
 	QVariant headerData(int section, Qt::Orientation orientation, int role = Qt::DisplayRole) const override;
 
@@ -28,16 +36,17 @@ public:
 	void fetchMore(const QModelIndex &parent) Q_DECL_OVERRIDE;
 	virtual bool canFetchMore(const QModelIndex &parent) const Q_DECL_OVERRIDE;
 private:
-	struct Row
-	{
-		QByteArray k;
-		QByteArray d;
-	};
-
 	qx::db::DbEnv* m_db = nullptr;
 	int m_dbNum = 0;
 	bool m_fetchMore = true;
 	QList<Row> m_rows;
+
+	struct Column
+	{
+		QString name;
+		FStr f;
+	};
+	QList<Column> m_cols;
 };
 
 } // namespace db
