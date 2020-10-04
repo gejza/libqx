@@ -2,6 +2,7 @@
 #define QX_LOGPRIVATE_H
 
 #include <QHash>
+#include <QVector>
 
 class QTextStream;
 

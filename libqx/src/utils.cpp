@@ -41,7 +41,11 @@ QString Utils::classNameString(const QMetaObject *mo)
 
 QString Utils::fileSizeToString(qint64 size)
 {
+#if QT_VERSION >= 0x051000
 	return QLocale().formattedDataSize(size);
+#else
+	return QString::number(size);
+#endif
 }
 
 QString Utils::msecsToString(qint64 t)

@@ -60,8 +60,8 @@ class Tokenizer
 public:
 	QString e;
 	bool isEmpty() { trim();return e.isEmpty();}
-	bool isOp() { trim(); return isop(e.front()) > 0; }
-	char getOpt() {char c = e.front().toLatin1();e=e.mid(1).trimmed(); return c;}
+	bool isOp() { trim(); return isop(e.at(0)) > 0; }
+	char getOpt() {char c = e.at(0).toLatin1();e=e.mid(1).trimmed(); return c;}
 	void trim() {e=e.trimmed();}
 	QString token() {
 		int i = 0;

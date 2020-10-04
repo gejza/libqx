@@ -5,7 +5,11 @@
 
 namespace qx {
 namespace vm {
+//#if QT_VERSION >= 0x051400
 Q_NAMESPACE_EXPORT(LIBQX_EXPORT)
+//#else
+//Q_NAMESPACE
+//#endif
 
 class Context;
 
