@@ -1,7 +1,6 @@
 #include <QtTest>
 
 // add necessary includes here
-#include <qx/cmdline.h>
 #include <qx/console.h>
 #include <qx/log.h>
 #include <qx/utils.h>

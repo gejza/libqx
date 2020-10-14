@@ -2,6 +2,7 @@
 #define QX_CL_CMDARGS_H
 
 #include "optionsdescription.h"
+#include "option.h"
 
 namespace qx {
 namespace cl {
