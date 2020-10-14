@@ -19,7 +19,7 @@ class LIBQX_EXPORT Cmds : public OptionsDescription
 public:
 	Cmds();
 
-	void addCommand(Command* cmd) {m_cmds << cmd;}
+	void addCommand(Command* cmd);
 	Command* findCommand(const QString& name);
 
 	Command* parse(const QStringList& args);
