@@ -11,6 +11,7 @@
 struct QMetaObject;
 class QObject;
 class QJsonObject;
+class QCborStreamWriter;
 
 namespace qx {
 
@@ -63,6 +64,7 @@ public:
 		return arr;
 	}
 
+	static void writeCbor(QCborStreamWriter& writer, const QVariant& value);
 };
 
 template<typename T>

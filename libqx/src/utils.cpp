@@ -8,6 +8,7 @@
 #include <QTime>
 #include <QLocale>
 #include <QJsonDocument>
+#include <QCborStreamWriter>
 
 namespace qx {
 
@@ -203,6 +204,25 @@ QJsonObject Utils::saveJsonFromObject(const QObject *o)
 	QJsonObject json;
 	saveJsonFromObject(json, o);
 	return json;
+}
+
+void Utils::writeCbor(QCborStreamWriter &writer, const QVariant &value)
+{
+	if (value.isNull()) {
+		writer.appendNull();
+		return;
+	}
+	switch (value.userType())
+	{
+	case QVariant::String:
+		writer.append(value.toString());
+		return;
+	case QVariant::Int:
+		writer.append(value.toInt());
+		return;
+	}
+	qWarning() << "Variant" << value << value.typeName() << "failed convert to cbor";
+	writer.appendUndefined();
 }
 
 } // namespace qx
