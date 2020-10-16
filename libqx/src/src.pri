@@ -1,5 +1,6 @@
 HEADERS += \
     $$PWD/abstractmodel.h \
+    $$PWD/cbor.h \
     $$PWD/console.h \
     $$PWD/dobject.h \
     $$PWD/htmlformater.h \
@@ -17,6 +18,7 @@ HEADERS += \
 
 SOURCES += \
     $$PWD/abstractmodel.cpp \
+    $$PWD/cbor.cpp \
     $$PWD/dobject.cpp \
     $$PWD/htmlformater.cpp \
     $$PWD/iostream.cpp \

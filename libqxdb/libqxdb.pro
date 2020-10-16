@@ -31,6 +31,7 @@ LIBS += -L$$DESTDIR -lqx -ldb
 # Default rules for deployment.
 unix {
     target.path = $${INSTALL_PREFIX}/lib
+    LIBS += -Wl,-rpath,\'\$\$ORIGIN/.\'
 }
 !isEmpty(target.path): INSTALLS += target
 
