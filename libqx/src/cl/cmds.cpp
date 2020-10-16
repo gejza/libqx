@@ -3,6 +3,8 @@
 #include "command.h"
 #include "option.h"
 
+#include <QDebug>
+
 namespace {
 enum MessageType { UsageMessage, ErrorMessage };
 
@@ -87,6 +89,12 @@ namespace cl {
 Cmds::Cmds()
 {
 
+}
+
+void Cmds::addCommand(Command *cmd)
+{
+	qDebug() << "Add command" << typeid(*cmd).name();
+	m_cmds << cmd;
 }
 
 Command *Cmds::findCommand(const QString &name)
