@@ -1,0 +1,31 @@
+#ifndef QX_SCRIPT_ENV_H
+#define QX_SCRIPT_ENV_H
+
+#include "../libqx_global.h"
+#include <QScriptEngine>
+
+class QScriptEngineDebugger;
+class QMainWindow;
+
+namespace qx {
+namespace script {
+
+class LIBQX_EXPORT Env : public QObject
+{
+	Q_OBJECT
+	using Super = QObject;
+public:
+	explicit Env(QObject *parent = nullptr);
+	QScriptEngine* eng() {return m_eng;}
+	QScriptEngineDebugger* setDebug();
+
+	QScriptValue runFile(const QString& fn);
+private:
+	QScriptEngine* m_eng = nullptr;
+	QScriptEngineDebugger* m_dbg = nullptr;
+};
+
+} // namespace script
+} // namespace qx
+
+#endif // QX_SCRIPT_ENV_H

@@ -1,4 +1,6 @@
-QT += gui qml
+QT += gui qml script
+
+qtHaveModule(scripttools): QT += scripttools
 
 include(../libqx.pri)
 

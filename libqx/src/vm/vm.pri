@@ -17,9 +17,9 @@ SOURCES += \
     $$PWD/command.cpp \
     $$PWD/context.cpp \
     $$PWD/def.cpp \
-    $$PWD/env.cpp \
     $$PWD/jsref.cpp \
     $$PWD/nsref.cpp \
     $$PWD/objref.cpp \
     $$PWD/ref.cpp \
-    $$PWD/scanner.cpp
+    $$PWD/scanner.cpp \
+    $$PWD/vm_env.cpp

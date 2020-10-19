@@ -163,7 +163,7 @@ void ScriptEngine::runCmd(const QString &cmd)
 
 QStringList ScriptEngine::complete(const QString &cmd, QString &prefix)
 {
-#if QT_VERSION >= 0x051400
+#if QT_VERSION >= QT_VERSION_CHECK(5, 14, 0)
 	QStringList sl = cmd.split('.', Qt::KeepEmptyParts);
 #else
 	QStringList sl = cmd.split('.', QString::KeepEmptyParts);

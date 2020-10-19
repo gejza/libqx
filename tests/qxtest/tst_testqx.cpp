@@ -11,6 +11,9 @@
 #include <qx/cl/cmds.h>
 #include <qx/cl/command.h>
 
+#include <qx/di/mixin.h>
+#include <qx/di/traits.h>
+
 class TestQx : public QObject
 {
 	Q_OBJECT
@@ -31,6 +34,8 @@ private slots:
 	void test_arg_command();
 
 	void test_dobject();
+
+	void test_di_mixin();
 };
 
 TestQx::TestQx()
@@ -132,6 +137,34 @@ void TestQx::test_dobject()
 	qx::DObject d2 = qx::DObject::unpack(dp);
 	QCOMPARE(d2.prop("aaa"), 4);
 	QCOMPARE(d2.prop(23), "rrr");
+}
+
+class TestVarTraits : public qx::di::Traits
+{
+public:
+	QVariantMap props;
+
+	int propertyCount() const Q_DECL_OVERRIDE {return props.size();}
+	QString propertyName(int i) const Q_DECL_OVERRIDE {return props.keys().at(i);}
+	QVariant propertyValue(int i) const Q_DECL_OVERRIDE {return props.value(propertyName(i));}
+};
+
+void TestQx::test_di_mixin()
+{
+	qx::di::Mixin m;
+	auto* t1 = new TestVarTraits();
+	t1->props.insert("aaa", 1);
+	t1->props.insert("bbb", 2);
+	m.addTraits(t1);
+	auto* t2 = new TestVarTraits();
+	t2->props.insert("ccc", 3);
+	t2->props.insert("ddd", 4);
+	m.addTraits(t2);
+
+	qx::di::Mixin::Iterator it(m);
+	while (it.next()) {
+		qInfo() << it.key() << it.value();
+	}
 }
 
 QTEST_GUILESS_MAIN(TestQx)

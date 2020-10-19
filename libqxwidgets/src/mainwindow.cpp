@@ -29,7 +29,7 @@ void MainWindow::readSettings(QSettings &settings)
 	qInfo() << "Read settings from" << settings.fileName();
 	const QByteArray geometry = settings.value("geometry", QByteArray()).toByteArray();
 	if (geometry.isEmpty()) {
-#if QT_VERSION >= 0x051400
+#if QT_VERSION >= QT_VERSION_CHECK(5, 14, 0)
 		const QRect availableGeometry = screen()->availableGeometry();
 		resize(availableGeometry.width() / 2, availableGeometry.height() / 2);
 		move((availableGeometry.width() - width()) / 2,

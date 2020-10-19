@@ -47,6 +47,8 @@ public:
 
 	static QString printable(const QByteArray& data);
 
+	static QByteArray fileContent(const QString& fn);
+
 	static QStringList parseCsvLine(const QString& line, int lineno);
 
 	static QByteArray jsonToByteArray(const QJsonObject& json);

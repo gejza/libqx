@@ -19,6 +19,8 @@ class LIBQX_EXPORT Cmds : public OptionsDescription
 public:
 	Cmds();
 
+	void addCmd(const QString& name, const QString& desc, std::function<void()> fnc);
+
 	void addCommand(Command* cmd);
 	Command* findCommand(const QString& name);
 

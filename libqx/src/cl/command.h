@@ -21,6 +21,22 @@ private:
 	QString m_name;
 };
 
+template<typename... Params>
+class CommandArg0 : public qx::cl::Command
+{
+	using Super = qx::cl::Command;
+public:
+	using Func = std::function<void()>;
+	CommandArg0(const QString& name, Func func)
+	        : Super(name), m_func(func) {
+	}
+	void exec() Q_DECL_OVERRIDE
+	{
+		m_func();
+	}
+	Func m_func;
+};
+
 } // namespace cl
 } // namespace qx
 

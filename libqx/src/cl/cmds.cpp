@@ -91,6 +91,13 @@ Cmds::Cmds()
 
 }
 
+void Cmds::addCmd(const QString &name, const QString &desc, std::function<void ()> fnc)
+{
+	auto* c = new CommandArg0(name, fnc);
+	c->setDescription(desc);
+	addCommand(c);
+}
+
 void Cmds::addCommand(Command *cmd)
 {
 	qDebug() << "Add command" << typeid(*cmd).name();

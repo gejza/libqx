@@ -9,6 +9,7 @@
 #include <QLocale>
 #include <QJsonDocument>
 #include <QCborStreamWriter>
+#include <QFile>
 
 namespace qx {
 
@@ -42,7 +43,7 @@ QString Utils::classNameString(const QMetaObject *mo)
 
 QString Utils::fileSizeToString(qint64 size)
 {
-#if QT_VERSION >= 0x051000
+#if QT_VERSION >= QT_VERSION_CHECK(5,10,0)
 	return QLocale().formattedDataSize(size);
 #else
 	return QString::number(size);
@@ -94,6 +95,16 @@ QString Utils::printable(const QByteArray &data)
 		}
 	}
 	return ret;
+}
+
+QByteArray Utils::fileContent(const QString &fn)
+{
+	QFile f(fn);
+	if (!f.open(QIODevice::ReadOnly)) {
+		qWarning() << "Failed open file" << fn;
+		return QByteArray();
+	}
+	return f.readAll();
 }
 
 QStringList Utils::parseCsvLine(const QString &line, int lineno)
