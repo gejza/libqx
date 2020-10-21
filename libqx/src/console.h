@@ -21,8 +21,12 @@ class LIBQX_EXPORT Console : public StdStream
 	//Q_INTERFACES(qx::LogOutput)
 	using Super = StdStream;
 public:
+	using ExecFnc = std::function<void(const QString &)>;
+
 	explicit Console(QObject *parent = nullptr);
 	~Console() override;
+
+	void setExecFunc(ExecFnc fnc) {m_execFnc = fnc;}
 
 	void exec(const QString& src);
 
@@ -64,6 +68,7 @@ private:
 	QIODevice* m_historyFile = nullptr;
 	int m_tabPressed = 0;
 	QString m_windowTitle;
+	ExecFnc m_execFnc;
 };
 
 } // namespace qx

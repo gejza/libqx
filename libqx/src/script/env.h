@@ -20,6 +20,8 @@ public:
 	QScriptEngineDebugger* setDebug();
 
 	QScriptValue runFile(const QString& fn);
+
+	Q_INVOKABLE QScriptValue dump(const QScriptValue& val);
 private:
 	QScriptEngine* m_eng = nullptr;
 	QScriptEngineDebugger* m_dbg = nullptr;

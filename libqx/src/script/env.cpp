@@ -3,6 +3,7 @@
 
 #include <QDebug>
 //#include <QAction>
+#include <QJsonDocument>
 #include <QScriptEngineDebugger>
 
 namespace qx {
@@ -47,6 +48,11 @@ QScriptValue Env::runFile(const QString &fn)
 		qWarning() << fn << ":" << jv.toString();
 	}
 	return jv;
+}
+
+QScriptValue Env::dump(const QScriptValue &val)
+{
+	return QString::fromUtf8(QJsonDocument::fromVariant(val.toVariant()).toJson());
 }
 
 } // namespace script

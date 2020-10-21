@@ -128,6 +128,10 @@ Console::~Console()
 
 void Console::exec(const QString &src)
 {
+	if (m_execFnc) {
+		m_execFnc(src);
+		return;
+	}
 	ConsoleContext ccon(this);
 	{
 		vm::Ast sp(vm::NamespaceRef::global(), &ccon);
