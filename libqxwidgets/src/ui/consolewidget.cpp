@@ -353,7 +353,7 @@ void ConsoleWidget::executeScript(const QString& cmd1)
 	m_historyPosition = m_history.size();
 	m_currentInput.clear();
 
-
+	qInfo() << "Run command" << cmd1;
 
 	//QStringList cmd = script.split(' ');
 	/*if (cmd.value(0) == "clear") {
@@ -386,7 +386,10 @@ void ConsoleWidget::executeScript(const QString& cmd1)
 
 	m_cmdOutput.clear();
 //	ccon.con = this;
-	{
+	if (m_execFnc) {
+		m_execFnc(script);
+	}
+	else {
 		vm::Ast sp(vm::NamespaceRef::global(), &cctx);
 		vm::ObjRef ref = sp.parse(script);
 		if (ref.isError()) {
@@ -503,13 +506,20 @@ void ConsoleWidget::retranslateUi()
 void ConsoleWidget::onTab()
 {
 	QString cmd = m_cmdLine->input();
-	ConsoleContext ccon(m_output);
-	//ccon.con = this;
-	vm::Ast ctx(vm::NamespaceRef::global(), &ccon);
-	vm::ObjRef ret = ctx.parse(cmd, true);
-	qInfo() << "Return" << ret->displayName() << ret->dumpAll();
-	QString pref = ctx.remainStr();
-	QStringList pp = ret->lsm("");
+	QStringList pp;
+	QString pref;
+	if (m_compFnc) {
+		pp = m_compFnc(cmd, pref);
+	}
+	else {
+		ConsoleContext ccon(m_output);
+		//ccon.con = this;
+		vm::Ast ctx(vm::NamespaceRef::global(), &ccon);
+		vm::ObjRef ret = ctx.parse(cmd, true);
+		qInfo() << "Return" << ret->displayName() << ret->dumpAll();
+		pref = ctx.remainStr();
+		pp = ret->lsm("");
+	}
 	if (pp.isEmpty()) {
 		m_comp->popup()->hide();
 		return;

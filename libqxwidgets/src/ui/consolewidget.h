@@ -116,6 +116,11 @@ public:
 	explicit ConsoleWidget(QWidget *parent = nullptr);
 	~ConsoleWidget() override;
 
+	using ExecFnc = std::function<void(const QString &)>;
+	using CompFnc = std::function<QStringList(const QString &, QString& pref)>;
+	void setExecFunc(ExecFnc fnc) {m_execFnc = fnc;}
+	void setCompleteFunc(CompFnc fnc) {m_compFnc = fnc;}
+
 	void setEngine(qx::ScriptEngine* eng);
 	Q_SIGNAL void execute(const QString& cmd);
 	Q_INVOKABLE void appendInfo(const QString &str);
@@ -147,6 +152,8 @@ private:
 	//QPointer<qx::ScriptEngine> m_eng;
 	QString m_cmdOutput;
 	QTextStream m_outStr;
+	CompFnc m_compFnc;
+	ExecFnc m_execFnc;
 	QCompleter* m_comp = nullptr;
 	CompModel* m_comModel = nullptr;
 };

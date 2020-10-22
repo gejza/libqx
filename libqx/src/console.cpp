@@ -295,13 +295,22 @@ void Console::logMessage(QtMsgType type, const QMessageLogContext &context, cons
 void Console::onTab()
 {
 	m_tabPressed++;
-	ConsoleContext ccon(this);
-	ccon.con = this;
-	vm::Ast ctx(vm::NamespaceRef::global(), &ccon);
-	vm::ObjRef ret = ctx.parse(m_cmd, true);
-	qInfo() << "Return" << ret->displayName() << ret->dumpAll();
-	QString pref = ctx.remainStr();
-	QStringList pp = ret->lsm(pref);
+
+	QStringList pp;
+	QString pref;
+	if (m_compFnc) {
+		pp = m_compFnc(m_cmd, pref);
+	}
+	else {
+		ConsoleContext ccon(this);
+		ccon.con = this;
+		vm::Ast ctx(vm::NamespaceRef::global(), &ccon);
+		vm::ObjRef ret = ctx.parse(m_cmd, true);
+		qInfo() << "Return" << ret->displayName() << ret->dumpAll();
+		pref = ctx.remainStr();
+		pp = ret->lsm(pref);
+	}
+
 	if (pp.isEmpty()) {
 		return;
 	}

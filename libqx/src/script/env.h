@@ -20,6 +20,11 @@ public:
 	QScriptEngineDebugger* setDebug();
 
 	QScriptValue runFile(const QString& fn);
+	void registerObject(const QString& name, QObject *obj);
+
+	QStringList propertyList(const QScriptValue& val, const QString &pref);
+
+	QStringList complete(const QString &, QString& pref);
 
 	Q_INVOKABLE QScriptValue dump(const QScriptValue& val);
 private:

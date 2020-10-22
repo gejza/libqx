@@ -22,11 +22,13 @@ class LIBQX_EXPORT Console : public StdStream
 	using Super = StdStream;
 public:
 	using ExecFnc = std::function<void(const QString &)>;
+	using CompFnc = std::function<QStringList(const QString &, QString& pref)>;
 
 	explicit Console(QObject *parent = nullptr);
 	~Console() override;
 
 	void setExecFunc(ExecFnc fnc) {m_execFnc = fnc;}
+	void setCompleteFunc(CompFnc fnc) {m_compFnc = fnc;}
 
 	void exec(const QString& src);
 
@@ -69,6 +71,7 @@ private:
 	int m_tabPressed = 0;
 	QString m_windowTitle;
 	ExecFnc m_execFnc;
+	CompFnc m_compFnc;
 };
 
 } // namespace qx
