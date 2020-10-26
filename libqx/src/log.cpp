@@ -13,6 +13,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <ctime>
+#include <QMutex>
 
 Q_GLOBAL_STATIC(qx::LogPrivate, __log)
 
@@ -131,17 +132,21 @@ void def_handler(QtMsgType type, const QMessageLogContext &context, const QStrin
 }
 */
 
+QMutex mutex;
+
 void message_handler(QtMsgType type, const QMessageLogContext &context, const QString &msg)
 {
-	//if (!__log.exists() || __log->outs.isEmpty()) {
+	if (!__log.exists() || __log->outs.isEmpty()) {
 		StdStream out;
 		out.logMessage(type, context, msg);
-	//}
-	//else {
+	}
+	else {
 		for (auto it=__log->outs.begin();it != __log->outs.end();++it) {
+			mutex.lock();
 			(*it)->logMessage(type, context, msg);
+			mutex.unlock();
 		}
-	//}
+	}
 }
 
 void Log::init()
