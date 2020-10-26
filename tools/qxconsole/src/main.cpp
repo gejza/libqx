@@ -5,6 +5,7 @@
 #include <qx/vm/env.h>
 #include <qx/vm/context.h>
 #include <qx/cl/cmdargs.h>
+#include <qx/script/env.h>
 
 #include <QApplication>
 #include <QGraphicsView>
@@ -71,6 +72,11 @@ int main(int argc, char *argv[])
 //		show(ref);
 //	});
 	qx::Log::registerOutput(&c);
+	qx::script::Env env;
+	env.registerObject("app", &a);
+	env.registerObject("con", &c);
+	c.setTrait(&env);
+
 	qx::vm::NamespaceRef::global()->registerObject("app", &a);
 	qx::vm::NamespaceRef::global()->registerObject("con", &c);
 	MainWindow* w = nullptr;

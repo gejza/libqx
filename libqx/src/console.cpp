@@ -1,4 +1,5 @@
 #include "console.h"
+#include "consoletrait.h"
 #include "vm/env.h"
 #include "vm/context.h"
 #include "vm/ast.h"
@@ -128,10 +129,10 @@ Console::~Console()
 
 void Console::exec(const QString &src)
 {
-	if (m_execFnc) {
-		m_execFnc(src);
-		return;
+	if (m_trait) {
+		m_trait->exec(src);
 	}
+	/*
 	ConsoleContext ccon(this);
 	{
 		vm::Ast sp(vm::NamespaceRef::global(), &ccon);
@@ -156,6 +157,8 @@ void Console::exec(const QString &src)
 
 		}
 	}
+	*/
+
 	//return;
 
 	//vm::Env::instance()->runCmd(src, &ccon);
@@ -298,10 +301,11 @@ void Console::onTab()
 
 	QStringList pp;
 	QString pref;
-	if (m_compFnc) {
-		pp = m_compFnc(m_cmd, pref);
+	if (m_trait) {
+		pp = m_trait->comp(m_cmd, pref);
 	}
 	else {
+		/*
 		ConsoleContext ccon(this);
 		ccon.con = this;
 		vm::Ast ctx(vm::NamespaceRef::global(), &ccon);
@@ -309,6 +313,7 @@ void Console::onTab()
 		qInfo() << "Return" << ret->displayName() << ret->dumpAll();
 		pref = ctx.remainStr();
 		pp = ret->lsm(pref);
+		*/
 	}
 
 	if (pp.isEmpty()) {

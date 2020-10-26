@@ -19,6 +19,7 @@ class QJSValue;
 
 namespace qx {
 class ScriptEngine;
+class ConsoleTrait;
 namespace ui {
 
 class PromptLabel : public QLabel
@@ -152,6 +153,7 @@ private:
 	//QPointer<qx::ScriptEngine> m_eng;
 	QString m_cmdOutput;
 	QTextStream m_outStr;
+	ConsoleTrait* m_trait = nullptr;
 	CompFnc m_compFnc;
 	ExecFnc m_execFnc;
 	QCompleter* m_comp = nullptr;

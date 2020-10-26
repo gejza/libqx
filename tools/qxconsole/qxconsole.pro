@@ -1,4 +1,4 @@
-QT += core gui widgets
+QT += core gui widgets script
 
 CONFIG += c++1z console
 #CONFIG -= app_bundle

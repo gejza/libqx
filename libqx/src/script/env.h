@@ -2,6 +2,7 @@
 #define QX_SCRIPT_ENV_H
 
 #include "../libqx_global.h"
+#include "../consoletrait.h"
 #include <QScriptEngine>
 
 class QScriptEngineDebugger;
@@ -10,7 +11,7 @@ class QMainWindow;
 namespace qx {
 namespace script {
 
-class LIBQX_EXPORT Env : public QObject
+class LIBQX_EXPORT Env : public QObject, public ConsoleTrait
 {
 	Q_OBJECT
 	using Super = QObject;
@@ -24,7 +25,8 @@ public:
 
 	QStringList propertyList(const QScriptValue& val, const QString &pref);
 
-	QStringList complete(const QString &, QString& pref);
+	QStringList complete(const QString &, QString& pref) Q_DECL_OVERRIDE;
+	void exec(const QString &) Q_DECL_OVERRIDE;
 
 	Q_INVOKABLE QScriptValue dump(const QScriptValue& val);
 private:

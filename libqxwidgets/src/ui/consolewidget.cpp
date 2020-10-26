@@ -3,6 +3,7 @@
 #include <qx/scriptengine.h>
 #include <qx/scriptmodule.h>
 #include <qx/htmlformater.h>
+#include <qx/consoletrait.h>
 
 #include <QAbstractItemView>
 #include <QBoxLayout>
@@ -389,6 +390,7 @@ void ConsoleWidget::executeScript(const QString& cmd1)
 	if (m_execFnc) {
 		m_execFnc(script);
 	}
+	/*
 	else {
 		vm::Ast sp(vm::NamespaceRef::global(), &cctx);
 		vm::ObjRef ref = sp.parse(script);
@@ -399,6 +401,8 @@ void ConsoleWidget::executeScript(const QString& cmd1)
 		QVariant ret = ref->eval(&cctx);
 		appendScriptResult("?", ret.toString());
 	}
+	*/
+
 //	vm::Env::instance()->runCmd(script, &cctx);
 //	if (!m_cmdOutput.isEmpty()) {
 //	}
@@ -508,9 +512,13 @@ void ConsoleWidget::onTab()
 	QString cmd = m_cmdLine->input();
 	QStringList pp;
 	QString pref;
-	if (m_compFnc) {
+	if (m_trait) {
+		pp = m_trait->complete(cmd, pref);
+	}
+	else if (m_compFnc) {
 		pp = m_compFnc(cmd, pref);
 	}
+	/*
 	else {
 		ConsoleContext ccon(m_output);
 		//ccon.con = this;
@@ -520,6 +528,7 @@ void ConsoleWidget::onTab()
 		pref = ctx.remainStr();
 		pp = ret->lsm("");
 	}
+	*/
 	if (pp.isEmpty()) {
 		m_comp->popup()->hide();
 		return;

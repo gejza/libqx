@@ -14,6 +14,8 @@ class QSocketNotifier;
 
 namespace qx {
 
+class ConsoleTrait;
+
 class LIBQX_EXPORT Console : public StdStream
 {
 	Q_OBJECT
@@ -21,14 +23,10 @@ class LIBQX_EXPORT Console : public StdStream
 	//Q_INTERFACES(qx::LogOutput)
 	using Super = StdStream;
 public:
-	using ExecFnc = std::function<void(const QString &)>;
-	using CompFnc = std::function<QStringList(const QString &, QString& pref)>;
-
 	explicit Console(QObject *parent = nullptr);
 	~Console() override;
 
-	void setExecFunc(ExecFnc fnc) {m_execFnc = fnc;}
-	void setCompleteFunc(CompFnc fnc) {m_compFnc = fnc;}
+	void setTrait(ConsoleTrait* trait) {m_trait = trait;}
 
 	void exec(const QString& src);
 
@@ -70,8 +68,7 @@ private:
 	QIODevice* m_historyFile = nullptr;
 	int m_tabPressed = 0;
 	QString m_windowTitle;
-	ExecFnc m_execFnc;
-	CompFnc m_compFnc;
+	ConsoleTrait* m_trait = nullptr;
 };
 
 } // namespace qx

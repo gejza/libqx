@@ -103,6 +103,12 @@ QStringList Env::complete(const QString &cmd, QString &pref)
 	return propertyList(cv, pref);
 }
 
+void Env::exec(const QString & cmd)
+{
+	QTextStream o(stdout);
+	o << eng()->evaluate(cmd).toString() << '\n';
+}
+
 QScriptValue Env::dump(const QScriptValue &val)
 {
 	return QString::fromUtf8(QJsonDocument::fromVariant(val.toVariant()).toJson());
