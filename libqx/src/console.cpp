@@ -302,7 +302,7 @@ void Console::onTab()
 	QStringList pp;
 	QString pref;
 	if (m_trait) {
-		pp = m_trait->comp(m_cmd, pref);
+		pp = m_trait->complete(m_cmd, pref);
 	}
 	else {
 		/*
