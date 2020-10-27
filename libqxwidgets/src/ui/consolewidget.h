@@ -68,6 +68,17 @@ public:
 	{
 		m_inputEdit->setCursorPosition(position);
 	}
+	void setHiglight(const QString& str)
+	{
+		int cp = cursorPosition();
+		QString t = input();
+		int n = cp;
+		while (n > 0 && t.at(n-1).isLetterOrNumber()) {
+			n--;
+		}
+		setInput(t.left(n) + str);
+		setCursorPosition(cp);
+	}
 	InputEdit *editor() const
 	{
 		return m_inputEdit;
@@ -75,6 +86,7 @@ public:
 Q_SIGNALS:
 	void lineEntered(const QString &contents);
 	void lineEdited(const QString &contents);
+	void lineCurrent(const QString &contents);
 private Q_SLOTS:
 	void onReturnPressed();
 private:
@@ -117,13 +129,9 @@ public:
 	explicit ConsoleWidget(QWidget *parent = nullptr);
 	~ConsoleWidget() override;
 
-	using ExecFnc = std::function<void(const QString &)>;
-	using CompFnc = std::function<QStringList(const QString &, QString& pref)>;
-	void setExecFunc(ExecFnc fnc) {m_execFnc = fnc;}
-	void setCompleteFunc(CompFnc fnc) {m_compFnc = fnc;}
+	void setTrait(qx::ConsoleTrait* trait) {m_trait = trait;}
 
-	void setEngine(qx::ScriptEngine* eng);
-	Q_SIGNAL void execute(const QString& cmd);
+	//Q_SIGNAL void execute(const QString& cmd);
 	Q_INVOKABLE void appendInfo(const QString &str);
 	Q_INVOKABLE void appendWarning(const QString &str);
 	Q_INVOKABLE void appendError(const QString &str);
@@ -144,6 +152,8 @@ protected:
 	void retranslateUi();
 
 	void onTab();
+
+	void complete(const QString& txt);
 private:
 	ConsoleOutput *m_output = nullptr;
 	CommandLine *m_cmdLine = nullptr;
@@ -154,8 +164,6 @@ private:
 	QString m_cmdOutput;
 	QTextStream m_outStr;
 	ConsoleTrait* m_trait = nullptr;
-	CompFnc m_compFnc;
-	ExecFnc m_execFnc;
 	QCompleter* m_comp = nullptr;
 	CompModel* m_comModel = nullptr;
 };

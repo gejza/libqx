@@ -268,7 +268,8 @@ ObjRef Ast::parseScript()
 {
 	vmFunc();
 	ObjRefT<ScriptRef> sr;
-	sr = new ScriptRef(ScriptEngine::instance());
+	qWarning() << "Script not implemented";
+	/*sr = new ScriptRef(ScriptEngine::instance());
 	while (1) {
 		if (_sc == Type::String) {
 			ObjRef r = new ValueRef<QString>(_sc.str());
@@ -294,6 +295,7 @@ ObjRef Ast::parseScript()
 			break;
 		}
 	}
+	*/
 	return sr.data();
 }
 

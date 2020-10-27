@@ -96,6 +96,9 @@ CommandLine::CommandLine(QWidget *parent)
 	hbox->addWidget(m_inputEdit);
 	connect(m_inputEdit, &InputEdit::returnPressed, this, &CommandLine::onReturnPressed);
 	connect(m_inputEdit, &InputEdit::textEdited, this, &CommandLine::lineEdited);
+	connect(m_inputEdit, &InputEdit::cursorPositionChanged, [this](int, int newp){
+		emit lineCurrent(m_inputEdit->text().left(newp));
+	});
 	setFocusProxy(m_inputEdit);
 	m_inputEdit->setPlaceholderText(tr("Command"));
 }
@@ -146,12 +149,21 @@ ConsoleWidget::ConsoleWidget(QWidget *parent)
 		m_comModel->_rows.append(metaObject()->property(i).name());
 	}
 	m_comp = new QCompleter(m_comModel, this);
+	//m_comp->setCompletionMode(QCompleter::UnfilteredPopupCompletion);
 	m_comp->setWidget(m_cmdLine->editor());
 
+	connect(m_cmdLine, &CommandLine::lineCurrent, this, &ConsoleWidget::complete);
 	//connect(m_cmdLine->editor(), &QLineEdit::textChanged, m_comp, &QCompleter::setCompletionPrefix);
 
-
 	//m_cmdLine->editor()->setCompleter(m_comp);
+	connect(m_comp, QOverload<const QString &>::of(&QCompleter::highlighted),
+		 [=](const QString &text){
+		m_cmdLine->setHiglight(text);
+	});
+	connect(m_comp, QOverload<const QString &>::of(&QCompleter::activated),
+		 [=](const QString &text){
+		qInfo() << "Activate" << text;
+	});
 
 	connect(m_cmdLine, &CommandLine::lineEntered, this, &ConsoleWidget::executeScript);
 	connect(m_cmdLine, &CommandLine::lineEdited, this, [this](const QString& content){
@@ -233,14 +245,6 @@ ConsoleWidget::ConsoleWidget(QWidget *parent)
 ConsoleWidget::~ConsoleWidget()
 {
 	qx::Log::unregisterOutput(this);
-}
-
-void ConsoleWidget::setEngine(ScriptEngine *eng)
-{
-	Q_UNUSED(eng)
-	//m_eng = eng;
-	//eng->registerObject("con", this);
-	//connect(eng->module(), &ScriptModule::error, this, &qx::ui::ConsoleWidget::appendError);
 }
 
 void ConsoleWidget::appendInfo(const QString &str)
@@ -387,8 +391,8 @@ void ConsoleWidget::executeScript(const QString& cmd1)
 
 	m_cmdOutput.clear();
 //	ccon.con = this;
-	if (m_execFnc) {
-		m_execFnc(script);
+	if (m_trait) {
+		m_trait->exec(script);
 	}
 	/*
 	else {
@@ -470,6 +474,7 @@ void ConsoleWidget::keyPressEvent(QKeyEvent *event)
 	}
 	else {
 		Super::keyPressEvent(event);
+		qInfo() << "Cursor pos is" << m_cmdLine->cursorPosition();
 	}
 //    if (event->key() == Qt::Key_Up) {
 //        if (d->historyIndex+1 == d->historian->historyCount())
@@ -510,13 +515,18 @@ void ConsoleWidget::retranslateUi()
 void ConsoleWidget::onTab()
 {
 	QString cmd = m_cmdLine->input();
+
+	int n = cmd.size();
+	while (n > 0 && cmd.at(n-1).isLetterOrNumber()) {
+		n--;
+	}
+	QString cmd2 = cmd.left(n);
+	QString realp = cmd.mid(n);
+
 	QStringList pp;
 	QString pref;
 	if (m_trait) {
-		pp = m_trait->complete(cmd, pref);
-	}
-	else if (m_compFnc) {
-		pp = m_compFnc(cmd, pref);
+		pp = m_trait->complete(cmd2, pref);
 	}
 	/*
 	else {
@@ -534,8 +544,49 @@ void ConsoleWidget::onTab()
 		return;
 	}
 	m_comModel->setList(pp);
-	m_comp->setCompletionPrefix(pref);
+
+	m_comp->setCompletionPrefix(realp);
 	qInfo() << "complete" << pref;
+	//m_comp->setCompletionPrefix(m_cmdLine->input());
+	m_cmdLine->editor()->complete(m_comp);
+}
+
+void ConsoleWidget::complete(const QString &txt)
+{
+	int n = txt.size();
+	while (n > 0 && txt.at(n-1).isLetterOrNumber()) {
+		n--;
+	}
+	QString cmd2 = txt.left(n);
+	QString realp = txt.mid(n);
+	if (!realp.isEmpty()) {
+		m_comp->setCompletionPrefix(realp);
+		return;
+	}
+
+	QStringList pp;
+	QString pref;
+	if (m_trait) {
+		pp = m_trait->complete(cmd2, pref);
+	}
+	/*
+	else {
+		ConsoleContext ccon(m_output);
+		//ccon.con = this;
+		vm::Ast ctx(vm::NamespaceRef::global(), &ccon);
+		vm::ObjRef ret = ctx.parse(cmd, true);
+		qInfo() << "Return" << ret->displayName() << ret->dumpAll();
+		pref = ctx.remainStr();
+		pp = ret->lsm("");
+	}
+	*/
+	if (pp.isEmpty()) {
+		m_comp->popup()->hide();
+		return;
+	}
+	m_comModel->setList(pp);
+	m_comp->setCompletionPrefix(realp);
+	//qInfo() << "complete" << pref;
 	//m_comp->setCompletionPrefix(m_cmdLine->input());
 	m_cmdLine->editor()->complete(m_comp);
 }

@@ -77,12 +77,12 @@ int main(int argc, char *argv[])
 	env.registerObject("con", &c);
 	c.setTrait(&env);
 
-	qx::vm::NamespaceRef::global()->registerObject("app", &a);
-	qx::vm::NamespaceRef::global()->registerObject("con", &c);
+	//qx::vm::NamespaceRef::global()->registerObject("app", &a);
+	//qx::vm::NamespaceRef::global()->registerObject("con", &c);
 	MainWindow* w = nullptr;
 	if (parser.positionalArgumentList.isEmpty()) {
 		if (uiopt) {
-			w = new MainWindow();
+			w = new MainWindow(&env);
 			w->show();
 		}
 		else {

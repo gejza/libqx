@@ -71,8 +71,11 @@ QStringList Env::propertyList(const QScriptValue &val, const QString& pref)
 	QScriptValueIterator it(val);
 	while (it.hasNext()) {
 		it.next();
+		if (it.flags() & QScriptValue::SkipInEnumeration) {
+			continue;
+		}
 		if (it.name().startsWith(pref)) {
-			ret << it.name();
+			ret << it.scriptName();
 		}
 	}
 	if (val.prototype().isObject()) {

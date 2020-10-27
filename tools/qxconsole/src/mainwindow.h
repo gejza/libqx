@@ -3,13 +3,17 @@
 
 #include <qx/mainwindow.h>
 
+namespace qx {
+class ConsoleTrait;
+}
+
 class MainWindow : public qx::MainWindow
 {
 	Q_OBJECT
 
 	using Super = qx::MainWindow;
 public:
-	MainWindow(QWidget *parent = nullptr);
+	MainWindow(qx::ConsoleTrait* trait, QWidget *parent = nullptr);
 	~MainWindow();
 private:
 };

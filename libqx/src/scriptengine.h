@@ -35,7 +35,6 @@ class LIBQX_EXPORT ScriptEngine : public QObject
 public:
 	explicit ScriptEngine(QObject *parent = nullptr);
 	~ScriptEngine() override;
-	static ScriptEngine* instance();
 
 	ScriptModule *module() const {return m_module;}
 	QJSEngine *engine() const {return m_engine;}
@@ -57,6 +56,7 @@ public:
 
 	QStringList complete(const QString& cmd, QString& prefix);
 protected:
+	static ScriptEngine* instance();
 	static ScriptEngine* self;
 private:
 	QJSEngine* m_engine = nullptr;

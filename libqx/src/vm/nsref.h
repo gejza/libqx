@@ -35,7 +35,7 @@ public:
 	Q_DECL_DEPRECATED void registerObject(const QString& name, QObject *obj);
 	void registerRef(const QString& name, const ObjRef& ref);
 	void registerProp(const QString& name, PropFunc fnc);
-
+protected:
 	Q_DECL_DEPRECATED static NamespaceRef* global();
 protected:
 	QMap<QString, ObjRef> objs;

@@ -5,12 +5,12 @@
 #include <qx/scriptengine.h>
 #include <qx/objectpropertybrowser.h>
 
-MainWindow::MainWindow(QWidget *parent)
+MainWindow::MainWindow(qx::ConsoleTrait* trait, QWidget *parent)
 	: Super(parent)
 {
 	auto* c = new qx::ui::ConsoleWidget(this);
 	auto* eng = new qx::ScriptEngine(this);
-	c->setEngine(eng);
+	c->setTrait(trait);
 	qx::Log::registerOutput(c);
 	setCentralWidget(c);
 

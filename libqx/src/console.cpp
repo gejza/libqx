@@ -181,7 +181,8 @@ void Console::grabInput()
 	connect(m_inputNotifier, &QSocketNotifier::activated, this, &Console::onNotify);
 	m_inputNotifier->setEnabled(true);
 
-	QFile* fo = new QFile("/home/gejza/.bash_history", this);
+	//QFile* fo = new QFile("/home/gejza/.bash_history", this);
+	QFile* fo = new QFile("/home/gejza/.qx_history", this);
 	if (!fo->open(QIODevice::ReadWrite|QIODevice::Text)) {
 		qWarning() << fo->errorString();
 		delete fo;
