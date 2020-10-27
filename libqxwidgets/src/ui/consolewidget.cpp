@@ -392,7 +392,10 @@ void ConsoleWidget::executeScript(const QString& cmd1)
 	m_cmdOutput.clear();
 //	ccon.con = this;
 	if (m_trait) {
-		m_trait->exec(script);
+		QString ret = m_trait->exec(script);
+		if (!ret.isEmpty()) {
+			appendScriptResult("?", ret);
+		}
 	}
 	/*
 	else {
@@ -474,7 +477,6 @@ void ConsoleWidget::keyPressEvent(QKeyEvent *event)
 	}
 	else {
 		Super::keyPressEvent(event);
-		qInfo() << "Cursor pos is" << m_cmdLine->cursorPosition();
 	}
 //    if (event->key() == Qt::Key_Up) {
 //        if (d->historyIndex+1 == d->historian->historyCount())
@@ -546,8 +548,6 @@ void ConsoleWidget::onTab()
 	m_comModel->setList(pp);
 
 	m_comp->setCompletionPrefix(realp);
-	qInfo() << "complete" << pref;
-	//m_comp->setCompletionPrefix(m_cmdLine->input());
 	m_cmdLine->editor()->complete(m_comp);
 }
 

@@ -53,6 +53,9 @@ QScriptEngineDebugger* Env::setDebug()
 QScriptValue Env::runFile(const QString &fn)
 {
 	QScriptValue jv = m_eng->evaluate(Utils::fileContent(fn), fn);
+	if (eng()->hasUncaughtException()) {
+		qWarning() << "Script error on line" << eng()->uncaughtExceptionLineNumber() << eng()->uncaughtException().toString() << eng()->uncaughtExceptionBacktrace();
+	}
 	if (jv.isError()) {
 		qWarning() << fn << ":" << jv.toString();
 	}
@@ -106,10 +109,18 @@ QStringList Env::complete(const QString &cmd, QString &pref)
 	return propertyList(cv, pref);
 }
 
-void Env::exec(const QString & cmd)
+QString Env::exec(const QString & cmd)
 {
-	QTextStream o(stdout);
-	o << eng()->evaluate(cmd).toString() << '\n';
+	QScriptValue ret = eng()->evaluate(cmd, "typein");
+	if (eng()->hasUncaughtException()) {
+		qWarning() << "Script error on line" << eng()->uncaughtExceptionLineNumber() << eng()->uncaughtException().toString() << eng()->uncaughtExceptionBacktrace();
+		return eng()->uncaughtException().toString();
+	}
+
+	if (!ret.isUndefined()) {
+		return ret.toString();
+	}
+	return QString();
 }
 
 QScriptValue Env::dump(const QScriptValue &val)

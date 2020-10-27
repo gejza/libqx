@@ -26,7 +26,7 @@ public:
 	QStringList propertyList(const QScriptValue& val, const QString &pref);
 
 	QStringList complete(const QString &, QString& pref) Q_DECL_OVERRIDE;
-	void exec(const QString &) Q_DECL_OVERRIDE;
+	QString exec(const QString &) Q_DECL_OVERRIDE;
 
 	Q_INVOKABLE QScriptValue dump(const QScriptValue& val);
 private:

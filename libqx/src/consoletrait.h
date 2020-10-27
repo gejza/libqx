@@ -11,7 +11,7 @@ public:
 	ConsoleTrait();
 	virtual ~ConsoleTrait() = default;
 
-	virtual void exec(const QString &) = 0;
+	virtual QString exec(const QString &) = 0;
 	virtual QStringList complete(const QString &, QString& pref) = 0;
 };
 

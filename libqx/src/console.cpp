@@ -130,7 +130,11 @@ Console::~Console()
 void Console::exec(const QString &src)
 {
 	if (m_trait) {
-		m_trait->exec(src);
+		QString ret = m_trait->exec(src);
+		if (!ret.isEmpty()) {
+			QTextStream qout(stdout);
+			qout << ret << '\n';
+		}
 	}
 	/*
 	ConsoleContext ccon(this);
