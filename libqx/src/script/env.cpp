@@ -34,6 +34,7 @@ Env::Env(QObject *parent)
 	: Super(parent)
 {
 	m_eng = new QScriptEngine(this);
+	m_eng->setProcessEventsInterval(200);
 	registerObject("env", this);
 	m_eng->globalObject().setProperty("print", m_eng->newFunction(print_function));
 }
