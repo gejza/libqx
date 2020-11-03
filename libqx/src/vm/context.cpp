@@ -1,7 +1,7 @@
 #include "context.h"
 #include "objref.h"
 #include "env.h"
-#include "../stdstream.h"
+#include "../io/stdstream.h"
 
 #include <QLoggingCategory>
 
@@ -157,7 +157,7 @@ ContextStdOut::ContextStdOut(Context *parent)
 
 QIODevice *ContextStdOut::cout()
 {
-	static StdStream o;
+	static io::StdStream o;
 	return &o;
 }
 

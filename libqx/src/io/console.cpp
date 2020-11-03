@@ -1,8 +1,9 @@
 #include "console.h"
 #include "consoletrait.h"
-#include "vm/env.h"
-#include "vm/context.h"
-#include "vm/ast.h"
+//#include "vm/env.h"
+//#include "vm/context.h"
+//#include "vm/ast.h"
+//#include "scriptengine.h"
 
 #include <QSocketNotifier>
 #include <QTextStream>
@@ -15,9 +16,9 @@
 #include <QFile>
 #include <QElapsedTimer>
 
-#include "scriptengine.h"
 
 namespace qx {
+namespace io {
 
 static struct termios saved_attributes;
 
@@ -462,4 +463,5 @@ void Console::moveHistory(int d)
 	showPrompt();
 }
 
+} // namespace io
 } // namespace qx

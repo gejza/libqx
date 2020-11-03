@@ -62,7 +62,7 @@ MsgType LogPrivate::levelFromMsgType(QtMsgType type)
 
 LogPrivate::LogPrivate()
 {
-	cat.level = MsgType::Info;
+	cat.level = MsgType::Debug;
 	cat.setLevel(QStringList{"qt"}, MsgType::Warning);
 }
 

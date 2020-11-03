@@ -3,6 +3,7 @@
 #include <QDebug>
 
 namespace qx {
+namespace io {
 
 IOStream::IOStream(QObject *parent)
 	: Super(parent)
@@ -76,4 +77,5 @@ TermOut &operator<<(TermOut &out, Qt::GlobalColor c)
 	return out;
 }
 
+} // namespace io
 } // namespace qx

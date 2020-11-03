@@ -1,4 +1,4 @@
-#include "console.h"
+#include "io/console.h"
 #include "log.h"
 #include "logprivate.h"
 #include "cl/optionsdescription.h"
@@ -34,117 +34,19 @@ void category_filter(QLoggingCategory *category)
 enum TTYColor {Black=0, Red, Green, Brown, Blue, Magenta, Cyan, LightGray,
 			   Gray, LightRed, LightGreen, Yellow, LightBlue, LightMagenta, LightCyan, White};
 
-//void necrolog(QtMsgType type, const QMessageLogContext &context, const QString &msg)
-//{
-//	//	if (context.category) {
-//	//		QtMsgType t2 = __log->min;
-//	//		if (toprior(type) < toprior(__log->min)) {
-//	//			return;
-//	//		}
-//	//		QtMsgType ml = __log->cats.value(context.category, QtWarningMsg);
-//	//		if (toprior(type) < toprior(ml)) {
-//	//			return;
-//	//		}
-//	//	}
-//	bool old = Console::lock();
-//	QElapsedTimer nn;
-//	nn.start();
-//	qint64 ms = nn.msecsSinceReference();
-//	//<< QDateTime::currentDateTime().toString("h:mm:ss.zzz");
-//	//Console::out() << "\033[32m" << QString::asprintf("%6d.%03d", uint(ms / 1000), uint(ms % 1000));
-//	Console::err() << QString::asprintf("%6d.%03d", uint(ms / 1000), uint(ms % 1000));
-//	if (context.file) {
-//		Console::err() << "\033[33m" << '[' << context.file << ':' << context.line << ']';
-//	}
-//	if (context.category) {
-//		Console::err() << "\033[1;37m" << '(' << context.category << ')';
-//	}
-//	switch (type) {
-//	case QtDebugMsg:
-//		Console::err() << "\033[37m|D|";
-//		break;
-//	case QtInfoMsg:
-//		Console::err() << "\033[1;36m|I|";
-//		break;
-//	case QtWarningMsg:
-//		Console::err() << "\033[1;35m|W|";
-//		break;
-//	case QtCriticalMsg:
-//		Console::err() << "\033[1;31m|E|";
-//		break;
-//	case QtFatalMsg:
-//		Console::err() << "\033[1;31m|F|";
-//		break;
-//	}
-//	Console::err() << ' ';
-//	Console::err() << msg;
-//	Console::err() << "\033[0m\n";
-//	Console::err().flush();
-//	if (old) {
-//		Console::unlock();
-//	}
-//}
-
-/*
-void def_handler(QtMsgType type, const QMessageLogContext &context, const QString &msg)
-{
-	//	if (context.category) {
-	//		QtMsgType t2 = __log->min;
-	//		if (toprior(type) < toprior(__log->min)) {
-	//			return;
-	//		}
-	//		QtMsgType ml = __log->cats.value(context.category, QtWarningMsg);
-	//		if (toprior(type) < toprior(ml)) {
-	//			return;
-	//		}
-	//	}
-	bool old = Console::lock();
-	if (context.file) {
-		Console::out() << '[' << context.file << ':' << context.line << ']';
-	}
-	if (context.category && QLatin1String(context.category) != "default") {
-		Console::out() << '(' << context.category << ')';
-	}
-	switch (type) {
-	case QtDebugMsg:
-		Console::out() << "|D|";
-		break;
-	case QtInfoMsg:
-		Console::out() << "|I|";
-		break;
-	case QtWarningMsg:
-		Console::out() << "|W|";
-		break;
-	case QtCriticalMsg:
-		Console::out() << "|E|";
-		break;
-	case QtFatalMsg:
-		Console::out() << "|F|";
-		break;
-	}
-	Console::out() << ' ';
-	Console::out() << msg;
-	Console::out() << "\n";
-	Console::out().flush();
-	if (old) {
-		Console::unlock();
-	}
-}
-*/
 
 QMutex mutex;
 
 void message_handler(QtMsgType type, const QMessageLogContext &context, const QString &msg)
 {
-	if (!__log.exists() || __log->outs.isEmpty()) {
-		StdStream out;
+	QMutexLocker locker(&mutex);
+	if (!__log.exists() || __log->enable_stdout) {
+		io::StdStream out;
 		out.logMessage(type, context, msg);
 	}
-	else {
+	if (__log.exists()) {
 		for (auto it=__log->outs.begin();it != __log->outs.end();++it) {
-			mutex.lock();
 			(*it)->logMessage(type, context, msg);
-			mutex.unlock();
 		}
 	}
 }
@@ -169,9 +71,12 @@ void Log::init()
 
 }
 
-void Log::registerOutput(LogOutput *out)
+void Log::registerOutput(LogOutput *out, bool replace_con)
 {
 	__log->outs.append(out);
+	if (replace_con) {
+		__log->enable_stdout = false;
+	}
 }
 
 void Log::unregisterOutput(LogOutput *out)

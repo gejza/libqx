@@ -23,7 +23,7 @@ class LIBQX_EXPORT Log
 public:
 	Log();
 	static void init();
-	static void registerOutput(LogOutput* out);
+	static void registerOutput(LogOutput* out, bool replace_con);
 	static void unregisterOutput(LogOutput* out);
 
 	static void addOptions(cl::OptionsDescription& desc);

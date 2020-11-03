@@ -5,13 +5,13 @@
 #include <qx/scriptengine.h>
 #include <qx/objectpropertybrowser.h>
 
-MainWindow::MainWindow(qx::ConsoleTrait* trait, QWidget *parent)
+MainWindow::MainWindow(qx::io::ConsoleTrait* trait, QWidget *parent)
 	: Super(parent)
 {
 	auto* c = new qx::ui::ConsoleWidget(this);
 	auto* eng = new qx::ScriptEngine(this);
 	c->setTrait(trait);
-	qx::Log::registerOutput(c);
+	qx::Log::registerOutput(c, false);
 	setCentralWidget(c);
 
 //	auto* m_ctrl = new qx::ObjectPropertyBrowser(this);

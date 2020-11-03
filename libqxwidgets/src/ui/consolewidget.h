@@ -19,7 +19,7 @@ class QJSValue;
 
 namespace qx {
 class ScriptEngine;
-class ConsoleTrait;
+namespace io { class ConsoleTrait; }
 namespace ui {
 
 class PromptLabel : public QLabel
@@ -129,7 +129,7 @@ public:
 	explicit ConsoleWidget(QWidget *parent = nullptr);
 	~ConsoleWidget() override;
 
-	void setTrait(qx::ConsoleTrait* trait) {m_trait = trait;}
+	void setTrait(qx::io::ConsoleTrait* trait) {m_trait = trait;}
 
 	//Q_SIGNAL void execute(const QString& cmd);
 	Q_INVOKABLE void appendInfo(const QString &str);
@@ -163,7 +163,7 @@ private:
 	//QPointer<qx::ScriptEngine> m_eng;
 	QString m_cmdOutput;
 	QTextStream m_outStr;
-	ConsoleTrait* m_trait = nullptr;
+	io::ConsoleTrait* m_trait = nullptr;
 	QCompleter* m_comp = nullptr;
 	CompModel* m_comModel = nullptr;
 };

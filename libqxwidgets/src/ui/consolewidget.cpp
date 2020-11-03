@@ -3,7 +3,8 @@
 #include <qx/scriptengine.h>
 #include <qx/scriptmodule.h>
 #include <qx/htmlformater.h>
-#include <qx/consoletrait.h>
+#include <qx/io/consoletrait.h>
+#include <qx/io/iostream.h>
 
 #include <QAbstractItemView>
 #include <QBoxLayout>
@@ -20,16 +21,12 @@
 #include <QShortcut>
 #include <QTextStream>
 
-#include <qx/vm/env.h>
-#include <qx/vm/ast.h>
-#include <qx/iostream.h>
-
 namespace qx {
 namespace ui {
 
-class ConsoleContext : public IOStream,  public vm::Context
+class ConsoleContext : public io::IOStream,  public vm::Context
 {
-	using Super = IOStream;
+	using Super = io::IOStream;
 public:
 	ConsoleContext(ConsoleOutput* c) : Super(c), vm::Context(nullptr), con(c) {
 		open(WriteOnly);

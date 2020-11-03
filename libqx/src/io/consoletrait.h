@@ -1,9 +1,10 @@
-#ifndef QX_CONSOLETRAIT_H
-#define QX_CONSOLETRAIT_H
+#ifndef QX_IO_CONSOLETRAIT_H
+#define QX_IO_CONSOLETRAIT_H
 
 #include <QString>
 
 namespace qx {
+namespace io {
 
 class ConsoleTrait
 {
@@ -15,6 +16,7 @@ public:
 	virtual QStringList complete(const QString &, QString& pref) = 0;
 };
 
+} // namespace io
 } // namespace qx
 
-#endif // QX_CONSOLETRAIT_H
+#endif // QX_IO_CONSOLETRAIT_H

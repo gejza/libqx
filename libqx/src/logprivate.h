@@ -40,6 +40,7 @@ public:
 	void filter(QLoggingCategory *category);
 	LogCat cat;
 	QVector<LogOutput*> outs;
+	bool enable_stdout = true;
 };
 
 } // namespace qx

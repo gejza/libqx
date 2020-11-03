@@ -1,12 +1,13 @@
-#ifndef QX_IOSTREAM_H
-#define QX_IOSTREAM_H
+#ifndef QX_IO_IOSTREAM_H
+#define QX_IO_IOSTREAM_H
 
-#include "libqx_global.h"
+#include "../libqx_global.h"
 
 #include <QIODevice>
 #include <QTextStream>
 
 namespace qx {
+namespace io {
 
 class LIBQX_EXPORT IOStream : public QIODevice
 {
@@ -49,7 +50,7 @@ public:
 
 TermOut& operator<<(TermOut& out, Qt::GlobalColor c);
 
-
+} // namespace io
 } // namespace qx
 
-#endif // QX_IOSTREAM_H
+#endif // QX_IO_IOSTREAM_H

@@ -1,7 +1,7 @@
 #include <QtTest>
 
 // add necessary includes here
-#include <qx/console.h>
+#include <qx/tm/console.h>
 #include <qx/log.h>
 #include <qx/vm/context.h>
 #include <qx/vm/ast.h>

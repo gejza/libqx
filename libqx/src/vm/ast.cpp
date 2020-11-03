@@ -2,7 +2,7 @@
 #include "context.h"
 #include "jsref.h"
 #include "ref.h"
-#include "../iostream.h"
+#include "../io/iostream.h"
 #include "../scriptengine.h"
 
 #include <QLoggingCategory>
@@ -382,7 +382,7 @@ void Ast::pushOp(Op op)
 	}
 	if (op == ')') {
 		while (!_stack.op.isEmpty() && _stack.op.top() != '(') {
-			TermOut o(_ctx->cout());
+			io::TermOut o(_ctx->cout());
 			_stack.dump(o);
 			_stack.doOp(_stack.op.pop());
 		}

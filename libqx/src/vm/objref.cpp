@@ -3,7 +3,7 @@
 #include "context.h"
 
 #include "../utils.h"
-#include "../iostream.h"
+#include "../io/iostream.h"
 
 #include <QMetaProperty>
 #include <QDebug>
@@ -143,7 +143,7 @@ ObjRef PropertyRef::value() const
 
 void PropertyRef::printdoc(QIODevice *out) const
 {
-	TermOut o(out);
+	io::TermOut o(out);
 	o << obj->metaObject()->property(index).name() << " = " << obj->metaObject()->property(index).typeName();
 }
 

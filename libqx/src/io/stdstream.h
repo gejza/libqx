@@ -1,10 +1,11 @@
-#ifndef QX_STDSTREAM_H
-#define QX_STDSTREAM_H
+#ifndef QX_IO_STDSTREAM_H
+#define QX_IO_STDSTREAM_H
 
 #include "iostream.h"
-#include "log.h"
+#include "../log.h"
 
 namespace qx {
+namespace io {
 
 class LIBQX_EXPORT StdStream : public IOStream, public LogOutput
 {
@@ -35,6 +36,7 @@ public:
 	static void writeToOut(const char *data, qint64 len = -1);
 };
 
+} // namespace io
 } // namespace qx
 
-#endif // QX_STDSTREAM_H
+#endif // QX_IO_STDSTREAM_H

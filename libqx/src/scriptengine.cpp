@@ -2,7 +2,6 @@
 #include "scriptmodule.h"
 #include "log.h"
 #include "pluginmanager.h"
-#include "console.h"
 #include "vm.h"
 #include "vm/jsref.h"
 

@@ -9,6 +9,7 @@
 #include <cxxabi.h>
 
 namespace qx {
+namespace io {
 
 namespace  {
 bool __prompted = false;
@@ -442,4 +443,5 @@ void StdStream::resetColor()
 	reset_color();
 }
 
+} // namespace io
 } // namespace qx

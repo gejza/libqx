@@ -1,10 +1,10 @@
-#ifndef QX_CONSOLE_H
-#define QX_CONSOLE_H
+#ifndef QX_IO_CONSOLE_H
+#define QX_IO_CONSOLE_H
 
-#include "libqx_global.h"
-#include "log.h"
+#include "../libqx_global.h"
+#include "../log.h"
 #include "stdstream.h"
-#include "vm/context.h"
+#include "../vm/context.h"
 
 
 #include <QPointer>
@@ -13,6 +13,7 @@
 class QSocketNotifier;
 
 namespace qx {
+namespace io {
 
 class ConsoleTrait;
 
@@ -71,6 +72,7 @@ private:
 	ConsoleTrait* m_trait = nullptr;
 };
 
+} // namespace io
 } // namespace qx
 
-#endif // QX_CONSOLE_H
+#endif // QX_IO_CONSOLE_H

@@ -1,6 +1,6 @@
 #include "ref.h"
 #include "context.h"
-#include "../iostream.h"
+#include "../io/iostream.h"
 
 namespace qx {
 namespace vm {
@@ -42,7 +42,7 @@ ObjRef AbstractRef::value() const
 
 void AbstractRef::printdoc(QIODevice *out) const
 {
-	TermOut o(out);
+	io::TermOut o(out);
 	o << "ObjRef=" << displayName() << "\n";
 }
 

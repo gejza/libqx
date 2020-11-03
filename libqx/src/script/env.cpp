@@ -53,6 +53,7 @@ QScriptEngineDebugger* Env::setDebug()
 
 QScriptValue Env::runFile(const QString &fn)
 {
+	jsInfo() << "Run script" << fn;
 	QScriptValue jv = m_eng->evaluate(Utils::fileContent(fn), fn);
 	if (eng()->hasUncaughtException()) {
 		qWarning() << "Script error on line" << eng()->uncaughtExceptionLineNumber() << eng()->uncaughtException().toString() << eng()->uncaughtExceptionBacktrace();

@@ -2,7 +2,7 @@
 #define QX_SCRIPT_ENV_H
 
 #include "../libqx_global.h"
-#include "../consoletrait.h"
+#include "../io/consoletrait.h"
 #include <QScriptEngine>
 
 class QScriptEngineDebugger;
@@ -11,7 +11,7 @@ class QMainWindow;
 namespace qx {
 namespace script {
 
-class LIBQX_EXPORT Env : public QObject, public ConsoleTrait
+class LIBQX_EXPORT Env : public QObject, public io::ConsoleTrait
 {
 	Q_OBJECT
 	using Super = QObject;
