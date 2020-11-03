@@ -1,5 +1,11 @@
-QT += gui qml script
+QT += gui qml
 
+qtHaveModule(script) {
+    QT += script
+}
+else {
+    message("Qt Script disabled")
+}
 qtHaveModule(scripttools): QT += scripttools
 
 include(../libqx.pri)

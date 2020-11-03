@@ -3,13 +3,18 @@
 
 #include "../libqx_global.h"
 #include "../io/consoletrait.h"
+#include <QObject>
+#ifdef QT_SCRIPT_LIB
 #include <QScriptEngine>
+#endif
 
 class QScriptEngineDebugger;
 class QMainWindow;
 
 namespace qx {
 namespace script {
+
+#ifdef QT_SCRIPT_LIB
 
 class LIBQX_EXPORT Env : public QObject, public io::ConsoleTrait
 {
@@ -34,7 +39,13 @@ private:
 	QScriptEngineDebugger* m_dbg = nullptr;
 };
 
+#else
+using Env = io::ConsoleTraitNull;
+
+#endif
+
 } // namespace script
 } // namespace qx
+
 
 #endif // QX_SCRIPT_ENV_H

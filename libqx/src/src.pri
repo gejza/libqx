@@ -29,7 +29,10 @@ include(vm/vm.pri)
 include(meta/meta.pri)
 include(cl/cl.pri)
 include(di/di.pri)
+
+qtHaveModule(script) {
 include(script/script.pri)
+}
 
 !android {
 SOURCES += \
