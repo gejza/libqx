@@ -5,6 +5,7 @@
 #include "../log.h"
 #include "stdstream.h"
 #include "../vm/context.h"
+#include "inputcontrol.h"
 
 
 #include <QPointer>
@@ -62,10 +63,9 @@ protected:
 private:
 	QSocketNotifier *m_inputNotifier = nullptr;
 	QString m_prompt;
-	QString m_cmd;
+	InputControl m_cmd;
 	QStringList m_history;
 	int m_historyPos = 0;
-	int m_cursorPos = 0;
 	QIODevice* m_historyFile = nullptr;
 	int m_tabPressed = 0;
 	QString m_windowTitle;

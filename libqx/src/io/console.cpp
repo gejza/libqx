@@ -308,7 +308,7 @@ void Console::onTab()
 	QStringList pp;
 	QString pref;
 	if (m_trait) {
-		pp = m_trait->complete(m_cmd, pref);
+		pp = m_trait->complete(m_cmd.beforeCursor(), pref);
 	}
 	else {
 		/*
@@ -328,8 +328,7 @@ void Console::onTab()
 	QString mp = sharedprefix(pp);
 	if (mp.size() > pref.size()) {
 		mp.remove(0, pref.size());
-		m_cmd.append(mp);
-		m_cursorPos++;
+		m_cmd.replace(mp);
 		if (isPrompted()) {
 			writePrompt(mp);
 		}
@@ -363,12 +362,20 @@ void Console::onEscSeq(char c, int n)
 		return;
 	}
 	if (c == 'D') {
-		TermOut(this).esc('G', m_prompt.size()+1);
+		hidePrompt();
+		m_cmd.moveCursor(-1);
+		showPrompt();
 		return;
+		//TermOut(this).esc('G', m_prompt.size()+1);
+		//return;
 	}
 	if (c == 'C') {
-		TermOut(this).esc(c);
+		hidePrompt();
+		m_cmd.moveCursor(1);
+		showPrompt();
 		return;
+		//TermOut(this).esc(c);
+		//return;
 	}
 
 	//hidePrompt();
@@ -383,7 +390,8 @@ void Console::showPrompt()
 	writePrompt("\033[32;1m");
 	writePrompt(m_prompt);
 	writePrompt("\033[0m\033[1m");
-	writePrompt(m_cmd);
+	writePrompt(m_cmd.text);
+	writePrompt(QString("\033[%1G").arg(m_prompt.size()+m_cmd.cursor+1));
 }
 
 //bool Console::hidePrompt(bool norem)
@@ -407,23 +415,28 @@ void Console::showPrompt()
 void Console::addChar(char c)
 {
 	if (c == 127) {
-		if (!m_cmd.isEmpty()) {
-			m_cmd.resize(m_cmd.size()-1);
-			m_cursorPos--;
+		if (m_cmd.backspace()) {
 			if (isPrompted()) {
 				writePrompt("\033[D\033[K");
 			}
 		}
 		return;
 	}
-	m_cmd.append(QChar(c));
-	m_cursorPos++;
 	if (isPrompted()) {
+		hidePrompt();
+		m_cmd.input(QChar(c));
+		showPrompt();
+	}
+	else {
+		m_cmd.input(QChar(c));
+	}
+
+	/*if (isPrompted()) {
 		QString cc;
 		cc.append(QChar(c));
 		writePrompt(cc);
-	}
-	//fflush(stdout);
+	}*/
+
 }
 
 void Console::runCmd()
@@ -433,7 +446,7 @@ void Console::runCmd()
 		showPrompt();
 		return;
 	}
-	QString cmd = m_cmd;
+	QString cmd = m_cmd.text;
 	finishPrompt();
 	m_cmd.clear();
 	m_history.append(cmd);
@@ -443,7 +456,6 @@ void Console::runCmd()
 		m_historyFile->write("\n", 1);
 	}
 	m_historyPos = m_history.size();
-	m_cursorPos = 0;
 	showPrompt();
 }
 
@@ -454,7 +466,7 @@ void Console::moveHistory(int d)
 		return;
 	hidePrompt();
 	if (newPosition < m_history.size()) {
-		m_cmd = m_history.at(newPosition);
+		m_cmd.set(m_history.at(newPosition));
 	}
 	else {
 		m_cmd.clear();
