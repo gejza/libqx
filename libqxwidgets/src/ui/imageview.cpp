@@ -1,5 +1,8 @@
 #include "imageview.h"
 
+#include <QTimer>
+#include <QDebug>
+
 namespace qx {
 namespace ui {
 
@@ -18,6 +21,16 @@ ImageView::ImageView(QWidget *parent)
 	//setMovement(QListView::Snap);
 	//setAcceptDrops(true);
 	//setDropIndicatorShown(true);
+
+	/*
+	QTimer* t = new QTimer(this);
+	connect(t, &QTimer::timeout, this, [this](){
+		qInfo() << "Refresh";
+		update();
+		model()->dataChanged()
+		//reset();
+	});
+	t->start(2000);*/
 }
 
 void ImageView::setImgSize(const QSize &s)

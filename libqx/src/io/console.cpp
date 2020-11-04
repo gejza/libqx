@@ -387,11 +387,16 @@ void Console::showPrompt()
 	if (isPrompted()) {
 		return;
 	}
+
+	writeProgress("Task", m_cmd.cursor);
+	return;
 	writePrompt("\033[32;1m");
 	writePrompt(m_prompt);
 	writePrompt("\033[0m\033[1m");
 	writePrompt(m_cmd.text);
 	writePrompt(QString("\033[%1G").arg(m_prompt.size()+m_cmd.cursor+1));
+
+
 }
 
 //bool Console::hidePrompt(bool norem)

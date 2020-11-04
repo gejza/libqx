@@ -6,7 +6,7 @@
 #include <db.h>
 #include <cstring>
 
-Q_LOGGING_CATEGORY(logDb,"qx.db", QtInfoMsg)
+Q_LOGGING_CATEGORY(logDb,"qx.db", QtDebugMsg)
 
 #define dbDebug() qCDebug(logDb)
 #define dbInfo() qCInfo(logDb)
@@ -245,6 +245,7 @@ void DbEnv::registerSequence(int index, int db, const char *key, int start)
 
 QByteArray DbEnv::get(int db, const QByteArray &key, bool req)
 {
+	dbDebug() << "Get from db" << db << key;
 	Q_D(DbEnv);
 	QBT kk(key);
 	BBT<1024*1024> dd;

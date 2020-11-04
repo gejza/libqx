@@ -3,10 +3,14 @@
 #include <QElapsedTimer>
 #include <unistd.h>
 #include <iostream>
-
 #include <QRegularExpression>
+
+#ifndef Q_OS_ANDROID
+
 #include <execinfo.h>
 #include <cxxabi.h>
+
+#endif
 
 namespace qx {
 namespace io {
@@ -234,6 +238,7 @@ Q_AUTOTEST_EXPORT QByteArray qCleanupFuncinfo(QByteArray info)
 static QStringList backtraceFramesForLogMessage(int frameCount)
 {
 	QStringList result;
+#ifndef Q_OS_ANDROID
 	if (frameCount == 0)
 		return result;
 	// The results of backtrace_symbols looks like this:
@@ -280,6 +285,7 @@ static QStringList backtraceFramesForLogMessage(int frameCount)
 			numberPrinted++;
 		}
 	}
+#endif
 	return result;
 }
 
@@ -389,6 +395,30 @@ void StdStream::finishPrompt()
 bool StdStream::isPrompted() const
 {
 	return __prompted;
+}
+
+void StdStream::writeProgress(const QString &label, int proc)
+{
+	setColor(Qt::green);
+	writePrompt(label);
+	writePrompt("  ");
+	writePrompt(QString("[%1%]").arg(proc, 4));
+	writePrompt(" ");
+	resetColor();
+	static int max_width = 0;
+	if (!max_width) {
+		max_width = qEnvironmentVariableIntValue("COLUMNS") - 15;
+		if (max_width < 70) {
+			max_width = 70;
+		}
+	}
+
+	int num = proc * max_width / 100;
+	writePrompt("[");
+	for (int i=0;i < max_width;i++) {
+		writePrompt(i < num ? "#":".");
+	}
+	writePrompt("]");
 }
 
 int totermcolor(Qt::GlobalColor c)

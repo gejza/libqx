@@ -28,6 +28,8 @@ public:
 	void finishPrompt();
 	bool isPrompted() const;
 
+	void writeProgress(const QString& label, int proc);
+
 	void setColor(Qt::GlobalColor c) override;
 	void resetColor() override;
 
