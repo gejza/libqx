@@ -1,5 +1,6 @@
 #include "console.h"
 #include "consoletrait.h"
+#include "printout.h"
 //#include "vm/env.h"
 //#include "vm/context.h"
 //#include "vm/ast.h"
@@ -329,9 +330,10 @@ void Console::onTab()
 	if (mp.size() > pref.size()) {
 		mp.remove(0, pref.size());
 		m_cmd.replace(mp);
-		if (isPrompted()) {
-			writePrompt(mp);
-		}
+		//if (isPrompted()) {
+		//	writePrompt(mp);
+		//}
+		showPrompt();
 		m_tabPressed = 0;
 		return;
 	}
@@ -384,19 +386,19 @@ void Console::onEscSeq(char c, int n)
 
 void Console::showPrompt()
 {
-	if (isPrompted()) {
-		return;
-	}
+	//if (isPrompted()) {
+	//	return;
+	//}
 
-	writeProgress("Task", m_cmd.cursor);
-	return;
-	writePrompt("\033[32;1m");
-	writePrompt(m_prompt);
-	writePrompt("\033[0m\033[1m");
-	writePrompt(m_cmd.text);
-	writePrompt(QString("\033[%1G").arg(m_prompt.size()+m_cmd.cursor+1));
+	//writeProgress("Task", m_cmd.cursor);
+	//return;
 
-
+	QString p;
+	p += "\033[32;1m";
+	p += m_prompt;
+	p += "\033[0m\033[1m";
+	p += m_cmd.text;
+	PrintOut::global().writePrompt2(p, m_prompt.size()+m_cmd.cursor+1);
 }
 
 //bool Console::hidePrompt(bool norem)
@@ -421,9 +423,7 @@ void Console::addChar(char c)
 {
 	if (c == 127) {
 		if (m_cmd.backspace()) {
-			if (isPrompted()) {
-				writePrompt("\033[D\033[K");
-			}
+			showPrompt();
 		}
 		return;
 	}

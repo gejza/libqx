@@ -1,0 +1,44 @@
+#ifndef QX_IO_PRINTOUT_H
+#define QX_IO_PRINTOUT_H
+
+#include "../libqx_global.h"
+#include <Qt>
+
+namespace qx {
+namespace io {
+
+class LIBQX_EXPORT PrintOut
+{
+public:
+	PrintOut(int fileno);
+	~PrintOut();
+
+	static PrintOut& global();
+
+	void writeToOut(char c);
+	void writeToOut(const QString& str);
+	void writeToOut(const char *data, qint64 len = -1);
+	void writePrompt2(const QString& str, int cursor);
+	void writeProgress(const QString& label, int val, int max);
+	Q_DECL_DEPRECATED bool isPrompted() const {return _prompted;}
+
+	void setColor(Qt::GlobalColor c);
+	void resetColor();
+
+	void hidePrompt();
+	void finishPrompt();
+
+	int terminalWidth();
+protected:
+	void write_stdout(const char *data, qint64 len = -1);
+private:
+	int _fileno = 1;
+	bool __colored = false;
+	bool _prompted = false;
+	uint __progressHash = 0;
+};
+
+} // namespace io
+} // namespace qx
+
+#endif // QX_IO_PRINTOUT_H

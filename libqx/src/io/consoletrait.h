@@ -9,7 +9,7 @@ class QObject;
 namespace qx {
 namespace io {
 
-class ConsoleTrait
+class LIBQX_EXPORT ConsoleTrait
 {
 public:
 	ConsoleTrait();

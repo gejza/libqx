@@ -14,6 +14,9 @@
 #include <qx/di/mixin.h>
 #include <qx/di/traits.h>
 
+#include <qx/io/lineblock.h>
+#include <qx/io/printout.h>
+
 class TestQx : public QObject
 {
 	Q_OBJECT
@@ -36,6 +39,8 @@ private slots:
 	void test_dobject();
 
 	void test_di_mixin();
+
+	void test_lineformater();
 };
 
 TestQx::TestQx()
@@ -165,6 +170,23 @@ void TestQx::test_di_mixin()
 	while (it.next()) {
 		qInfo() << it.key() << it.value();
 	}
+}
+
+void TestQx::test_lineformater()
+{
+	qx::io::LineBlockList bl;
+	bl.addString("|I|")->setForegroundColor(Qt::cyan)._margin = 2;
+	bl.addProgress(23,56);
+	bl.addString("mag")->setBackgroundColor(Qt::magenta)._margin = 5;
+	int tw = qx::io::PrintOut::global().terminalWidth();
+	QString n = bl.toString(qx::io::LineBlock::RenderFormat::Plain, tw, qx::io::LineBlock::RenderOptions());
+	qx::io::PrintOut::global().writeToOut(n);
+	qx::io::PrintOut::global().writeToOut('\n');
+	n = bl.toString(qx::io::LineBlock::RenderFormat::AnsiEscape, tw, qx::io::LineBlock::RenderOptions());
+	qx::io::PrintOut::global().writeToOut(n);
+	qx::io::PrintOut::global().writeToOut('\n');
+	//qInfo() << n;
+	//QCOMPARE(n.size(), 6);
 }
 
 QTEST_GUILESS_MAIN(TestQx)
