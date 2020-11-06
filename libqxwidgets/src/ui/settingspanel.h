@@ -14,7 +14,6 @@ class LIBQXWIDGETS_EXPORT SettingsPanel : public QWidget {
 public:
 	explicit SettingsPanel(QWidget* parent = 0);
 
-	virtual QString title() const = 0;
 	virtual void loadSettings() = 0;
 	virtual void saveSettings() = 0;
 

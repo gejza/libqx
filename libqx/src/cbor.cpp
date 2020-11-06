@@ -1,6 +1,7 @@
 #include "cbor.h"
 
 #include <QCborStreamReader>
+#include <QCborValue>
 
 namespace qx {
 

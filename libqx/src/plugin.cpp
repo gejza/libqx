@@ -18,4 +18,9 @@ QString Plugin::localizationFile() const
 	return QString();
 }
 
+ui::SettingsPanel *Plugin::settingsPanel(QWidget *parent)
+{
+	return nullptr;
+}
+
 } // namespace higui

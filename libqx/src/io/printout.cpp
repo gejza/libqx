@@ -57,6 +57,7 @@ void PrintOut::writeToOut(const QString &str)
 
 void PrintOut::writeToOut(const char *data, qint64 len)
 {
+	bool p = _prompted;
 	if (_prompted) {
 		hidePrompt();
 	}
@@ -68,6 +69,7 @@ void PrintOut::writePrompt2(const QString &str, int cursor)
 	if (_prompted) {
 		write_stdout("\r\033[K");
 	}
+	_prom = str;
 	write_stdout(str.toUtf8());
 	if (cursor >= 0) {
 		write_stdout("\033[");

@@ -2,6 +2,7 @@
 #define QX_IO_PRINTOUT_H
 
 #include "../libqx_global.h"
+#include <QString>
 #include <Qt>
 
 namespace qx {
@@ -36,6 +37,7 @@ private:
 	bool __colored = false;
 	bool _prompted = false;
 	uint __progressHash = 0;
+	QString _prom;
 };
 
 } // namespace io

@@ -6,6 +6,7 @@
 #include <QObject>
 
 namespace qx {
+namespace ui { class SettingsPanel; }
 
 class LIBQX_EXPORT Plugin : public QObject
 {
@@ -15,6 +16,8 @@ public:
 	explicit Plugin(QObject *parent = nullptr);
 	virtual void initialize();
 	virtual QString localizationFile() const;
+
+	virtual ui::SettingsPanel* settingsPanel(QWidget* parent);
 };
 
 } // namespace qx

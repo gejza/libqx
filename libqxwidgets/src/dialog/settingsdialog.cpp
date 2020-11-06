@@ -91,24 +91,23 @@ void SettingsDialog::saveSettings()
 void SettingsDialog::applySettings()
 {
 	// Save all settings.
-	/*
-	m_settings.checkSettings();
+	//m_settings.checkSettings();
 	QStringList panels_for_restart;
 
-	foreach (SettingsPanel* panel, m_panels) {
+	foreach (ui::SettingsPanel* panel, m_panels) {
 	  if (panel->isDirty()) {
 		panel->saveSettings();
 	  }
 
 	  if (panel->requiresRestart()) {
-		panels_for_restart.append(panel->title().toLower());
+		panels_for_restart.append(panel->windowTitle().toLower());
 		panel->setRequiresRestart(false);
 	  }
 	}
 
-	if (!panels_for_restart.isEmpty()) {
+	/*if (!panels_for_restart.isEmpty()) {
 	  const QStringList changed_settings_description = panels_for_restart.replaceInStrings(QRegExp(QSL("^")), QString::fromUtf8(" • "));
-	  const QMessageBox::StandardButton clicked_button = MessageBox::show(this,
+	  const QMessageBox::StandardButton clicked_button = QMessageBox::show(this,
 																		  QMessageBox::Question,
 																		  tr("Critical settings were changed"),
 																		  tr(
@@ -134,7 +133,7 @@ void SettingsDialog::cancelSettings()
 
 	foreach (ui::SettingsPanel* panel, m_panels) {
 	  if (panel->isDirty()) {
-		changed_panels.append(panel->title().toLower());
+		changed_panels.append(panel->windowTitle().toLower());
 	  }
 	}
 
@@ -171,7 +170,7 @@ void SettingsDialog::changeEvent(QEvent *e)
 
 void SettingsDialog::addSettingsPanel(ui::SettingsPanel *panel)
 {
-	m_listSettings->addItem(panel->title());
+	m_listSettings->addItem(panel->windowTitle());
 	m_panels.append(panel);
 	m_stackedSettings->addWidget(panel);
 	panel->loadSettings();
