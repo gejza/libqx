@@ -18,7 +18,7 @@ bool InputControl::backspace()
 {
 	if (cursor > 0) {
 		cursor--;
-		text.remove(cursor);
+		text.remove(cursor, 1);
 		return true;
 	}
 	return false;
