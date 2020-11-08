@@ -37,8 +37,13 @@ enum TTYColor {Black=0, Red, Green, Brown, Blue, Magenta, Cyan, LightGray,
 
 QMutex mutex;
 
+qint64 tot_ns = 0;
+qint64 tot_cnt = 0;
+
 void message_handler(QtMsgType type, const QMessageLogContext &context, const QString &msg)
 {
+	QElapsedTimer t;
+	t.start();
 	QMutexLocker locker(&mutex);
 	if (!__log.exists() || __log->enable_stdout) {
 		io::StdStream out;
@@ -48,6 +53,14 @@ void message_handler(QtMsgType type, const QMessageLogContext &context, const QS
 		for (auto it=__log->outs.begin();it != __log->outs.end();++it) {
 			(*it)->logMessage(type, context, msg);
 		}
+	}
+	tot_ns = t.nsecsElapsed();
+	tot_cnt++;
+	if (tot_cnt % 30 == 0) {
+		io::StdStream out;
+		QTextStream s(stdout);
+		s << (tot_ns / 1000) << "ns " << tot_cnt << "msgs " << (tot_ns / tot_cnt) << "ns/msg\n";
+
 	}
 }
 

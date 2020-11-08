@@ -97,7 +97,8 @@ void PrintOut::writeProgress(const QString &label, int val, int max)
 	auto l = bl.addList();
 	l->setBackgroundColor(Qt::green)._margin = 2;
 	l->addString(label);
-	l->addString(QString("[%1%]").arg(proc, 4))->_margin = 2;
+	//l->addString(QString("[%1/%2]").arg(proc, 4))->_margin = 2;
+	l->addString(QString("[%1/%2]").arg(val).arg(max))->_margin = 2;
 	bl.addProgress(val,max)->_margin = 1;
 
 	writePrompt2(bl.toString(LineBlock::RenderFormat::AnsiEscape, terminalWidth(), LineBlock::RenderOptions()) ,-1);
