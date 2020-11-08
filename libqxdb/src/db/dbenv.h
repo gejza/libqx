@@ -16,9 +16,24 @@ QT_END_NAMESPACE
 namespace qx {
 namespace db {
 
+class DbTrxPrivate;
 class DbEnvPrivate;
-
 class DbCursorPrivate;
+
+class LIBQXDB_EXPORT DbTrx
+{
+	Q_DECLARE_PRIVATE(DbTrx)
+public:
+	explicit DbTrx();
+	DbTrx(DbTrxPrivate* priv);
+
+	//DbTrx& operator=(DbTrx&& o);
+
+	void commit();
+	void abort();
+private:
+	mutable QSharedPointer<DbTrxPrivate> d_ptr;
+};
 
 class LIBQXDB_EXPORT DbCursor
 {
@@ -59,8 +74,8 @@ public:
 	DbEnv(QObject *parent=nullptr);
 	~DbEnv() override;
 
-	bool open(const QString& path);
-	void registerDb(int index, const char *name);
+	bool open(const QString& path, bool enable_trx);
+	void registerDb(int index, const char *name, bool enable_dup = false);
 	void registerSequence(int index, int db, const char *key, int start);
 
 	QByteArray get(int db, const QByteArray& key, bool req);
@@ -72,6 +87,8 @@ public:
 	void search(int db, const QByteArray& key, KeyDataEnumFunc ef);
 	int allkeys(int db, int left, KeyEnumFunc ef);
 	DbCursor cursor(int db);
+
+	DbTrx begin(const char* name = nullptr);
 
 	int seq(int index);
 

@@ -6,7 +6,7 @@
 #include <db.h>
 #include <cstring>
 
-Q_LOGGING_CATEGORY(logDb,"qx.db", QtDebugMsg)
+Q_LOGGING_CATEGORY(logDb,"qx.db", QtWarningMsg)
 
 #define dbDebug() qCDebug(logDb)
 #define dbInfo() qCInfo(logDb)
@@ -68,6 +68,23 @@ private:
 	char buff[SIZE];
 };
 
+class DbTrxPrivate
+{
+public:
+	DbTrxPrivate(DbEnvPrivate* env, DB_TXN * t);
+	~DbTrxPrivate() {
+		if (txn) {
+			qWarning() << "Unclosed transaction, aborting";
+			abort();
+		}
+	}
+	void commit();
+	void abort();
+	DbEnvPrivate* _env = nullptr;
+	DB_TXN* txn = nullptr;
+	DB_TXN* prev = nullptr;
+};
+
 class DbCursorPrivate
 {
 public:
@@ -98,6 +115,7 @@ public:
 	struct Db {
 		QLatin1String name;
 		DB* db = nullptr;
+		uint flags = 0;
 	};
 
 	struct Seq {
@@ -112,6 +130,9 @@ public:
 	QLatin1String dbName(int idx) const;
 	DB_SEQUENCE* seq(int idx);
 
+	DB_TXN* pushTxn(DB_TXN* txn);
+	void popTxn(DB_TXN* txn);
+
 	static void msgcall_fn(const DB_ENV *dbenv, const char *msg);
 	static void feedback_fn(DB_ENV *dbenv, int opcode, int percent);
 	static void errcall_fn(const DB_ENV *dbenv, const char *errpfx, const char *msg);
@@ -120,8 +141,10 @@ public:
 	//DB* m_fs = nullptr;
 	//DB* m_paths = nullptr;
 	//int m_numops = 0;
+	bool enable_trx = false;
 	QMap<int, Db> dbs;
 	QMap<int, Seq> _seq;
+	DB_TXN* _txn = nullptr;
 
 	DbEnv* q_ptr = nullptr;
 };
@@ -149,7 +172,11 @@ DB *DbEnvPrivate::db(int idx)
 		dbInfo() << "Open database" << dbs[idx].name;
 		int ret = db_create(&dbs[idx].db, m_env, 0);
 		CHECK_RET(ret);
-		ret = dbs[idx].db->open(dbs[idx].db, NULL, dbs[idx].name.data(), nullptr, DB_BTREE, DB_CREATE, 0);
+		if (dbs[idx].flags) {
+			ret = dbs[idx].db->set_flags(dbs[idx].db, dbs[idx].flags);
+			CHECK_RET(ret);
+		}
+		ret = dbs[idx].db->open(dbs[idx].db, NULL, dbs[idx].name.data(), nullptr, DB_BTREE, DB_CREATE|DB_AUTO_COMMIT|DB_READ_UNCOMMITTED, 0);
 		CHECK_RET(ret);
 	}
 	return dbs[idx].db;
@@ -189,6 +216,17 @@ DB_SEQUENCE *DbEnvPrivate::seq(int idx)
 	return _seq[idx].seq;
 }
 
+DB_TXN *DbEnvPrivate::pushTxn(DB_TXN *txn)
+{
+	std::swap(_txn, txn);
+	return txn;
+}
+
+void DbEnvPrivate::popTxn(DB_TXN *txn)
+{
+	_txn =txn;
+}
+
 void DbEnvPrivate::msgcall_fn(const DB_ENV *dbenv, const char *msg)
 {
 	Q_UNUSED(dbenv);
@@ -198,7 +236,7 @@ void DbEnvPrivate::msgcall_fn(const DB_ENV *dbenv, const char *msg)
 void DbEnvPrivate::feedback_fn(DB_ENV *dbenv, int opcode, int percent)
 {
 	Q_UNUSED(dbenv);
-	dbWarning() << "feedback:" << opcode << percent;
+	//dbWarning() << "feedback:" << opcode << percent;
 }
 
 void DbEnvPrivate::errcall_fn(const DB_ENV *dbenv, const char *errpfx, const char *msg)
@@ -220,19 +258,27 @@ DbEnv::~DbEnv()
 	dbInfo() << "Destroy db";
 }
 
-bool DbEnv::open(const QString &path)
+bool DbEnv::open(const QString &path, bool enable_trx)
 {
 	Q_D(DbEnv);
 	dbInfo() << "Open database env" << path;
-	int ret = d->m_env->open(d->m_env, path.toLatin1().constData(), DB_CREATE | DB_INIT_MPOOL, 0);
+	int fl = DB_CREATE | DB_INIT_MPOOL;
+	if (enable_trx) {
+		fl |= DB_INIT_LOCK | DB_INIT_LOG | DB_INIT_TXN | DB_RECOVER;
+	}
+	d->enable_trx = enable_trx;
+	int ret = d->m_env->open(d->m_env, path.toLatin1().constData(), fl, 0);
 	CHECK_RET(ret)
 	return ret == 0;
 }
 
-void DbEnv::registerDb(int index, const char* name)
+void DbEnv::registerDb(int index, const char* name, bool enable_dup)
 {
 	Q_D(DbEnv);
 	d->dbs[index].name = QLatin1String(name);
+	if (enable_dup) {
+		d->dbs[index].flags = DB_DUP;
+	}
 }
 
 void DbEnv::registerSequence(int index, int db, const char *key, int start)
@@ -251,7 +297,7 @@ QByteArray DbEnv::get(int db, const QByteArray &key, bool req)
 	BBT<1024*1024> dd;
 	DB* _db = d->db(db);
 	Q_CHECK_PTR(_db);
-	int r2 = _db->get(_db, NULL, &kk, &dd, 0);
+	int r2 = _db->get(_db, d->_txn, &kk, &dd, 0);
 	if (!req && r2 == DB_NOTFOUND) {
 		return QByteArray();
 	}
@@ -266,7 +312,7 @@ void DbEnv::put(int db, const QByteArray &key, const QByteArray &val)
 	QBT k(key), v(val);
 	DB* _db = d->db(db);
 	Q_CHECK_PTR(_db);
-	int ret = _db->put(_db, nullptr, &k, &v, 0);
+	int ret = _db->put(_db, d->_txn, &k, &v, 0);
 	CHECK_RET(ret);
 }
 
@@ -277,7 +323,7 @@ void DbEnv::rem(int db, const QByteArray &key, bool exists)
 	QBT k(key);
 	DB* _db = d->db(db);
 	Q_CHECK_PTR(_db);
-	int ret = _db->del(_db, nullptr, &k, 0);
+	int ret = _db->del(_db, d->_txn, &k, 0);
 	if (ret == DB_NOTFOUND && !exists) {
 		return;
 	}
@@ -328,7 +374,7 @@ void DbEnv::enumerate(int db, DbEnv::KeyDataEnumFunc ef)
 	DB* _db = d->db(db);
 	Q_CHECK_PTR(_db);
 	DBC *cursorp;
-	int ret = _db->cursor(_db, nullptr, &cursorp, 0);
+	int ret = _db->cursor(_db, d->_txn, &cursorp, 0);
 	CHECK_RET(ret);
 	BBT<1024> key;
 	BBT<2048> data;
@@ -349,7 +395,7 @@ void DbEnv::search(int db, const QByteArray &key, DbEnv::KeyDataEnumFunc ef)
 	DB* _db = d->db(db);
 	Q_CHECK_PTR(_db);
 	DBC *cursorp;
-	int ret = _db->cursor(_db, nullptr, &cursorp, 0);
+	int ret = _db->cursor(_db, d->_txn, &cursorp, 0);
 	CHECK_RET(ret);
 	BBT<1024> key2;
 	BBT<2048> data;
@@ -377,7 +423,7 @@ int DbEnv::allkeys(int db, int left, DbEnv::KeyEnumFunc ef)
 	DB* _db = d->db(db);
 	Q_CHECK_PTR(_db);
 	DBC *cursorp;
-	int ret = _db->cursor(_db, nullptr, &cursorp, 0);
+	int ret = _db->cursor(_db, d->_txn, &cursorp, 0);
 	CHECK_RET(ret);
 	//QSet<QByteArray> aa;
 	BBT<1024> key;
@@ -407,11 +453,24 @@ DbCursor DbEnv::cursor(int db)
 	DB* _db = d->db(db);
 	Q_CHECK_PTR(_db);
 	DBC *cursorp;
-	int ret = _db->cursor(_db, nullptr, &cursorp, 0);
+	int ret = _db->cursor(_db, d->_txn, &cursorp, 0);
 	CHECK_RET(ret);
 	auto* cp = new DbCursorPrivate(cursorp);
 	cp->dbnum = db;
 	return DbCursor(cp);
+}
+
+DbTrx DbEnv::begin(const char *name)
+{
+	Q_D(DbEnv);
+	DB_TXN* txn;
+	int ret = d->m_env->txn_begin(d->m_env, d->_txn, &txn, DB_READ_UNCOMMITTED);
+	CHECK_RET(ret);
+	if (name) {
+		//txn->set_name(txn, name);
+	}
+	auto* t = new DbTrxPrivate(d, txn);
+	return DbTrx(t);
 }
 
 int DbEnv::seq(int index)
@@ -420,7 +479,7 @@ int DbEnv::seq(int index)
 	DB_SEQUENCE* s = d->seq(index);
 	Q_CHECK_PTR(s);
 	db_seq_t ss = 0;
-	int ret = s->get(s, NULL, 1, &ss, 0);
+	int ret = s->get(s, d->_txn, 1, &ss, 0);
 	CHECK_RET(ret);
 	return ss;
 }
@@ -437,6 +496,7 @@ void DbEnv::printStat(int db)
 	DB* _db = d->db(db);
 	Q_CHECK_PTR(_db);
 	_db->stat_print(_db, DB_STAT_ALL);
+	d->m_env->txn_stat_print(d->m_env, DB_STAT_ALL);
 }
 
 DbCursor::DbCursor()
@@ -483,6 +543,49 @@ QByteArray DbCursor::value() const
 void DbCursor::free()
 {
 	d_ptr.reset();
+}
+
+DbTrx::DbTrx()
+{
+
+}
+
+DbTrx::DbTrx(DbTrxPrivate *priv)
+{
+	d_ptr.reset(priv);
+}
+
+void DbTrx::commit()
+{
+	d_ptr->commit();
+}
+
+void DbTrx::abort()
+{
+	d_ptr->abort();
+}
+
+DbTrxPrivate::DbTrxPrivate(DbEnvPrivate *env, DB_TXN *t) : _env(env), txn(t) {
+	dbDebug() << "Create trx" << (qintptr)txn << t->id(t);
+	prev = env->pushTxn(t);
+}
+
+void DbTrxPrivate::commit() {
+	dbDebug() << "Commit transaction" << (qintptr)txn << txn->id(txn);
+	Q_ASSERT_X(txn != nullptr, "transaction", "already processed");
+	int ret = txn->commit(txn, 0);
+	CHECK_RET(ret);
+	txn = nullptr;
+	_env->popTxn(prev);
+}
+
+void DbTrxPrivate::abort() {
+	dbInfo() << "Abort transaction" << (qintptr)txn << txn->id(txn);
+	Q_ASSERT_X(txn != nullptr, "transaction", "already processed");
+	int ret = txn->abort(txn);
+	CHECK_RET(ret);
+	txn = nullptr;
+	_env->popTxn(prev);
 }
 
 } // namespace db

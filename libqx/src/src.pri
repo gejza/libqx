@@ -2,6 +2,7 @@ HEADERS += \
     $$PWD/abstractmodel.h \
     $$PWD/cbor.h \
     $$PWD/dobject.h \
+    $$PWD/exception.h \
     $$PWD/htmlformater.h \
     $$PWD/libqx_global.h \
     $$PWD/log.h \
@@ -17,6 +18,7 @@ SOURCES += \
     $$PWD/abstractmodel.cpp \
     $$PWD/cbor.cpp \
     $$PWD/dobject.cpp \
+    $$PWD/exception.cpp \
     $$PWD/htmlformater.cpp \
     $$PWD/scriptengine.cpp \
     $$PWD/scriptmodule.cpp \

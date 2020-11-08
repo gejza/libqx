@@ -2,6 +2,11 @@
 
 #include <QCborStreamReader>
 #include <QCborValue>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QJsonValue>
 
 namespace qx {
 
@@ -55,12 +60,18 @@ QString dumpCbor(QCborStreamReader& r)
 
 QString dumpCbor(const QByteArray &data)
 {
-	QCborStreamReader r(data);
-	return dumpCbor(r);
+	QJsonValue jsv = QCborValue::fromCbor(data).toJsonValue();
+	if (jsv.isArray()) {
+		return QJsonDocument(jsv.toArray()).toJson(QJsonDocument::Compact);
+	}
+	if (jsv.isObject()) {
+		return QJsonDocument(jsv.toObject()).toJson(QJsonDocument::Compact);
+	}
+	return jsv.toString();
 }
 
-CborWriter::CborWriter(QByteArray *data)
-	: Super(data)
+CborWriter::CborWriter()
+	: Super(&_d)
 {
 
 }

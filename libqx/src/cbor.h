@@ -11,7 +11,10 @@ class LIBQX_EXPORT CborWriter : public QCborStreamWriter
 {
 	using Super = QCborStreamWriter;
 public:
-	CborWriter(QByteArray *data);
+	CborWriter();
+	QByteArray data() const {return _d;}
+private:
+	QByteArray _d;
 };
 
 QString LIBQX_EXPORT dumpCbor(const QByteArray& data);

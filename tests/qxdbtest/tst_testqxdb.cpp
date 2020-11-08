@@ -18,6 +18,7 @@ private slots:
 	void test_basic_setget();
 	void bench_small();
 	void test_model();
+	void test_trx();
 private:
 	void reopendb();
 
@@ -49,7 +50,7 @@ void TestQxDb::reopendb()
 	db->registerDb(1, "main.db");
 	db->registerDb(2, "cfg.db");
 	db->registerSequence(1, 2, "tag-seq", 200);
-	QVERIFY(db->open(db_dir.path()));
+	QVERIFY(db->open(db_dir.path(), true));
 }
 
 void TestQxDb::initTestCase()
@@ -105,6 +106,19 @@ void TestQxDb::test_model()
 	}
 	auto* m = new qx::db::DbTableModel(db, 1, this);
 	auto tester = new QAbstractItemModelTester(m);
+}
+
+void TestQxDb::test_trx()
+{
+	reopendb();
+	db->put(1, qx::pack((quint32)12), "bbbb");
+	auto trx = db->begin("test");
+	db->put(1, qx::pack((quint32)12), "aaaa");
+	db->printStat();
+	trx.abort();
+	reopendb();
+	QByteArray d2 = db->get(1, qx::pack((quint32)12), true);
+	QCOMPARE(d2, QByteArray("bbbb"));
 }
 
 QTEST_APPLESS_MAIN(TestQxDb)
