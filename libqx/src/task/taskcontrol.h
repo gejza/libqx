@@ -1,12 +1,13 @@
 #ifndef QX_TASK_TASKCONTROL_H
 #define QX_TASK_TASKCONTROL_H
 
+#include "../libqx_global.h"
 #include <Qt>
 
 namespace qx {
 namespace task {
 
-class TaskControl
+class LIBQX_EXPORT TaskControl
 {
 public:
 	virtual ~TaskControl() = default;
