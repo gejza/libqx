@@ -14,7 +14,7 @@ namespace task {
 
 class TaskControl;
 
-class LIBQX_EXPORT NetTask : public QObject, public TaskInterface
+class LIBQX_EXPORT NetTask : public QObject
 {
 	Q_OBJECT
 
@@ -36,7 +36,8 @@ public:
 	};
 	Q_ENUM(State)
 
-	explicit NetTask(TaskControl* tc, QObject *parent = nullptr);
+	explicit NetTask(TaskInterface* tc, QObject *parent = nullptr);
+	~NetTask() Q_DECL_OVERRIDE;
 
 	QUrl url() const;
 	QString urlString() const;
@@ -62,6 +63,7 @@ protected:
 	void onReadyRead();
 	void onProgress(qint64 bytesReceived, qint64 bytesTotal);
 protected:
+	TaskInterface* m_tc = nullptr;
 	State m_status = Stopped;
 	QNetworkReply * m_reply = nullptr;
 	QUrl m_url;

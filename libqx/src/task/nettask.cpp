@@ -1,6 +1,6 @@
 #include "nettask.h"
 #include "downloadmanager.h"
-#include "taskcontrol.h"
+#include "taskinterface.h"
 #include "../utils.h"
 
 #include <QFileInfo>
@@ -10,10 +10,19 @@
 namespace qx {
 namespace task {
 
-NetTask::NetTask(qx::task::TaskControl *tc, QObject *parent)
-	: Super(parent), TaskInterface(tc)
+NetTask::NetTask(TaskInterface *tc, QObject *parent)
+	: Super(parent), m_tc(tc)
 {
+	if (m_tc) {
+		m_tc->addref();
+	}
+}
 
+NetTask::~NetTask()
+{
+	if (m_tc) {
+		m_tc->deref();
+	}
 }
 
 QUrl NetTask::url() const

@@ -3,33 +3,72 @@
 
 #include "../libqx_global.h"
 #include <Qt>
+#include "taskcontrol.h"
+#include "../utils.h"
 
 namespace qx {
 namespace task {
 
 class TaskControl;
+class TaskCallOutInterface;
 
 class LIBQX_EXPORT TaskInterface
 {
-public:
-	TaskInterface(TaskControl* tc);
-	virtual ~TaskInterface();
-
-	void setTaskControl(TaskControl* tc);
-
-	virtual void start() = 0;
-	virtual void stop() = 0;
-//	virtual void addNumber(int n) = 0;
-//	virtual void setRemaining(int n) = 0;
-//	virtual void setStatus(const QString& str) = 0;
-//	virtual void setAlready(qint64 n) = 0;
-//	virtual void setProgress(qint64 bytesReceived, qint64 bytesTotal) = 0;
-
-//	virtual void setFinished(const QString& status) = 0;
-//	virtual void setError(const QString& err) = 0;
-
 protected:
-	TaskControl* m_tc = nullptr;
+
+	using State = TaskControl::State;
+public:
+	TaskInterface() = default;
+	~TaskInterface();
+
+	//void setTaskControl(TaskControl* tc);
+
+	void start();
+	void stop();
+	void cancel();
+
+	bool isCanceled() const {return m_state == State::Canceled;}
+	void addNumber(qint64 n);
+	void setRemaining(qint64 n);
+	void setAlready(qint64 n) {m_already = n;}
+	void setProgress(qint64 bytesReceived, qint64 bytesTotal);
+
+	void setStatus(const QString& str) {m_status = str;}
+	void setFinished(const QString& status);
+	void setError(const QString& err);
+
+	void processEvents();
+
+	int number() const {return m_num;}
+	QString toString() const;
+
+	void print();
+	void updateProgress(qint64 value, qint64 total);
+
+	void connectOutputInterface(TaskCallOutInterface *i);
+	void disconnectOutputInterface(TaskCallOutInterface *i);
+
+	mutable QAtomicInt ref = 0;
+	void addref();
+	void deref();
+
+//protected:
+	TaskControl::State m_state = TaskControl::State::NoState;
+	RateTimer _timer;
+	qint64 m_num = 0;
+	qint64 m_already = 0;
+	qint64 m_total = 0;
+	QString m_status;
+	QList<TaskCallOutInterface*> m_conn;
+};
+
+class TaskCallOutInterface
+{
+public:
+	virtual ~TaskCallOutInterface() = default;
+	virtual void updateProgress(qint64 value, qint64 total) = 0;
+	//virtual void postCallOutEvent(const QFutureCallOutEvent &) = 0;
+	virtual void callOutInterfaceDisconnected() {}
 };
 
 } // namespace task
