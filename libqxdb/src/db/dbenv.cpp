@@ -13,13 +13,17 @@ Q_LOGGING_CATEGORY(logDb,"qx.db", QtWarningMsg)
 #define dbWarning() qCWarning(logDb)
 #define dbCritical() qCCritical(logDb)
 
+#  define dbWarning2(file, line, func) \
+	for (bool qt_category_enabled = logDb().isWarningEnabled(); qt_category_enabled; qt_category_enabled = false) \
+		QMessageLogger(file, line, func, logDb().categoryName()).warning()
+
 namespace qx {
 namespace db {
 
 
-void showError(int errn)
+void showError(int errn, const char *file, int line, const char *function)
 {
-	dbWarning() << "db error:" << db_strerror(errn);
+	dbWarning2(file, line, function) << "db error:" << db_strerror(errn);
 }
 
 //QByteArray baFromData(const DBT& d)
@@ -27,7 +31,7 @@ void showError(int errn)
 //	return QByteArray((const char*)d.data, d.size);
 //}
 
-#define CHECK_RET(n) if (n != 0) { showError(n); }
+#define CHECK_RET(n) if (n != 0) { showError(n, QT_MESSAGELOG_FILE, QT_MESSAGELOG_LINE, QT_MESSAGELOG_FUNC); }
 
 struct QBT : public DBT
 {
@@ -116,6 +120,8 @@ public:
 		QLatin1String name;
 		DB* db = nullptr;
 		uint flags = 0;
+		DBTYPE btype = DB_BTREE;
+		u_int32_t oflags = DB_CREATE;
 
 		int n_put = 0;
 		int n_get = 0;
@@ -183,7 +189,7 @@ DB *DbEnvPrivate::db(int idx)
 			ret = dbs[idx].db->set_flags(dbs[idx].db, dbs[idx].flags);
 			CHECK_RET(ret);
 		}
-		ret = dbs[idx].db->open(dbs[idx].db, NULL, dbs[idx].name.data(), nullptr, DB_BTREE, DB_CREATE|DB_AUTO_COMMIT|DB_READ_UNCOMMITTED, 0);
+		ret = dbs[idx].db->open(dbs[idx].db, NULL, dbs[idx].name.data(), nullptr, dbs[idx].btype, dbs[idx].oflags, 0);
 		CHECK_RET(ret);
 	}
 	return dbs[idx].db;
@@ -253,11 +259,12 @@ void DbEnvPrivate::errcall_fn(const DB_ENV *dbenv, const char *errpfx, const cha
 	dbWarning() << "errcall" << pfx << ": " << msg;
 }
 
-DbEnv::DbEnv(QObject *parent)
+DbEnv::DbEnv(bool enable_trx, QObject *parent)
 	: Super(parent), d_ptr(new DbEnvPrivate)
 {
 	d_ptr->q_ptr = this;
 	d_ptr->init();
+	d_ptr->enable_trx = enable_trx;
 }
 
 DbEnv::~DbEnv()
@@ -268,15 +275,14 @@ DbEnv::~DbEnv()
 	dbInfo() << "Destroy db";
 }
 
-bool DbEnv::open(const QString &path, bool enable_trx)
+bool DbEnv::open(const QString &path)
 {
 	Q_D(DbEnv);
 	dbInfo() << "Open database env" << path;
 	int fl = DB_CREATE | DB_INIT_MPOOL;
-	if (enable_trx) {
+	if (d->enable_trx) {
 		fl |= DB_INIT_LOCK | DB_INIT_LOG | DB_INIT_TXN | DB_RECOVER;
 	}
-	d->enable_trx = enable_trx;
 	int ret = d->m_env->open(d->m_env, path.toLatin1().constData(), fl, 0);
 	CHECK_RET(ret)
 	return ret == 0;
@@ -286,6 +292,9 @@ void DbEnv::registerDb(int index, const char* name, bool enable_dup)
 {
 	Q_D(DbEnv);
 	d->dbs[index].name = QLatin1String(name);
+	if (d->enable_trx) {
+		d->dbs[index].oflags |= DB_AUTO_COMMIT|DB_READ_UNCOMMITTED;
+	}
 	if (enable_dup) {
 		d->dbs[index].flags = DB_DUP;
 	}

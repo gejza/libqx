@@ -45,12 +45,12 @@ void TestQxDb::reopendb()
 		db = nullptr;
 	}
 	Q_ASSERT(db_dir.isValid());
-	db = new qx::db::DbEnv(this);
+	db = new qx::db::DbEnv(true, this);
 	//_db2.registerDb(21, "freevideo.db");
 	db->registerDb(1, "main.db");
 	db->registerDb(2, "cfg.db");
 	db->registerSequence(1, 2, "tag-seq", 200);
-	QVERIFY(db->open(db_dir.path(), true));
+	QVERIFY(db->open(db_dir.path()));
 }
 
 void TestQxDb::initTestCase()

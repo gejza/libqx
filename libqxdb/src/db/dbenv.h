@@ -71,10 +71,10 @@ public:
 	typedef std::function<void(const QByteArray& key, const QByteArray& data)> KeyDataEnumFunc;
 	typedef std::function<void(const QByteArray& key)> KeyEnumFunc;
 
-	DbEnv(QObject *parent=nullptr);
+	DbEnv(bool enable_trx, QObject *parent=nullptr);
 	~DbEnv() override;
 
-	bool open(const QString& path, bool enable_trx);
+	bool open(const QString& path);
 	void registerDb(int index, const char *name, bool enable_dup = false);
 	void registerSequence(int index, int db, const char *key, int start);
 
