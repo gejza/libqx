@@ -114,16 +114,16 @@ LineBlockManipulator<LineBlockString> LineBlockList::addString(const QString &st
 	return ret;
 }
 
-LineBlockManipulator<LineBlockProgress> LineBlockList::addProgress(int value, int max)
+LineBlockManipulator<LineBlockProgress> LineBlockList::addProgress(qint64 value, qint64 max, qint64 alred)
 {
-	return addBlock<LineBlockProgress>(value, max);
+	return addBlock<LineBlockProgress>(value, max, alred);
 }
 
 
 
 QString LineBlockProgress::render(LineBlock::RenderFormat, int width, RenderOptions) const
 {
-	return formatProgressBar(100 * (_val-_min) / (_max-_min), width);
+	return formatProgressBar(100 * (_alred-_min) / (_max-_min), 100 * (_val-_min) / (_max-_min), width);
 }
 
 QString LineBlockString::render(LineBlock::RenderFormat fmt, int max_width, RenderOptions) const

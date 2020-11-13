@@ -20,7 +20,8 @@ public:
 	void writeToOut(const QString& str);
 	void writeToOut(const char *data, qint64 len = -1);
 	void writePrompt2(const QString& str, int cursor);
-	void writeProgress(const QString& label, int val, int max);
+	void writeProgress(const QString& label, qint64 val, qint64 max);
+	void writeProgressSize(const QString& label, qint64 val, qint64 max, qint64 alred);
 	Q_DECL_DEPRECATED bool isPrompted() const {return _prompted;}
 
 	void setColor(Qt::GlobalColor c);
@@ -36,7 +37,7 @@ private:
 	int _fileno = 1;
 	bool __colored = false;
 	bool _prompted = false;
-	uint __progressHash = 0;
+	//uint __progressHash = 0;
 	QString _prom;
 };
 

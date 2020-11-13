@@ -32,14 +32,23 @@ QString formatBacktraceForLogMessage(const char *function);
 static QStringList backtraceFramesForLogMessage(int frameCount);
 Q_AUTOTEST_EXPORT QByteArray qCleanupFuncinfo(QByteArray info);
 
-QString formatProgressBar(int proc, int width)
+QString formatProgressBar(int proc1, int proc2, int width)
 {
 	QString ret;
 	ret.append('[');
 	width -= 2;
-	int v = width * proc / 100;
+	int v1 = width * proc1 / 100;
+	int v2 = width * proc2 / 100;
 	for (int i=0;i < width;++i) {
-		ret.append(i < v ? '#':'.');
+		if (i < v1) {
+			ret.append('+');
+		}
+		else if (i < v2) {
+			ret.append('#');
+		}
+		else {
+			ret.append('.');
+		}
 	}
 	ret.append(']');
 	return ret;

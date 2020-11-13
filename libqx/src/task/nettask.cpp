@@ -1,5 +1,7 @@
 #include "nettask.h"
 #include "downloadmanager.h"
+#include "taskcontrol.h"
+#include "../utils.h"
 
 #include <QFileInfo>
 #include <QDebug>
@@ -9,7 +11,7 @@ namespace qx {
 namespace task {
 
 NetTask::NetTask(qx::task::TaskControl *tc, QObject *parent)
-	: Super(parent), m_tc(tc)
+	: Super(parent), TaskInterface(tc)
 {
 
 }
@@ -54,8 +56,10 @@ void NetTask::start()
 		}
 	}
 	m_baseBytes = m_file.pos();
-	qInfo() << "Append file" << m_file.fileName() << "from pos" << m_baseBytes;
-
+	qInfo() << "Append file" << m_file.fileName() << "from pos" << qx::Utils::fileSizeToString(m_baseBytes)	;
+	if (m_tc) {
+		m_tc->setAlready(m_baseBytes);
+	}
 	if (!m_reply) {
 		m_reply = DownloadManager::instance()->get(m_url, m_file.pos());
 		connect(m_reply, &QNetworkReply::readyRead, this, &NetTask::onReadyRead);
@@ -93,6 +97,9 @@ void NetTask::onFinished()
 		m_file.close();
 	}
 	setStatus(Succeeded);
+	if (m_tc) {
+		m_tc->setFinished(tr("Finished download %1").arg(m_file.fileName()));
+	}
 	emit finished();
 	//TheApp::instance()->trayIcon()->showMessage(tr("Download finish"), m_file.fileName());
 }
@@ -107,13 +114,18 @@ void NetTask::onReadyRead()
 		setStatus(Failed);
 		return;
 	}
-	m_file.write(m_reply->readAll());
+	QByteArray d = m_reply->readAll();
+	m_file.write(d);
+	if (m_tc) {
+		m_tc->addNumber(d.size());
+	}
 }
 
 void NetTask::onProgress(qint64 bytesReceived, qint64 bytesTotal)
 {
-	m_downBytes = bytesReceived;
-	m_totBytes = bytesTotal;
+	if (m_tc) {
+		m_tc->setProgress(bytesReceived, bytesTotal);
+	}
 }
 
 } // namespace task

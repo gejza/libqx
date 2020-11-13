@@ -2,6 +2,7 @@
 #define QX_TASK_NETTASK_H
 
 #include "../libqx_global.h"
+#include "taskinterface.h"
 #include <QFile>
 #include <QObject>
 #include <QUrl>
@@ -13,7 +14,7 @@ namespace task {
 
 class TaskControl;
 
-class LIBQX_EXPORT NetTask : public QObject
+class LIBQX_EXPORT NetTask : public QObject, public TaskInterface
 {
 	Q_OBJECT
 
@@ -67,10 +68,10 @@ private:
 	//QString m_fileName;
 	QFile m_file;
 	qint64 m_baseBytes = 0; // already down bytes
-	qint64 m_downBytes = 0;
-	qint64 m_totBytes = 0;
+	//qint64 m_downBytes = 0;
+	//qint64 m_totBytes = 0;
 	qint64 mSize = -1;
-	TaskControl* m_tc = nullptr;
+
 };
 
 } // namespace task

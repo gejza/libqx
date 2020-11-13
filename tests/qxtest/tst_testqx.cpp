@@ -191,7 +191,7 @@ void TestQx::test_lineformater()
 {
 	qx::io::LineBlockList bl;
 	bl.addString("|I|")->setForegroundColor(Qt::cyan)._margin = 2;
-	bl.addProgress(23,56);
+	bl.addProgress(23,56,0);
 	bl.addString("mag")->setBackgroundColor(Qt::magenta)._margin = 5;
 	int tw = qx::io::PrintOut::global().terminalWidth();
 	QString n = bl.toString(qx::io::LineBlock::RenderFormat::Plain, tw, qx::io::LineBlock::RenderOptions());
