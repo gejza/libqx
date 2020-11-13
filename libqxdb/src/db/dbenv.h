@@ -81,6 +81,7 @@ public:
 	QByteArray get(int db, const QByteArray& key, bool req);
 	void put(int db, const QByteArray& key, const QByteArray& val);
 	void rem(int db, const QByteArray& key, bool exists);
+	void truncate(int db);
 	void close();
 	void flush();
 	void enumerate(int db, KeyDataEnumFunc ef);

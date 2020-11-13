@@ -116,6 +116,13 @@ public:
 		QLatin1String name;
 		DB* db = nullptr;
 		uint flags = 0;
+
+		int n_put = 0;
+		int n_get = 0;
+		int n_rem = 0;
+		int n_miss = 0;
+
+		void printStat();
 	};
 
 	struct Seq {
@@ -255,6 +262,9 @@ DbEnv::DbEnv(QObject *parent)
 
 DbEnv::~DbEnv()
 {
+	for (auto it=d_ptr->dbs.begin();it != d_ptr->dbs.end();++it) {
+		it->printStat();
+	}
 	dbInfo() << "Destroy db";
 }
 
@@ -298,6 +308,12 @@ QByteArray DbEnv::get(int db, const QByteArray &key, bool req)
 	DB* _db = d->db(db);
 	Q_CHECK_PTR(_db);
 	int r2 = _db->get(_db, d->_txn, &kk, &dd, 0);
+	if (r2 == DB_NOTFOUND) {
+		d->dbs[db].n_miss++;
+	}
+	else {
+		d->dbs[db].n_get++;
+	}
 	if (!req && r2 == DB_NOTFOUND) {
 		return QByteArray();
 	}
@@ -314,6 +330,7 @@ void DbEnv::put(int db, const QByteArray &key, const QByteArray &val)
 	Q_CHECK_PTR(_db);
 	int ret = _db->put(_db, d->_txn, &k, &v, 0);
 	CHECK_RET(ret);
+	d->dbs[db].n_put++;
 }
 
 void DbEnv::rem(int db, const QByteArray &key, bool exists)
@@ -324,10 +341,28 @@ void DbEnv::rem(int db, const QByteArray &key, bool exists)
 	DB* _db = d->db(db);
 	Q_CHECK_PTR(_db);
 	int ret = _db->del(_db, d->_txn, &k, 0);
+	if (ret == DB_NOTFOUND) {
+		d->dbs[db].n_miss++;
+	}
+	else {
+		d->dbs[db].n_rem++;
+	}
 	if (ret == DB_NOTFOUND && !exists) {
 		return;
 	}
 	CHECK_RET(ret);
+}
+
+void DbEnv::truncate(int db)
+{
+	Q_D(DbEnv);
+	dbInfo() << "Truncate" << d->dbName(db);
+	DB* _db = d->db(db);
+	Q_CHECK_PTR(_db);
+	u_int32_t cnt = 0;
+	int ret = _db->truncate(_db, d->_txn, &cnt, 0);
+	CHECK_RET(ret);
+	dbInfo() << "Truncated" << cnt << "records from" << d->dbName(db);
 }
 
 void DbEnv::close()
@@ -586,6 +621,13 @@ void DbTrxPrivate::abort() {
 	CHECK_RET(ret);
 	txn = nullptr;
 	_env->popTxn(prev);
+}
+
+void DbEnvPrivate::Db::printStat()
+{
+	//if (n_get || n_miss || n_put) {
+		dbInfo() << "Db:" << this->name << "get:" << n_get << " put:" << n_put << " miss:" << n_miss;
+	//}
 }
 
 } // namespace db

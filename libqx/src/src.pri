@@ -1,5 +1,6 @@
 HEADERS += \
     $$PWD/abstractmodel.h \
+    $$PWD/cache.h \
     $$PWD/cbor.h \
     $$PWD/dobject.h \
     $$PWD/exception.h \
@@ -16,6 +17,7 @@ HEADERS += \
 
 SOURCES += \
     $$PWD/abstractmodel.cpp \
+    $$PWD/cache.cpp \
     $$PWD/cbor.cpp \
     $$PWD/dobject.cpp \
     $$PWD/exception.cpp \
@@ -31,6 +33,7 @@ include(vm/vm.pri)
 include(meta/meta.pri)
 include(cl/cl.pri)
 include(di/di.pri)
+include(task/task.pri)
 
 qtHaveModule(script) {
 include(script/script.pri)

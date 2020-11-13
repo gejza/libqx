@@ -4,7 +4,9 @@
 #include "libqx_global.h"
 
 #include <QCoreApplication>
+#include <QElapsedTimer>
 #include <QJsonArray>
+#include <QQueue>
 #include <QtGlobal>
 #include <functional>
 
@@ -79,6 +81,92 @@ inline T unpack(const QByteArray& v) {
 	Q_ASSERT(v.size() == sizeof(T));
 	return *reinterpret_cast<const T*>(v.constData());
 }
+
+class TimerWatch : public QElapsedTimer
+{
+public:
+	qint64 makeStep() {
+		qint64 t = elapsed();
+		qint64 r = t - _laststep;
+		_laststep = t;
+		return r;
+	}
+	void stop() {
+		if (isValid()) {
+			_total = elapsed();
+			invalidate();
+		}
+	}
+	qint64 total() const {
+		return isValid() ? (_total+elapsed()) : _total;
+	}
+protected:
+	qint64 _laststep = 0;
+	qint64 _total = 0;
+};
+
+class LIBQX_EXPORT RateCalc
+{
+public:
+	using time  = int64_t;
+	using num = int64_t;
+	struct Rate
+	{
+		time t = 0;
+		num n = 0;
+
+		Rate& operator+=(const Rate& r) {
+			t += r.t;
+			n += r.n;
+			return *this;
+		}
+		Rate& operator-=(const Rate& r) {
+			t -= r.t;
+			n -= r.n;
+			return *this;
+		}
+
+		qreal numPerTime(time d = 1) const {
+			if (t) {
+				return qreal(n * d) / t;
+			}
+			return 0;
+		}
+		qreal timePerNum(num d = 1) const {
+			if (n) {
+				return qreal(t * d) / n;
+			}
+			return 0;
+		}
+	};
+
+	const Rate& addDiff(time t, num n = 1);
+	const Rate& rate() const {return _sum;}
+	void setMaxTime(time mt) {_max_time = mt;}
+private:
+	//num _max_num = -1;
+	time _max_time = -1;
+	Rate _curr;
+	Rate _sum;
+	QQueue<Rate> _q;
+};
+
+class LIBQX_EXPORT RateTimer
+{
+public:
+	RateTimer() {
+		_rate.setMaxTime(1000);
+	}
+	void start() {_timer.start();}
+	void stop() {_timer.stop();}
+	void addNumbers(RateCalc::num n);
+	qint64 msecTotal() const {return _timer.total();}
+	qreal ratio(qint64 msecs) const {return _rate.rate().numPerTime(msecs); }
+private:
+	TimerWatch _timer;
+	RateCalc _rate;
+};
+
 
 } // namespace qx
 

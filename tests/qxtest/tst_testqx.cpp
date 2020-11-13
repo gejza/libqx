@@ -30,6 +30,7 @@ private slots:
 	void cleanupTestCase();
 
 	void test_utils_parsecsvline();
+	void test_utils_rate();
 
 	void test_cl_parser();
 	void test_cl_parser2();
@@ -73,6 +74,20 @@ void TestQx::test_utils_parsecsvline()
 
 	//QTest::ignoreMessage(QtWarningMsg, QRegularExpression(".*"));
 	QCOMPARE(qx::Utils::parseCsvLine(" a , \" ", 0), QStringList({"a"}));
+}
+
+void TestQx::test_utils_rate()
+{
+	qx::RateCalc rc;
+	rc.setMaxTime(100);
+	for (int i=0;i < 10;++i) {
+		rc.addDiff(10);
+	}
+	QCOMPARE(rc.rate().timePerNum(), 10);
+	for (int i=0;i < 10;++i) {
+		rc.addDiff(20);
+	}
+	QCOMPARE(rc.rate().timePerNum(), 20);
 }
 
 void TestQx::test_cl_parser()

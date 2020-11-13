@@ -91,6 +91,13 @@ Cmds::Cmds()
 
 }
 
+CmdList *Cmds::addList(const QString &name)
+{
+	auto* ret = new CmdList(name);
+	m_clist << ret;
+	return ret;
+}
+
 void Cmds::addCmd(const QString &name, const QString &desc, std::function<void ()> fnc)
 {
 	auto* c = new CommandArg0(name, fnc);
@@ -100,15 +107,18 @@ void Cmds::addCmd(const QString &name, const QString &desc, std::function<void (
 
 void Cmds::addCommand(Command *cmd)
 {
-	qDebug() << "Add command" << typeid(*cmd).name();
-	m_cmds << cmd;
+	if (!m_defList) {
+		m_defList = addList("Others");
+	}
+	m_defList->addCommand(cmd);
 }
 
-Command *Cmds::findCommand(const QString &name)
+Command *Cmds::findCommand(const QString &name) const
 {
-	for (auto* cmd : qAsConst(m_cmds)) {
-		if (cmd->name() == name) {
-			return cmd;
+	for (auto* cl : m_clist) {
+		auto* ret = cl->findCommand(name);
+		if (ret) {
+			return ret;
 		}
 	}
 	return nullptr;
@@ -213,13 +223,44 @@ QString Cmds::helpText() const
 		++optionNameIterator;
 	}
 
-	if (!m_cmds.isEmpty()) {
+	if (!m_clist.isEmpty()) {
 		if (!m_opts.isEmpty())
 			text += nl;
 		text += tr("Commands:") + nl;
-		for (const auto* cmd : m_cmds) {
-			text += wrapText(cmd->name(), longestOptionNameString, cmd->description());
+		for (const auto* cl : m_clist) {
+			text += cl->helpText(longestOptionNameString);
 		}
+	}
+	return text;
+}
+
+CmdList::CmdList(const QString &name)
+	: m_name(name)
+{
+
+}
+
+void CmdList::addCommand(Command *cmd)
+{
+	qDebug() << "Add command" << typeid(*cmd).name();
+	m_cmds << cmd;
+}
+
+Command *CmdList::findCommand(const QString &name) const
+{
+	for (auto* cmd : qAsConst(m_cmds)) {
+		if (cmd->name() == name) {
+			return cmd;
+		}
+	}
+	return nullptr;
+}
+
+QString CmdList::helpText(int longest_option) const
+{
+	QString text = m_name + '\n';
+	for (const auto* cmd : m_cmds) {
+		text += wrapText(cmd->name(), longest_option, cmd->description());
 	}
 	return text;
 }
