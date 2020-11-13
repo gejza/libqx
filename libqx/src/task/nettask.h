@@ -61,7 +61,7 @@ protected:
 	void onFinished();
 	void onReadyRead();
 	void onProgress(qint64 bytesReceived, qint64 bytesTotal);
-private:
+protected:
 	State m_status = Stopped;
 	QNetworkReply * m_reply = nullptr;
 	QUrl m_url;

@@ -12,6 +12,7 @@ HEADERS += \
     $$PWD/pluginmanager.h \
     $$PWD/scriptengine.h \
     $$PWD/scriptmodule.h \
+    $$PWD/unixsignalwatcher.h \
     $$PWD/utils.h \
     $$PWD/vm.h
 
@@ -24,6 +25,7 @@ SOURCES += \
     $$PWD/htmlformater.cpp \
     $$PWD/scriptengine.cpp \
     $$PWD/scriptmodule.cpp \
+    $$PWD/unixsignalwatcher.cpp \
     $$PWD/utils.cpp \
     $$PWD/vm.cpp
 
