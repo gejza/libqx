@@ -75,7 +75,12 @@ public:
 	~DbEnv() override;
 
 	bool open(const QString& path);
-	void registerDb(int index, const char *name, bool enable_dup = false);
+	enum class DbType {
+		BTree,
+		Hash,
+	};
+
+	void registerDb(int index, const char *name, DbType type, bool enable_dup = false);
 	void registerSequence(int index, int db, const char *key, int start);
 
 	QByteArray get(int db, const QByteArray& key, bool req);

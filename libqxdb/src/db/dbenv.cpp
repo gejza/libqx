@@ -1,4 +1,4 @@
-#include "dbenv.h"
+﻿#include "dbenv.h"
 
 #include <qx/log.h>
 
@@ -288,7 +288,7 @@ bool DbEnv::open(const QString &path)
 	return ret == 0;
 }
 
-void DbEnv::registerDb(int index, const char* name, bool enable_dup)
+void DbEnv::registerDb(int index, const char* name, DbType type, bool enable_dup)
 {
 	Q_D(DbEnv);
 	d->dbs[index].name = QLatin1String(name);
@@ -297,6 +297,9 @@ void DbEnv::registerDb(int index, const char* name, bool enable_dup)
 	}
 	if (enable_dup) {
 		d->dbs[index].flags = DB_DUP;
+	}
+	if (type == DbType::Hash) {
+		d->dbs[index].btype = DB_HASH;
 	}
 }
 
