@@ -13,7 +13,7 @@ include(../libqx.pri)
 TEMPLATE = lib
 TARGET = qx
 
-CONFIG += object_parallel_to_source
+#CONFIG += object_parallel_to_source
 
 android {
     CONFIG += staticlib

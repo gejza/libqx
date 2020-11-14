@@ -1,15 +1,17 @@
 #ifndef QX_VM_DEF_H
 #define QX_VM_DEF_H
 
+#include <Qt>
 #include "objref.h"
 
 namespace qx {
 namespace vm {
-//#if QT_VERSION >= 0x051400
+#if QT_VERSION >= 0x051400
 Q_NAMESPACE_EXPORT(LIBQX_EXPORT)
-//#else
-//Q_NAMESPACE
-//#endif
+#else
+LIBQX_EXPORT
+Q_NAMESPACE
+#endif
 
 class Context;
 
