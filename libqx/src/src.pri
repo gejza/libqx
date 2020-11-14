@@ -1,5 +1,6 @@
 HEADERS += \
     $$PWD/abstractmodel.h \
+    $$PWD/cache.h \
     $$PWD/cbor.h \
     $$PWD/dobject.h \
     $$PWD/exception.h \
@@ -11,17 +12,20 @@ HEADERS += \
     $$PWD/pluginmanager.h \
     $$PWD/scriptengine.h \
     $$PWD/scriptmodule.h \
+    $$PWD/unixsignalwatcher.h \
     $$PWD/utils.h \
     $$PWD/vm.h
 
 SOURCES += \
     $$PWD/abstractmodel.cpp \
+    $$PWD/cache.cpp \
     $$PWD/cbor.cpp \
     $$PWD/dobject.cpp \
     $$PWD/exception.cpp \
     $$PWD/htmlformater.cpp \
     $$PWD/scriptengine.cpp \
     $$PWD/scriptmodule.cpp \
+    $$PWD/unixsignalwatcher.cpp \
     $$PWD/utils.cpp \
     $$PWD/vm.cpp
 
@@ -31,6 +35,7 @@ include(vm/vm.pri)
 include(meta/meta.pri)
 include(cl/cl.pri)
 include(di/di.pri)
+include(task/task.pri)
 
 qtHaveModule(script) {
 include(script/script.pri)

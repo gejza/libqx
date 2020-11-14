@@ -81,15 +81,16 @@ void PrintOut::writePrompt2(const QString &str, int cursor)
 
 
 
-void PrintOut::writeProgress(const QString &label, int val, int max)
+void PrintOut::writeProgress(const QString &label, qint64 val, qint64 max)
 {
-	int proc = 100 * val / max;
-	uint h = 0;
-	h = qHash(label, h);
-	h = qHash(proc, h);
-	if (h == __progressHash) {
-		//return;
-	}
+	qint64 proc = 100 * val / max;
+//	uint h = 0;
+//	h = qHash(label, h);
+//	h = qHash(proc, h);
+//	if (h == __progressHash) {
+//	}
+
+
 	//if (__prompted) {
 	//	hidePrompt();
 	//}
@@ -99,10 +100,27 @@ void PrintOut::writeProgress(const QString &label, int val, int max)
 	l->addString(label);
 	//l->addString(QString("[%1/%2]").arg(proc, 4))->_margin = 2;
 	l->addString(QString("[%1/%2]").arg(val).arg(max))->_margin = 2;
-	bl.addProgress(val,max)->_margin = 1;
+
+	if (max > 0) {
+		bl.addProgress(val,max, 0)->_margin = 1;
+	}
 
 	writePrompt2(bl.toString(LineBlock::RenderFormat::AnsiEscape, terminalWidth(), LineBlock::RenderOptions()) ,-1);
-	__progressHash = h;
+}
+
+void PrintOut::writeProgressSize(const QString &label, qint64 val, qint64 max, qint64 alred)
+{
+	qx::io::LineBlockList bl;
+	auto l = bl.addList();
+	l->setBackgroundColor(Qt::green)._margin = 2;
+	l->addString(label);
+	//l->addString(QString("[%1/%2]").arg(proc, 4))->_margin = 2;
+	l->addString(QString("[%1/%2]").arg(Utils::fileSizeToString(val)).arg(Utils::fileSizeToString(max)))->_margin = 2;
+	if (max > 0) {
+		bl.addProgress(val,max, alred)->_margin = 1;
+	}
+
+	writePrompt2(bl.toString(LineBlock::RenderFormat::AnsiEscape, terminalWidth(), LineBlock::RenderOptions()) ,-1);
 }
 
 void PrintOut::setColor(Qt::GlobalColor c)
@@ -142,7 +160,7 @@ void PrintOut::hidePrompt()
 	}
 	write_stdout("\033[0m\r\033[K");
 	_prompted = false;
-	__progressHash = 0;
+	//__progressHash = 0;
 }
 
 void PrintOut::finishPrompt()

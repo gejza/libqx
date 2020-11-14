@@ -236,4 +236,27 @@ void Utils::writeCbor(QCborStreamWriter &writer, const QVariant &value)
 	writer.appendUndefined();
 }
 
+const RateCalc::Rate& RateCalc::addDiff(RateCalc::time t, RateCalc::num n)
+{
+	Rate ri;
+	ri.t = t;
+	ri.n = n;
+	_sum += ri;
+	if (_max_time > 0 && (ri.t+_curr.t) >= (_max_time / 200)) {
+		_q.enqueue(_curr);
+		_curr.t = 0;
+		_curr.n = 0;
+	}
+	_curr += ri;
+	while (_max_time > 0 && !_q.isEmpty() && _max_time < _sum.t) {
+		_sum -= _q.dequeue();
+	}
+	return _sum;
+}
+
+void RateTimer::addNumbers(RateCalc::num n)
+{
+	_rate.addDiff(_timer.makeStep(), n);
+}
+
 } // namespace qx

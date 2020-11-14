@@ -71,16 +71,22 @@ public:
 	typedef std::function<void(const QByteArray& key, const QByteArray& data)> KeyDataEnumFunc;
 	typedef std::function<void(const QByteArray& key)> KeyEnumFunc;
 
-	DbEnv(QObject *parent=nullptr);
+	DbEnv(bool enable_trx, QObject *parent=nullptr);
 	~DbEnv() override;
 
-	bool open(const QString& path, bool enable_trx);
-	void registerDb(int index, const char *name, bool enable_dup = false);
+	bool open(const QString& path);
+	enum class DbType {
+		BTree,
+		Hash,
+	};
+
+	void registerDb(int index, const char *name, DbType type, bool enable_dup = false);
 	void registerSequence(int index, int db, const char *key, int start);
 
 	QByteArray get(int db, const QByteArray& key, bool req);
 	void put(int db, const QByteArray& key, const QByteArray& val);
 	void rem(int db, const QByteArray& key, bool exists);
+	void truncate(int db);
 	void close();
 	void flush();
 	void enumerate(int db, KeyDataEnumFunc ef);

@@ -30,7 +30,7 @@ public:
 
 	bool isReqValue() const {return m_flags & Required;}
 	bool isOptional() const {return !isReqValue();}
-	void setRequired(bool req = true) {m_flags.setFlag(Required, req);}
+	void setRequired(bool req = true) {m_flags |= Required;}
 
 	bool isMultiply() const {return m_flags & Multiply;}
 

@@ -1,0 +1,2 @@
+#include "../../src/unixsignalwatcher.h"
+

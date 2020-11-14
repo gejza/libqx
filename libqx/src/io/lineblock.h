@@ -81,14 +81,15 @@ public:
 class LIBQX_EXPORT LineBlockProgress : public LineBlock
 {
 public:
-	LineBlockProgress(int val, int max) : _val(val), _max(max) {}
+	LineBlockProgress(qint64 val, qint64 max, qint64 alred) : _val(val), _max(max), _alred(alred) {}
 	QString render(RenderFormat fmt, int max_width, RenderOptions ro) const Q_DECL_OVERRIDE;
 	int minimumSize() const  Q_DECL_OVERRIDE {return 6;}
 	int sizeFix(int s) const Q_DECL_OVERRIDE {return s;}
 
-	int _val = 0;
-	int _min = 0;
-	int _max = 100;
+	qint64 _val = 0;
+	qint64 _min = 0;
+	qint64 _max = 100;
+	qint64 _alred = 0;
 
 	enum Option {
 		 NoOptions = 0x0,
@@ -128,7 +129,7 @@ public:
 	LineBlockManipulator<LineBlockList> addList();
 	LineBlockManipulator<LineBlockString> addString(const QString& str);
 	LineBlockManipulator<LineBlockString> addString(Qt::GlobalColor d);
-	LineBlockManipulator<LineBlockProgress> addProgress(int value, int max);
+	LineBlockManipulator<LineBlockProgress> addProgress(qint64 value, qint64 max, qint64 alred);
 protected:
 	QString render(RenderFormat fmt, int max_width, RenderOptions ro) const Q_DECL_OVERRIDE;
 };
