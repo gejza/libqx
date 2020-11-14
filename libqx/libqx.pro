@@ -12,6 +12,7 @@ include(../libqx.pri)
 
 TEMPLATE = lib
 TARGET = qx
+CONFIG += c++11
 
 CONFIG += object_parallel_to_source
 
