@@ -4,6 +4,7 @@ include(../libqx.pri)
 
 TEMPLATE = lib
 TARGET = qx
+CONFIG += c++11
 
 android {
     CONFIG += staticlib

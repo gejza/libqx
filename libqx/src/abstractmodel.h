@@ -3,7 +3,8 @@
 
 #include "libqx_global.h"
 #include <QAbstractItemModel>
-#include <QtCore/qglobal.h>
+#include <QVariant>
+#include <functional>
 
 namespace qx {
 
