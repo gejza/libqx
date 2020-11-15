@@ -2,6 +2,7 @@
 #define QX_EXCEPTION_H
 
 #include "libqx_global.h"
+#include <string>
 
 namespace qx {
 

@@ -175,6 +175,7 @@ void PrintOut::finishPrompt()
 int PrintOut::terminalWidth()
 {
 	struct winsize size;
+	size.ws_col = 80;
 	::ioctl(_fileno, TIOCGWINSZ, &size);
 	return size.ws_col;
 }

@@ -278,7 +278,9 @@ DbEnv::~DbEnv()
 bool DbEnv::open(const QString &path)
 {
 	Q_D(DbEnv);
-	dbInfo() << "Open database env" << path;
+	int v1=0,v2=0,v3=0;
+	db_version(&v1,&v2,&v3);
+	dbInfo() << "Open database env" << path << QString("ver=%1.%2.%3").arg(v1).arg(v2).arg(v3);
 	int fl = DB_CREATE | DB_INIT_MPOOL;
 	if (d->enable_trx) {
 		fl |= DB_INIT_LOCK | DB_INIT_LOG | DB_INIT_TXN | DB_RECOVER;

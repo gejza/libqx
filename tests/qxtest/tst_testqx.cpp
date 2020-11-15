@@ -194,6 +194,7 @@ void TestQx::test_lineformater()
 	bl.addProgress(23,56,0);
 	bl.addString("mag")->setBackgroundColor(Qt::magenta)._margin = 5;
 	int tw = qx::io::PrintOut::global().terminalWidth();
+	qInfo() << "Term width" << tw;
 	QString n = bl.toString(qx::io::LineBlock::RenderFormat::Plain, tw, qx::io::LineBlock::RenderOptions());
 	qx::io::PrintOut::global().writeToOut(n);
 	qx::io::PrintOut::global().writeToOut('\n');
