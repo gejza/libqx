@@ -10,13 +10,15 @@ SUBDIRS += \
 !android {
 SUBDIRS += \
     libqxdb \
-	tests \
-	tools
-
 
 }
 
+!notests {
+SUBDIRS += \
+	tests \
+	tools
 
+}
 
 
 
