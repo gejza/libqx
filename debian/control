@@ -1,0 +1,43 @@
+Source: libqx
+Priority: optional
+Maintainer: Milan Dunghubel <milan.dunghubel@gmail.com>
+Standards-Version: 4.4.1
+Section: libs
+Build-Depends: debhelper-compat (= 12),
+ qtbase5-dev-tools,
+ qtbase5-dev,
+ qt5-qmake,
+ qtscript5-dev,
+ qtdeclarative5-dev,
+ libqt5websockets5-dev,
+ libdb-dev
+Rules-Requires-Root: no
+Homepage: https://bitbucket.org/GejzaX/libqx
+Vcs-Git: git@bitbucket.org/GejzaX/libqx.git
+
+Package: libqx-dev
+Section: libdevel
+Architecture: any
+Multi-Arch: same
+Depends: libqx0 (= ${binary:Version}), ${misc:Depends}
+Description: GejzaX utilities dev package
+ * core utils
+ * widget utils
+ * db utils
+
+Package: libqx0
+Architecture: any
+Multi-Arch: same
+Depends: ${shlibs:Depends}, ${misc:Depends}
+Description: GejzaX utilities binary
+ * core utils
+ * widget utils
+ * db utils
+
+
+Package: libqx-doc
+Architecture: all
+Description: documentation for libqx
+ * core utils
+ * widget utils
+ * db utils
