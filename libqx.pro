@@ -13,7 +13,7 @@ SUBDIRS += \
 
 }
 
-notests {
+!notests {
 SUBDIRS += \
 	tests \
 	tools
