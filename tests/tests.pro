@@ -2,5 +2,5 @@ TEMPLATE = subdirs
 
 SUBDIRS += \
     qxtest \
-	qxtestscript \
+#	qxtestscript \
     qxdbtest \
