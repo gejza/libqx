@@ -40,6 +40,7 @@ class LIBQXDB_EXPORT DbCursor
 	Q_DECLARE_PRIVATE(DbCursor)
 public:
 	explicit DbCursor();
+	DbCursor(DbCursor&&) = default;
 	DbCursor(DbCursorPrivate* priv);
 
 	DbCursor& operator=(DbCursor&& o);

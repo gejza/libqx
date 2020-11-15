@@ -3,6 +3,7 @@
 
 #include "cmdargs.h"
 
+#include <functional>
 #include <QString>
 
 namespace qx {

@@ -2,6 +2,8 @@
 #include "taskcontrol.h"
 #include "../io/printout.h"
 
+#include <QDebug>
+
 namespace qx {
 namespace task {
 
