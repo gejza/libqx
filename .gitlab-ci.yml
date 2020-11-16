@@ -1,5 +1,3 @@
-variables:
-    GIT_SUBMODULE_STRATEGY: recursive
 
 stages:
   - build
@@ -10,6 +8,7 @@ ubuntu-deb:
   stage:
     build
   script:
+    - env
     - debuild -us -uc -b
 
 
