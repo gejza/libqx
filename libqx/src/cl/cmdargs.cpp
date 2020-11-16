@@ -150,6 +150,7 @@ int CmdArgs::process(const QStringList &args)
 		showHelp();
 		return 1;
 	}
+	finish();
 	return 0;
 }
 
