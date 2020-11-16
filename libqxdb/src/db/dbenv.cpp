@@ -653,7 +653,7 @@ void DbTrxPrivate::abort() {
 void DbEnvPrivate::Db::printStat()
 {
 	//if (n_get || n_miss || n_put) {
-		dbInfo() << "Db:" << this->name << "get:" << n_get << " put:" << n_put << " miss:" << n_miss;
+		dbWarning() << "Db:" << this->name << "get:" << n_get << " put:" << n_put << " miss:" << n_miss;
 	//}
 }
 

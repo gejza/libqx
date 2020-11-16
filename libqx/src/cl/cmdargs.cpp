@@ -4,6 +4,8 @@
 #include "argument.h"
 #include "../utils.h"
 
+#include "../exception.h"
+
 #include <QDebug>
 
 #define qsltr qsl
@@ -114,6 +116,9 @@ ArgumentValueList &CmdArgs::addArgument(const QString &name, QStringList *str, c
 int CmdArgs::parse(const QStringList &args)
 {
 	QStringList pa = parse_cmdl(*this, ParseMode::FilterOpts, args);
+	if (_help_opt) {
+		return 0;
+	}
 	auto ica = m_args.begin();
 	auto ipa = pa.begin();
 	while (ica != m_args.end()) {
@@ -121,7 +126,8 @@ int CmdArgs::parse(const QStringList &args)
 			// dosly argumenty
 			if ((*ica)->isReqValue()) {
 				// error req
-				throw std::logic_error(qsltr("Argument '%1' is requiered.").arg((*ica)->name).toStdString());
+				THROW_ERR(qsltr("Argument '%1' is requiered.").arg((*ica)->name));
+				//throw std::logic_error(qsltr("Argument '%1' is requiered.").arg((*ica)->name).toStdString());
 			}
 			break;
 		}
