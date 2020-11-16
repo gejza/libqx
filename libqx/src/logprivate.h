@@ -6,6 +6,7 @@
 #include <QVector>
 
 class QTextStream;
+class QSettings;
 
 namespace qx {
 
@@ -20,7 +21,7 @@ enum class MsgType {
 	Parent = 100,
 };
 
-const char* levelToString(MsgType type);
+const char* level_to_string(MsgType type);
 
 struct LogCat
 {
@@ -32,6 +33,8 @@ public:
 
 	MsgType toLevel(const QStringList& path);
 	void setLevel(const QStringList& path, MsgType lvl);
+
+	void save(QSettings& s, const QStringList &pref);
 };
 
 class LogPrivate
@@ -40,6 +43,8 @@ public:
 	static MsgType levelFromMsgType(QtMsgType type);
 	LogPrivate();
 	~LogPrivate();
+	void save(QSettings& s);
+	void load(QSettings& s);
 	void filter(QLoggingCategory *category);
 	void install(QLoggingCategory::CategoryFilter f);
 	LogCat cat;

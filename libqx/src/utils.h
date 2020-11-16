@@ -4,6 +4,7 @@
 #include "libqx_global.h"
 
 #include <QCoreApplication>
+#include <QDeadlineTimer>
 #include <QElapsedTimer>
 #include <QJsonArray>
 #include <QQueue>
@@ -82,6 +83,11 @@ inline T unpack(const QByteArray& v) {
 	return *reinterpret_cast<const T*>(v.constData());
 }
 
+/**
+ * @brief The TimerWatch class
+ *
+ * Util for measure time intrvals
+ */
 class TimerWatch : public QElapsedTimer
 {
 public:
@@ -165,6 +171,22 @@ public:
 private:
 	TimerWatch _timer;
 	RateCalc _rate;
+};
+
+/**
+ * @brief The DelayTimer class is for delayed actions
+ */
+class LIBQX_EXPORT DelayTimer : public QObject
+{
+	Q_OBJECT
+public:
+	void activate(int msecs);
+	Q_SIGNAL void activated();
+protected:
+	void onTimeout();
+private:
+	bool _planned = false;
+	QDeadlineTimer _timer;
 };
 
 

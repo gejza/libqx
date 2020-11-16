@@ -114,6 +114,21 @@ LineBlockManipulator<LineBlockString> LineBlockList::addString(const QString &st
 	return ret;
 }
 
+LineBlockManipulator<LineBlockString> LineBlockList::addString(Qt::GlobalColor c)
+{
+	auto ret = addBlock<LineBlockString>();
+	ret->setForegroundColor(c);
+	return ret;
+}
+
+LineBlockManipulator<LineBlockString> LineBlockList::addString(Qt::GlobalColor c, const QString &str)
+{
+	auto ret = addBlock<LineBlockString>();
+	ret->str = str;
+	ret->setForegroundColor(c);
+	return ret;
+}
+
 LineBlockManipulator<LineBlockProgress> LineBlockList::addProgress(qint64 value, qint64 max, qint64 alred)
 {
 	return addBlock<LineBlockProgress>(value, max, alred);

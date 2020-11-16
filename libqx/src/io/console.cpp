@@ -122,7 +122,7 @@ Console::Console(QObject *parent)
 
 Console::~Console()
 {
-	qx::Log::unregisterOutput(this);
+	//qx::Log::unregisterOutput(this);
 	hidePrompt();
 	if (m_inputNotifier) {
 		resetTermios();
@@ -296,11 +296,11 @@ void Console::addInputData(const char *c, size_t n)
 	}
 }
 
-void Console::logMessage(QtMsgType type, const QMessageLogContext &context, const QString &msg)
-{
-	Super::logMessage(type, context, msg);
-	showPrompt();
-}
+//void Console::logMessage(QtMsgType type, const QMessageLogContext &context, const QString &msg)
+//{
+//	Super::logMessage(type, context, msg);
+//	showPrompt();
+//}
 
 void Console::onTab()
 {

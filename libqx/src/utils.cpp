@@ -10,6 +10,7 @@
 #include <QJsonDocument>
 #include <QCborStreamWriter>
 #include <QFile>
+#include <QTimer>
 
 namespace qx {
 
@@ -257,6 +258,33 @@ const RateCalc::Rate& RateCalc::addDiff(RateCalc::time t, RateCalc::num n)
 void RateTimer::addNumbers(RateCalc::num n)
 {
 	_rate.addDiff(_timer.makeStep(), n);
+}
+
+void DelayTimer::activate(int msecs)
+{
+	if (_planned) {
+		if (_timer.hasExpired()) {
+			emit activated();
+			_timer.setRemainingTime(msecs);
+		}
+	}
+	else {
+		_timer.setRemainingTime(msecs);
+		QTimer::singleShot(msecs, this, &DelayTimer::onTimeout);
+		_planned = true;
+		return;
+	}
+}
+
+void DelayTimer::onTimeout()
+{
+	Q_ASSERT(_planned);
+	if (_timer.remainingTime() > 5) {
+		QTimer::singleShot(_timer.remainingTime(), this, &DelayTimer::onTimeout);
+		return;
+	}
+	_planned = false;
+	emit activated();
 }
 
 } // namespace qx

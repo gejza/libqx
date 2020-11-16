@@ -71,7 +71,6 @@ int main(int argc, char *argv[])
 //	QObject::connect(&c, &qx::Console::onObjRef, [](const qx::vm::ObjRef& ref){
 //		show(ref);
 //	});
-	qx::Log::registerOutput(&c, true);
 	qx::script::Env env;
 	env.registerObject("app", &a);
 	env.registerObject("con", &c);

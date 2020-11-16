@@ -109,6 +109,12 @@ public:
 	LineBlockManipulator(T* lb) : _lb(lb) {}
 	T* operator->() {return _lb;}
 	T* _lb;
+
+	template<typename V>
+	T& operator << (const V& v) {
+		*_lb << v;
+		return *_lb;
+	}
 };
 
 class LIBQX_EXPORT LineBlockList : public LineBlock
@@ -129,6 +135,7 @@ public:
 	LineBlockManipulator<LineBlockList> addList();
 	LineBlockManipulator<LineBlockString> addString(const QString& str);
 	LineBlockManipulator<LineBlockString> addString(Qt::GlobalColor d);
+	LineBlockManipulator<LineBlockString> addString(Qt::GlobalColor d, const QString& str);
 	LineBlockManipulator<LineBlockProgress> addProgress(qint64 value, qint64 max, qint64 alred);
 protected:
 	QString render(RenderFormat fmt, int max_width, RenderOptions ro) const Q_DECL_OVERRIDE;

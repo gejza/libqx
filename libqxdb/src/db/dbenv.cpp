@@ -6,6 +6,8 @@
 #include <db.h>
 #include <cstring>
 
+#include <qx/io/printout.h>
+
 Q_LOGGING_CATEGORY(logDb,"qx.db", QtWarningMsg)
 
 #define dbDebug() qCDebug(logDb)
@@ -149,6 +151,7 @@ public:
 	static void msgcall_fn(const DB_ENV *dbenv, const char *msg);
 	static void feedback_fn(DB_ENV *dbenv, int opcode, int percent);
 	static void errcall_fn(const DB_ENV *dbenv, const char *errpfx, const char *msg);
+	static int yield_fn(u_long sec, u_long usecs);
 
 	DB_ENV* m_env = nullptr;
 	//DB* m_fs = nullptr;
@@ -164,8 +167,10 @@ public:
 
 void DbEnvPrivate::init()
 {
-	dbInfo() << "Open databases";
-	int ret = db_env_create(&m_env, 0);
+	dbInfo() << "Open databases" << DB_VERSION_FULL_STRING;
+	int ret = db_env_set_func_yield(yield_fn);
+	CHECK_RET(ret);
+	ret = db_env_create(&m_env, 0);
 	CHECK_RET(ret);
 	m_env->app_private = this;
 	m_env->set_errcall(m_env, errcall_fn);
@@ -249,7 +254,9 @@ void DbEnvPrivate::msgcall_fn(const DB_ENV *dbenv, const char *msg)
 void DbEnvPrivate::feedback_fn(DB_ENV *dbenv, int opcode, int percent)
 {
 	Q_UNUSED(dbenv);
-	//dbWarning() << "feedback:" << opcode << percent;
+	if (percent % 40 == 0)
+	io::PrintOut::global().writeProgress(opcode == DB_RECOVER ? "recover" : QString::number(opcode), percent, 100);
+	dbWarning() << "feedback:" << opcode << percent;
 }
 
 void DbEnvPrivate::errcall_fn(const DB_ENV *dbenv, const char *errpfx, const char *msg)
@@ -257,6 +264,12 @@ void DbEnvPrivate::errcall_fn(const DB_ENV *dbenv, const char *errpfx, const cha
 	Q_UNUSED(dbenv);
 	const char* pfx = errpfx ? errpfx : "";
 	dbWarning() << "errcall" << pfx << ": " << msg;
+}
+
+int DbEnvPrivate::yield_fn(u_long sec, u_long usecs)
+{
+	dbWarning() << "yield" << sec << usecs;
+	return 0;
 }
 
 DbEnv::DbEnv(bool enable_trx, QObject *parent)

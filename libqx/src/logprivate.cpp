@@ -1,6 +1,7 @@
 #include "logprivate.h"
 
 #include <QLoggingCategory>
+#include <QSettings>
 
 namespace qx {
 
@@ -27,6 +28,44 @@ void set_level(QLoggingCategory *category, MsgType lvl)
 	category->setEnabled(QtInfoMsg, lvl <= MsgType::Info);
 	category->setEnabled(QtDebugMsg, lvl <= MsgType::Debug);
 }
+
+MsgType level_from_string(const QString& s)
+{
+	switch (s.at(0).toLower().toLatin1()) {
+	case 'd':
+		return MsgType::Debug;
+	case 'i':
+		return MsgType::Info;
+	case 'w':
+		return MsgType::Warning;
+	case 'c':
+		return MsgType::Critical;
+	case 'f':
+		return MsgType::Fatal;
+	default:
+	case 'p':
+		return MsgType::Parent;
+	};
+}
+}
+const char *level_to_string(MsgType type)
+{
+	switch (type) {
+	case MsgType::Debug:
+		return "debug";
+	case MsgType::Info:
+		return "info";
+	case MsgType::Warning:
+		return "warning";
+	case MsgType::Critical:
+		return "critical";
+	case MsgType::Fatal:
+		return "fatal";
+	case MsgType::Parent:
+		return "parent";
+	default:
+		return "unknown";
+	};
 }
 
 LogCat::~LogCat()
@@ -68,6 +107,22 @@ void LogCat::setLevel(const QStringList &path, MsgType lvl)
 	childs[path.value(0)]->setLevel(path.mid(1), lvl);
 }
 
+void LogCat::save(QSettings &s, const QStringList& pref)
+{
+	if (!pref.isEmpty()) {
+		s.setValue(pref.join('.'), level_to_string(level));
+	}
+	if (!childs.isEmpty()) {
+		for (auto it=childs.begin();it != childs.end();++it) {
+			//s.beginGroup(it.key());
+			QStringList l = pref;
+			l << it.key();
+			it.value()->save(s, l);
+			//s.endGroup();
+		}
+	}
+}
+
 MsgType LogPrivate::levelFromMsgType(QtMsgType type)
 {
 	switch (type) {
@@ -95,6 +150,23 @@ LogPrivate::~LogPrivate()
 {
 }
 
+void LogPrivate::save(QSettings &s)
+{
+	s.beginGroup("log");
+	cat.save(s, QStringList());
+	s.endGroup();
+}
+
+void LogPrivate::load(QSettings &s)
+{
+	s.beginGroup("log");
+	for (QString k : s.childKeys()) {
+		cat.setLevel(k.split('.'),  level_from_string(s.value(k).toString()));
+	}
+	s.endGroup();
+
+}
+
 void LogPrivate::filter(QLoggingCategory *category)
 {
 	QStringList cn = QString::fromLatin1(category->categoryName()).split('.');
@@ -119,24 +191,6 @@ void LogPrivate::install(QLoggingCategory::CategoryFilter f)
 	}
 }
 
-const char *levelToString(MsgType type)
-{
-	switch (type) {
-	case MsgType::Debug:
-		return "debug";
-	case MsgType::Info:
-		return "info";
-	case MsgType::Warning:
-		return "warning";
-	case MsgType::Critical:
-		return "critical";
-	case MsgType::Fatal:
-		return "fatal";
-	case MsgType::Parent:
-		return "parent";
-	default:
-		return "unknown";
-	};
-}
+
 
 } // namespace qx

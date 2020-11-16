@@ -25,8 +25,8 @@ public:
 	//bool canReadLine() const override;
 
 	void printEscaped(const char *c, size_t n);
-	virtual void setColor(Qt::GlobalColor c) = 0;
-	virtual void resetColor() = 0;
+	//virtual void setColor(Qt::GlobalColor c) = 0;
+	//virtual void resetColor() = 0;
 
 protected:
 	//#ifndef QT_NO_QOBJECT

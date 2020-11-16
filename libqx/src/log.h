@@ -5,7 +5,7 @@
 #include <QDebug>
 #include <QLoggingCategory>
 
-class QCommandLineParser;
+class QSettings;
 
 namespace qx {
 
@@ -32,6 +32,9 @@ public:
 	// NOTE: QT_NO_DEBUG_OUTPUT - disables debug outputs completely!!!
 	static void debugHandler(QtMsgType type, const QMessageLogContext& placement, const QString& message);
 	static const char* typeToString(QtMsgType type);
+
+	static void load(QSettings& s);
+	static void save(QSettings& s);
 
 	static QStringList catNames();
 

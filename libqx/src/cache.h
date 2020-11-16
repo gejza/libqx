@@ -87,7 +87,9 @@ private:
 
 template <class Key, class T>
 inline Cache<Key, T>::Cache(int amaxCost) noexcept
-	: mx(amaxCost), total(0) {}
+	: mx(amaxCost), total(0) {
+	delfnc = [](T*t) {delete t;};
+}
 
 template <class Key, class T>
 inline void Cache<Key,T>::clear()
@@ -166,12 +168,8 @@ void Cache<Key,T>::trim(int m)
 
 template <class Key, class T>
 void Cache<Key,T>::erase(T* t) {
-	if (delfnc) {
-		delfnc(t);
-	}
-	else {
-		delete t;
-	}
+	Q_ASSERT(delfnc);
+	delfnc(t);
 }
 
 } // namespace qx

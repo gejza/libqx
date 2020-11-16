@@ -3,6 +3,7 @@
 #include "logprivate.h"
 #include "cl/optionsdescription.h"
 #include "cl/option.h"
+#include "io/printout.h"
 
 #include <QDir>
 #include <QCoreApplication>
@@ -35,31 +36,28 @@ enum TTYColor {Black=0, Red, Green, Brown, Blue, Magenta, Cyan, LightGray,
 
 QMutex mutex;
 
-qint64 tot_ns = 0;
-qint64 tot_cnt = 0;
-
 void message_handler(QtMsgType type, const QMessageLogContext &context, const QString &msg)
 {
-	QElapsedTimer t;
-	t.start();
-	QMutexLocker locker(&mutex);
+	//QElapsedTimer t;
+	//t.start();
 	if (!__log.exists() || __log->enable_stdout) {
-		io::StdStream out;
-		out.logMessage(type, context, msg);
+		QMutexLocker locker(&mutex);
+		io::PrintOut::global().writeLog(type, context, msg);
 	}
 	if (__log.exists()) {
 		for (auto it=__log->outs.begin();it != __log->outs.end();++it) {
+			QMutexLocker locker(&mutex);
 			(*it)->logMessage(type, context, msg);
 		}
 	}
-	tot_ns = t.nsecsElapsed();
-	tot_cnt++;
-	if (tot_cnt % 30 == 0) {
-		io::StdStream out;
-		QTextStream s(stdout);
-		s << (tot_ns / 1000) << "ns " << tot_cnt << "msgs " << (tot_ns / tot_cnt) << "ns/msg\n";
+//	tot_ns = t.nsecsElapsed();
+//	tot_cnt++;
+//	if (tot_cnt % 30 == 0) {
+//		io::StdStream out;
+//		QTextStream s(stdout);
+//		s << (tot_ns / 1000) << "ns " << tot_cnt << "msgs " << (tot_ns / tot_cnt) << "ns/msg\n";
 
-	}
+//	}
 }
 
 void Log::init()
@@ -152,6 +150,17 @@ const char* Log::typeToString(QtMsgType type)
 	}
 }
 
+void Log::load(QSettings &s)
+{
+	__log->load(s);
+	__log->install(category_filter);
+}
+
+void Log::save(QSettings &s)
+{
+	__log->save(s);
+}
+
 QStringList Log::catNames()
 {
 	return __log->cat.childs.keys();
@@ -160,9 +169,10 @@ QStringList Log::catNames()
 void Log::setLevel(const QString &cat, QtMsgType lvl)
 {
 	auto l = LogPrivate::levelFromMsgType(lvl);
-	qInfo() << "Set" << cat << "to level" << levelToString(l);
+	qInfo() << "Set" << cat << "to level" << level_to_string(l);
 	__log->cat.setLevel(cat.split('.'), l);
-	QLoggingCategory::installFilter(category_filter);
+	__log->install(category_filter);
+	//QLoggingCategory::installFilter(category_filter);
 }
 
 void Log::setFilter(QtMsgType type)

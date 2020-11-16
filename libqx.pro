@@ -21,6 +21,10 @@ SUBDIRS += \
 }
 
 
+docs.depends = $(SOURCES)
+docs.commands = doxygen
+QMAKE_EXTRA_TARGETS += docs
+
 
 
 

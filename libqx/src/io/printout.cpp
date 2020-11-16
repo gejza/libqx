@@ -15,9 +15,12 @@ namespace qx {
 namespace io {
 
 PrintOut::PrintOut(int fileno)
-	: _fileno(fileno)
+	: _fileno_stdout(fileno)
 {
 	__colored = ::isatty(fileno) != 0;
+	if (::isatty(STDOUT_FILENO) && ::isatty(STDERR_FILENO)) {
+		_fileno_stderr = STDOUT_FILENO;
+	}
 }
 
 PrintOut::~PrintOut()
@@ -44,24 +47,53 @@ void PrintOut::write_stdout(const char *data, qint64 len)
 	::write(STDOUT_FILENO, data, len);
 }
 
-void PrintOut::writeToOut(char c)
-{
-	writeToOut(&c, 1);
-}
+//void PrintOut::writeToOut(char c)
+//{
+//	writeToOut(&c, 1);
+//}
 
-void PrintOut::writeToOut(const QString &str)
+//void PrintOut::writeToOut(const QString &str)
+//{
+//	QByteArray d = str.toUtf8();
+//	writeToOut(d.data(), d.size());
+//}
+
+//void PrintOut::writeToOut(const char *data, qint64 len)
+//{
+//	if (_prompted) {
+//		hidePrompt();
+//	}
+//	write_stdout(data, len);
+//}
+
+void PrintOut::writeToStdOut(const QString &str)
 {
 	QByteArray d = str.toUtf8();
-	writeToOut(d.data(), d.size());
+	writeToStdOut(d.data(), d.size());
 }
 
-void PrintOut::writeToOut(const char *data, qint64 len)
+void PrintOut::writeToStdOut(const char *data, qint64 len)
 {
-	bool p = _prompted;
 	if (_prompted) {
 		hidePrompt();
 	}
 	write_stdout(data, len);
+}
+
+void PrintOut::writeToStdOutLn(const QString &str)
+{
+	writeToStdOut(str);
+	writeToStdOut("\n", 1);
+}
+
+void PrintOut::writeLog(QtMsgType type, const QMessageLogContext &context, const QString &msg)
+{
+	QByteArray d = necrolog(type, context, msg, ::isatty(_fileno_stderr)).toUtf8();
+	d.append('\n');
+	if (_fileno_stderr == 1) {
+		hidePrompt();
+	}
+	::write(_fileno_stderr, d.data(), d.length());
 }
 
 void PrintOut::writePrompt2(const QString &str, int cursor)
@@ -83,6 +115,9 @@ void PrintOut::writePrompt2(const QString &str, int cursor)
 
 void PrintOut::writeProgress(const QString &label, qint64 val, qint64 max)
 {
+	if (!::isatty(_fileno_stdout)) {
+		return;
+	}
 	qint64 proc = 100 * val / max;
 //	uint h = 0;
 //	h = qHash(label, h);
@@ -125,7 +160,9 @@ void PrintOut::writeProgressSize(const QString &label, qint64 val, qint64 max, q
 
 void PrintOut::setColor(Qt::GlobalColor c)
 {
-	if (!::isatty(_fileno)) {
+	return;
+	/*
+	if (!::isatty(_fileno_stdout)) {
 		return;
 	}
 	int tc = totermcolor(c);
@@ -143,6 +180,7 @@ void PrintOut::setColor(Qt::GlobalColor c)
 	writeToOut(QString::number((tc % 10) + 30));
 	writeToOut("m");
 	__colored = true;
+	*/
 }
 
 void PrintOut::resetColor()
@@ -176,7 +214,7 @@ int PrintOut::terminalWidth()
 {
 	struct winsize size;
 	size.ws_col = 80;
-	::ioctl(_fileno, TIOCGWINSZ, &size);
+	::ioctl(_fileno_stdout, TIOCGWINSZ, &size);
 	return size.ws_col;
 }
 

@@ -44,7 +44,7 @@ TermOut::TermOut(QIODevice *dev)
 {
 	auto* s = qobject_cast<IOStream*>(device());
 	if (s) {
-		s->resetColor();
+		//s->resetColor();
 	}
 }
 
@@ -53,7 +53,7 @@ TermOut::~TermOut()
 	auto* s = qobject_cast<IOStream*>(device());
 	if (s) {
 		flush();
-		s->resetColor();
+		//s->resetColor();
 	}
 }
 
@@ -72,7 +72,7 @@ TermOut &operator<<(TermOut &out, Qt::GlobalColor c)
 	auto* s = qobject_cast<IOStream*>(out.device());
 	if (s) {
 		out.flush();
-		s->setColor(c);
+		//s->setColor(c);
 	}
 	return out;
 }

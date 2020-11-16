@@ -54,7 +54,7 @@ QString formatProgressBar(int proc1, int proc2, int width)
 	return ret;
 }
 
-void necrolog(QIODevice *io, QtMsgType type, const QMessageLogContext &context, const QString &msg)
+QString necrolog(QtMsgType type, const QMessageLogContext &context, const QString &msg, bool color)
 {
 	//bool old = lock();
 	QElapsedTimer nn;
@@ -63,37 +63,48 @@ void necrolog(QIODevice *io, QtMsgType type, const QMessageLogContext &context, 
 	//<< QDateTime::currentDateTime().toString("h:mm:ss.zzz");
 	//LineFormater lf;
 
-	TermOut out(io);
-	out << Qt::green << QString::asprintf("%6d.%03d", uint(ms / 1000), uint(ms % 1000));
+	LineBlockList lf;
 
-	//lf.append(QString::asprintf("%6d.%03d", uint(ms / 1000), uint(ms % 1000)), Qt::green);
+	//TermOut out(io);
+	//out << Qt::green << QString::asprintf("%6d.%03d", uint(ms / 1000), uint(ms % 1000));
+	lf.addString(QString::asprintf("%6d.%03d", uint(ms / 1000), uint(ms % 1000)))->setForegroundColor(Qt::green);
 
 	if (context.file) {
-		out << Qt::yellow << '[' << context.file << ':' << context.line << ']';
-		//lf.append(Qt::yellow) << '[' << context.file << ':' << context.line << ']';
+		//out << Qt::yellow << '[' << context.file << ':' << context.line << ']';
+		lf.addString(Qt::yellow, QString("[%1:%2]").arg(context.file).arg(context.line));
 	}
 	if (context.category && QLatin1String(context.category) != "default") {
-		out << Qt::white << '(' << context.category << ')';
-		//lf.append(Qt::white) << '(' << context.category << ')';
+		//out << Qt::white << '(' << context.category << ')';
+		lf.addString(Qt::white) << '(' << context.category << ')';
 	}
+	QString msg2 = msg;
+	if (msg.indexOf("{bt}") >= 0) {
+		msg2.replace("{bt}", formatBacktraceForLogMessage(context.function));
+	}
+
 	switch (type) {
 	case QtDebugMsg:
-		out << Qt::gray << "|D|";
-		//lf.append() << Qt::gray << "|D|";
+		//out << Qt::gray << "|D|";
+		lf.addString(Qt::gray, "|D|") << ' ' << msg2;
 		break;
 	case QtInfoMsg:
-		out << Qt::cyan << "|I|";
+		//out << Qt::cyan << "|I|";
+		lf.addString(Qt::cyan, "|I|") << ' ' << msg2;
 		break;
 	case QtWarningMsg:
-		out << Qt::magenta << "|W|";
+		//out << Qt::magenta << "|W|";
+		lf.addString(Qt::magenta, "|W|") << ' ' << msg2;
 		break;
 	case QtCriticalMsg:
-		out << Qt::red << "|E|";
+		//out << Qt::red << "|E|";
+		lf.addString(Qt::red, "|E|") << ' ' << msg2;
 		break;
 	case QtFatalMsg:
-		out << Qt::red << "|F|";
+		//out << Qt::red << "|F|";
+		lf.addString(Qt::red, "|F|") << ' ' << msg2;
 		break;
 	}
+	/*
 	out << ' ';
 	if (msg.indexOf("{bt}") >= 0) {
 		QString msg2 = msg;
@@ -115,9 +126,9 @@ void necrolog(QIODevice *io, QtMsgType type, const QMessageLogContext &context, 
 		}
 		out.flush();
 	}
-//	if (old) {
-//		unlock();
-	//	}
+	*/
+	return lf.toString(
+				color ? LineBlock::RenderFormat::AnsiEscape:LineBlock::RenderFormat::Plain, 200, LineBlock::RenderOptions());
 }
 
 QString formatBacktraceForLogMessage(const char *function)
