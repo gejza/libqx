@@ -14,4 +14,14 @@ ubuntu-deb:
     - make -j2
     - make check
 
+docs:
+  tags:
+    - linux
+  artifacts:
+    paths:
+    - docs/html
+  stage:
+    build
+  script:
+    - doxygen
 
