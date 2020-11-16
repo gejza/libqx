@@ -10,7 +10,6 @@ ubuntu-deb:
   stage:
     build
   script:
-    - env
     - qmake -r .
     - make -j2
     - make check

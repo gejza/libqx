@@ -2,6 +2,8 @@
 #include "option.h"
 #include "../utils.h"
 
+#include <QDebug>
+
 namespace qx {
 namespace cl {
 
