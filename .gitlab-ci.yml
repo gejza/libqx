@@ -1,5 +1,5 @@
-variables:
-  CI_DEBUG_TRACE: "true"
+#variables:
+#  CI_DEBUG_TRACE: "true"
 
 stages:
   - build
@@ -13,6 +13,6 @@ ubuntu-deb:
     - env
     - qmake -r .
     - make -j2
-
+    - make check
 
 
