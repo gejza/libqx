@@ -40,7 +40,5 @@ unix {
 }
 !isEmpty(target.path): INSTALLS += target
 
-header_files.files = $$HEADERS
-header_files.path = $${INSTALL_PREFIX}/include/qx
-INSTALLS += header_files
+isEmpty(target.path):message("No install path")
 
