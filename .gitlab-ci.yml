@@ -11,7 +11,8 @@ ubuntu-deb:
     build
   script:
     - env
-    - debuild -us -uc -b
+    - qmake -r .
+    - make -j2
 
 
 
