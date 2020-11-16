@@ -4,6 +4,7 @@
 #include "../libqx_global.h"
 
 #include <QString>
+#include <functional>
 
 namespace qx {
 namespace cl {
