@@ -2,6 +2,7 @@
 #define QX_LOGPRIVATE_H
 
 #include <QHash>
+#include <QLoggingCategory>
 #include <QVector>
 
 class QTextStream;
@@ -18,6 +19,8 @@ enum class MsgType {
 	Fatal = 4,
 	Parent = 100,
 };
+
+const char* levelToString(MsgType type);
 
 struct LogCat
 {
@@ -38,9 +41,11 @@ public:
 	LogPrivate();
 	~LogPrivate();
 	void filter(QLoggingCategory *category);
+	void install(QLoggingCategory::CategoryFilter f);
 	LogCat cat;
 	QVector<LogOutput*> outs;
 	bool enable_stdout = true;
+	QLoggingCategory::CategoryFilter _old_filter = nullptr;
 };
 
 } // namespace qx

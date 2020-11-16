@@ -69,8 +69,8 @@ public:
 		DbCount,
 	};
 	*/
-	typedef std::function<void(const QByteArray& key, const QByteArray& data)> KeyDataEnumFunc;
-	typedef std::function<void(const QByteArray& key)> KeyEnumFunc;
+	using KeyDataEnumFunc = std::function<void(const QByteArray& key, const QByteArray& data)>;
+	using KeyEnumFunc = std::function<void(const QByteArray& key)>;
 
 	DbEnv(bool enable_trx, QObject *parent=nullptr);
 	~DbEnv() override;

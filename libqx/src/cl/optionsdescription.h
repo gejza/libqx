@@ -2,16 +2,13 @@
 #define QX_CL_OPTIONSDESCRIPTION_H
 
 #include "../libqx_global.h"
+#include "option.h"
 
 #include <QList>
 #include <QCoreApplication>
 
 namespace qx {
 namespace cl {
-
-class Option;
-class OptionCount;
-class OptionValue;
 
 class OptionsDescription;
 
@@ -34,20 +31,27 @@ class LIBQX_EXPORT OptionsDescription
 public:
 	OptionsDescription();
 	Q_DISABLE_COPY(OptionsDescription)
+
+	void setParent(OptionsDescription* parent) {m_parent = parent;}
+
 	// obsolete
 	void setApplicationDescription(const QString& desc) {setDescription(desc);}
 	void setDescription(const QString& desc) {m_desc = desc;}
 	QString description() const {return m_desc;}
 
-	void addOption(Option* opt) {m_opts << opt;}
+	void addOption(Option* opt);
 	Option& addOption(const QString& name, bool* ref, const QString& desc);
 	OptionCount& addCountOption(const QString& name, int* ref);
+	OptionCount& addCountOption(const QString& name, OptionCount::FncCount fnc);
 	OptionValue& addValueOption(const QString& name, QString* str);
 
 	OptionsDescriptionInit addOptions() {return OptionsDescriptionInit(this);};
 
 	Option* findOption(const QString& name);
+
+	void finish();
 protected:
+	OptionsDescription* m_parent = nullptr;
 	bool _help_opt = false;
 
 	QString m_desc;

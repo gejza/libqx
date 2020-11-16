@@ -10,6 +10,17 @@ OptionsDescription::OptionsDescription()
 	addOption(qsl("h,help"), &_help_opt, tr("Displays help on commandline options."));
 }
 
+void OptionsDescription::addOption(Option *opt)
+{
+	for (QString n : opt->names()) {
+		auto* o = findOption(n);
+		if (o) {
+			qWarning() << "Option with name" << n << "alrerady exists";
+		}
+	}
+	m_opts.append(opt);
+}
+
 Option &OptionsDescription::addOption(const QString &name, bool *ref, const QString &desc)
 {
 	auto* o = new cl::OptionSwitch(ref);
@@ -30,6 +41,15 @@ OptionCount &OptionsDescription::addCountOption(const QString &name, int *ref)
 	return *o;
 }
 
+OptionCount &OptionsDescription::addCountOption(const QString &name, OptionCount::FncCount fnc)
+{
+	auto* o = new cl::OptionCount();
+	o->setName(name);
+	o->bind(fnc);
+	addOption(o);
+	return *o;
+}
+
 OptionValue &OptionsDescription::addValueOption(const QString &name, QString *str)
 {
 	auto* o = new cl::OptionValue(str);
@@ -45,7 +65,17 @@ Option *OptionsDescription::findOption(const QString &name)
 			return *it;
 		}
 	}
+	if (m_parent) {
+		return m_parent->findOption(name);
+	}
 	return nullptr;
+}
+
+void OptionsDescription::finish()
+{
+	for (auto it=m_opts.begin();it != m_opts.end();++it) {
+		(*it)->finish();
+	}
 }
 
 OptionsDescriptionInit &OptionsDescriptionInit::operator()(const char *name, char short_name, int *ref, const char *description)
