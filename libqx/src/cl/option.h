@@ -28,6 +28,7 @@ private:
 
 public:
 	virtual void parsed() {}
+	virtual void finish() {}
 	virtual void setValue(const QString& value);
 
 
@@ -57,11 +58,17 @@ private:
 class OptionCount : public Option
 {
 public:
+	using FncCount = std::function<void(int)>;
+
 	OptionCount& bind(int* ref) { m_ref = ref;return *this;}
+	OptionCount& bind(FncCount fnc) { m_fnc = fnc;return *this;}
 	//int count() const {return d ? d->_parsed : 0;}
 	void parsed() Q_DECL_OVERRIDE;
+	void finish() Q_DECL_OVERRIDE;
 private:
+	int m_count = 0;
 	int* m_ref = nullptr;
+	FncCount m_fnc;
 };
 
 class OptionValue : public Option

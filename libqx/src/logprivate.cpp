@@ -4,6 +4,31 @@
 
 namespace qx {
 
+namespace {
+void set_level(QLoggingCategory* cat, QtMsgType enableForLevel)
+{
+	// NB: note that the numeric values of the Qt*Msg constants are
+	//     not in severity order.
+	bool debug = (enableForLevel == QtDebugMsg);
+	bool info = debug || (enableForLevel == QtInfoMsg);
+	bool warning = info || (enableForLevel == QtWarningMsg);
+	bool critical = warning || (enableForLevel == QtCriticalMsg);
+	cat->setEnabled(QtDebugMsg, debug);
+	cat->setEnabled(QtInfoMsg, info);
+	cat->setEnabled(QtWarningMsg, warning);
+	cat->setEnabled(QtCriticalMsg, critical);
+}
+
+void set_level(QLoggingCategory *category, MsgType lvl)
+{
+	category->setEnabled(QtFatalMsg, lvl <= MsgType::Fatal);
+	category->setEnabled(QtCriticalMsg, lvl <= MsgType::Critical);
+	category->setEnabled(QtWarningMsg, lvl <= MsgType::Warning);
+	category->setEnabled(QtInfoMsg, lvl <= MsgType::Info);
+	category->setEnabled(QtDebugMsg, lvl <= MsgType::Debug);
+}
+}
+
 LogCat::~LogCat()
 {
 	qDeleteAll(childs.values());
@@ -62,8 +87,8 @@ MsgType LogPrivate::levelFromMsgType(QtMsgType type)
 
 LogPrivate::LogPrivate()
 {
-	cat.level = MsgType::Info;
-	cat.setLevel(QStringList{"qt"}, MsgType::Warning);
+	cat.level = MsgType::Parent;
+	//cat.setLevel(QStringList{"qt"}, MsgType::Warning);
 }
 
 LogPrivate::~LogPrivate()
@@ -73,15 +98,45 @@ LogPrivate::~LogPrivate()
 void LogPrivate::filter(QLoggingCategory *category)
 {
 	QStringList cn = QString::fromLatin1(category->categoryName()).split('.');
-	if (cn == QStringList{"default"}) {
-		cn.clear();
-	}
+//	if (cn == QStringList{"default"}) {
+//		cn.clear();
+//		set_level(category, MsgType::Info);
+//		return;
+//	}
 	MsgType lvl = cat.toLevel(cn);
-	category->setEnabled(QtFatalMsg, lvl <= MsgType::Fatal);
-	category->setEnabled(QtCriticalMsg, lvl <= MsgType::Critical);
-	category->setEnabled(QtWarningMsg, lvl <= MsgType::Warning);
-	category->setEnabled(QtInfoMsg, lvl <= MsgType::Info);
-	category->setEnabled(QtDebugMsg, lvl <= MsgType::Debug);
+	if (lvl != MsgType::Parent) {
+		set_level(category, lvl);
+	} else if (_old_filter) {
+		_old_filter(category);
+	}
+}
+
+void LogPrivate::install(QLoggingCategory::CategoryFilter f)
+{
+	auto old = QLoggingCategory::installFilter(f);
+	if (old != f) {
+		_old_filter = old;
+	}
+}
+
+const char *levelToString(MsgType type)
+{
+	switch (type) {
+	case MsgType::Debug:
+		return "debug";
+	case MsgType::Info:
+		return "info";
+	case MsgType::Warning:
+		return "warning";
+	case MsgType::Critical:
+		return "critical";
+	case MsgType::Fatal:
+		return "fatal";
+	case MsgType::Parent:
+		return "parent";
+	default:
+		return "unknown";
+	};
 }
 
 } // namespace qx

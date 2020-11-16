@@ -24,8 +24,6 @@ Log::Log()
 
 }
 
-QLoggingCategory::CategoryFilter oldCategoryFilter;
-
 void category_filter(QLoggingCategory *category)
 {
 	__log->filter(category);
@@ -77,7 +75,8 @@ void Log::init()
 					   " \e[33m%{function}\033[0m");
 	*/
 	qInstallMessageHandler(message_handler);
-	oldCategoryFilter = QLoggingCategory::installFilter(category_filter);
+	__log->install(category_filter);
+
 	//QLoggingCategory category("driver.usb");
 	//QMessageLogger(QT_MESSAGELOG_FILE, QT_MESSAGELOG_LINE, QT_MESSAGELOG_FUNC, category().categoryName()).info(category).verbosity(5)
 	//		<< "test1";
@@ -101,8 +100,9 @@ void Log::addOptions(cl::OptionsDescription &desc)
 {
 	//QCommandLineOption verbose_option("b", QCoreApplication::translate("log", "Show verbose"));
 	//parser.addOption(verbose_option);
-	int nverb = 0;
-	desc.addCountOption("verbose", &nverb).setShortName('v').setDescription(QCoreApplication::translate("log", "Verbose level"));
+	desc.addCountOption("v,verbose", [](int){
+		qx::Log::setLevel("qx.db", QtWarningMsg);
+	}).setDescription(QCoreApplication::translate("log", "Verbose level"));
 }
 
 void myMessageOutput(QtMsgType type, const QMessageLogContext &context, const QString &msg)
@@ -159,14 +159,16 @@ QStringList Log::catNames()
 
 void Log::setLevel(const QString &cat, QtMsgType lvl)
 {
-	__log->cat.setLevel(cat.split('.'), LogPrivate::levelFromMsgType(lvl));
+	auto l = LogPrivate::levelFromMsgType(lvl);
+	qInfo() << "Set" << cat << "to level" << levelToString(l);
+	__log->cat.setLevel(cat.split('.'), l);
 	QLoggingCategory::installFilter(category_filter);
 }
 
 void Log::setFilter(QtMsgType type)
 {
 	min = type;
-	oldCategoryFilter = QLoggingCategory::installFilter(category_filter);
+	__log->install(category_filter);
 }
 
 void Log::debugHandler(QtMsgType type, const QMessageLogContext& ctx, const QString& message) {

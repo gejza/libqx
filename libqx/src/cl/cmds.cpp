@@ -86,14 +86,15 @@ QString wrapText(const QString &names, int longestOptionNameString, const QStrin
 namespace qx {
 namespace cl {
 
-Cmds::Cmds()
+Cmds::Cmds(DefaultAction def_act)
+	: m_defAction(def_act)
 {
 
 }
 
 CmdList *Cmds::addList(const QString &name)
 {
-	auto* ret = new CmdList(name);
+	auto* ret = new CmdList(name, this);
 	m_clist << ret;
 	return ret;
 }
@@ -149,8 +150,16 @@ Command *Cmds::process(const QStringList &args)
 	}
 
 	if (carg.isEmpty()) {
-		return nullptr;
-		throw std::logic_error(tr("Missing command.").toStdString());
+		switch (m_defAction) {
+		case DefaultAction::Error:
+			throw std::logic_error(tr("Missing command.").toStdString());
+		case DefaultAction::ReturnNull:
+			finish();
+			return nullptr;
+		case DefaultAction::ShowHelp:
+			showHelp();
+			exit(1);
+		}
 	}
 	QString cmd_name = carg.value(0);
 	auto* cmd = findCommand(cmd_name);
@@ -162,6 +171,8 @@ Command *Cmds::process(const QStringList &args)
 		exit(0);
 		return nullptr;
 	}
+	finish();
+	cmd->finish();
 	return cmd;
 }
 
@@ -234,8 +245,8 @@ QString Cmds::helpText() const
 	return text;
 }
 
-CmdList::CmdList(const QString &name)
-	: m_name(name)
+CmdList::CmdList(const QString &name, OptionsDescription* parent)
+	: m_name(name), m_parent(parent)
 {
 
 }
@@ -243,6 +254,7 @@ CmdList::CmdList(const QString &name)
 void CmdList::addCommand(Command *cmd)
 {
 	qDebug() << "Add command" << typeid(*cmd).name();
+	cmd->setParent(m_parent);
 	m_cmds << cmd;
 }
 

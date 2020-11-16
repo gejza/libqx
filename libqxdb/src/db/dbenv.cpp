@@ -167,7 +167,7 @@ void DbEnvPrivate::init()
 	dbInfo() << "Open databases";
 	int ret = db_env_create(&m_env, 0);
 	CHECK_RET(ret);
-	m_env->api1_internal = this;
+	m_env->app_private = this;
 	m_env->set_errcall(m_env, errcall_fn);
 	m_env->set_msgcall(m_env, msgcall_fn);
 	ret = m_env->set_feedback(m_env, feedback_fn);

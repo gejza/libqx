@@ -51,8 +51,17 @@ void OptionSwitch::parsed()
 
 void OptionCount::parsed()
 {
-	Q_ASSERT(m_ref != nullptr);
-	(*m_ref)++;
+	m_count++;
+}
+
+void OptionCount::finish()
+{
+	if (m_ref) {
+		*m_ref = m_count;
+	}
+	if (m_fnc && m_count) {
+		m_fnc(m_count);
+	}
 }
 
 void OptionValue::setValue(const QString &value)
