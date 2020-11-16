@@ -23,6 +23,14 @@ public:
 	 };
 	 Q_DECLARE_FLAGS(RenderOptions, RenderOption)
 
+	enum StyleOption {
+		 FS_Normal = 0x0,
+		 FS_Bold = 0x1,
+		 FS_Underline = 0x2,
+		 FS_Reversed = 0x4,
+	 };
+	 Q_DECLARE_FLAGS(StyleOptions, StyleOption)
+
 	LineBlock() = default;
 	virtual ~LineBlock() = default;
 
@@ -44,6 +52,7 @@ public:
 	Qt::GlobalColor _bg_color = Qt::transparent;
 	int _margin = 0; // minimum
 	int _priority = 0;
+	StyleOptions _style;
 
 	Q_DISABLE_COPY(LineBlock);
 protected:
@@ -60,6 +69,7 @@ public:
 class LIBQX_EXPORT LineBlockString : public LineBlock
 {
 public:
+	LineBlockString(const QString& s = "") : str(s) {}
 	QString render(RenderFormat fmt, int max_width, RenderOptions ro) const Q_DECL_OVERRIDE;
 	int minimumSize() const  Q_DECL_OVERRIDE {return str.size();}
 	int sizeFix(int) const Q_DECL_OVERRIDE {return str.size();}

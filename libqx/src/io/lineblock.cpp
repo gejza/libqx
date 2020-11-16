@@ -30,6 +30,18 @@ QString LineBlock::toString(RenderFormat fmt, int max_width, RenderOptions ro) c
 				end.push(escColorReset());
 			}
 		}
+		if (_style) {
+			if (_style & FS_Bold) {
+				ret += "\u001b[1m";
+			}
+			if (_style & FS_Underline) {
+				ret += "\u001b[4m";
+			}
+			if (_style & FS_Reversed) {
+				ret += "\u001b[7m";
+			}
+			end.push("\u001b[0m");
+		}
 	}
 	ret.append(render(fmt, max_width, ro));
 	while (!end.isEmpty()) {
@@ -109,8 +121,7 @@ LineBlockManipulator<LineBlockList> LineBlockList::addList()
 
 LineBlockManipulator<LineBlockString> LineBlockList::addString(const QString &str)
 {
-	auto ret = addBlock<LineBlockString>();
-	ret->str = str;
+	auto ret = addBlock<LineBlockString>(str);
 	return ret;
 }
 
@@ -123,8 +134,7 @@ LineBlockManipulator<LineBlockString> LineBlockList::addString(Qt::GlobalColor c
 
 LineBlockManipulator<LineBlockString> LineBlockList::addString(Qt::GlobalColor c, const QString &str)
 {
-	auto ret = addBlock<LineBlockString>();
-	ret->str = str;
+	auto ret = addBlock<LineBlockString>(str);
 	ret->setForegroundColor(c);
 	return ret;
 }
@@ -143,7 +153,7 @@ QString LineBlockProgress::render(LineBlock::RenderFormat, int width, RenderOpti
 
 QString LineBlockString::render(LineBlock::RenderFormat fmt, int max_width, RenderOptions) const
 {
-	Q_ASSERT(max_width == str.size());
+	Q_ASSERT(max_width >= str.size());
 	return str;
 }
 

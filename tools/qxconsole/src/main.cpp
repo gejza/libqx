@@ -6,10 +6,14 @@
 #include <qx/vm/context.h>
 #include <qx/cl/cmdargs.h>
 #include <qx/script/env.h>
+#include <qx/task/taskcontrol.h>
+#include <qx/task/tasktimer.h>
+#include <qx/unixsignalwatcher.h>
 
 #include <QApplication>
 #include <QGraphicsView>
 #include <QScreen>
+#include <QThread>
 
 //#include <QGVScene.h>
 
@@ -43,6 +47,64 @@
 //	//QObject::connect(view, &QWidget::close)
 //}
 
+
+
+class WorkerThread : public QThread, public qx::task::TaskControl
+{
+	//Q_OBJECT
+public:
+	WorkerThread(qx::task::TaskInterface* ti);
+	~WorkerThread();
+	void run() override {
+		_ti->setStatus("Running");
+		for (int i=0;i < 2000;i++) {
+			if (_ti->isCanceled()) {
+				break;
+			}
+			if (i % 100 == 0) {
+				qInfo() << "Steps" << i;
+			}
+			QThread::msleep(10);
+			_ti->setProgress(i, 2000);
+		}
+		qInfo() << "Finished";
+		_ti->setStatus("Finish");
+	}
+//signals:
+	//void resultReady(const QString &s);
+	qx::task::TaskInterface* _ti = nullptr;
+};
+
+WorkerThread::WorkerThread(qx::task::TaskInterface *ti)
+	: _ti(ti)
+{
+	_ti->addref();
+}
+
+WorkerThread::~WorkerThread()
+{
+	_ti->deref();
+}
+
+void test(const QStringList&)
+{
+	qInfo() << "Task";
+	qx::task::TaskTimer tc;
+	WorkerThread nt(tc.iface());
+	tc.start();
+	nt.start();
+	QEventLoop eloop;
+	QObject::connect(qx::UnixSignalWatcher::instance(), &qx::UnixSignalWatcher::unixSignal, &nt, [&](){
+		tc.cancel();
+	});
+	QObject::connect(&nt, &QThread::finished, &eloop, &QEventLoop::quit);
+	//QTimer::singleShot(5000, &eloop, &QEventLoop::quit);
+	qx::UnixSignalWatcher::instance()->watchForSignal(SIGINT);
+	eloop.exec();
+	tc.stop();
+	qInfo() << "Total" << tc.toString();
+}
+
 int main(int argc, char *argv[])
 {
 	qx::cl::CmdArgs parser;
@@ -74,7 +136,9 @@ int main(int argc, char *argv[])
 	qx::script::Env env;
 	env.registerObject("app", &a);
 	env.registerObject("con", &c);
-	c.setTrait(&env);
+	qx::io::ConsoleTraitAliases cta(&env);
+	cta.addCmd("task", test);
+	c.setTrait(&cta);
 
 	//qx::vm::NamespaceRef::global()->registerObject("app", &a);
 	//qx::vm::NamespaceRef::global()->registerObject("con", &c);
@@ -98,3 +162,5 @@ int main(int argc, char *argv[])
 	//a.dumpObjectInfo();
 	return a.exec();
 }
+
+

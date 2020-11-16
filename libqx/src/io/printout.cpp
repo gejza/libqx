@@ -26,7 +26,7 @@ PrintOut::PrintOut(int fileno)
 PrintOut::~PrintOut()
 {
 	if (__colored) {
-		resetColor();
+		//resetColor();
 	}
 	if (_prompted) {
 		hidePrompt();
@@ -37,6 +37,20 @@ PrintOut &PrintOut::global()
 {
 	static PrintOut po(STDOUT_FILENO);
 	return po;
+}
+
+bool PrintOut::hasColors(PrintOut::Channel ch) const
+{
+	switch (ch) {
+	case Channel::StdOut:
+		return ::isatty(STDOUT_FILENO);
+	case Channel::StdLog:
+		return ::isatty(_fileno_stderr);
+	case Channel::Interactive:
+		return ::isatty(STDOUT_FILENO);
+	default:
+		return false;
+	}
 }
 
 void PrintOut::write_stdout(const char *data, qint64 len)
@@ -66,13 +80,13 @@ void PrintOut::write_stdout(const char *data, qint64 len)
 //	write_stdout(data, len);
 //}
 
-void PrintOut::writeToStdOut(const QString &str)
+void PrintOut::writeToStdOut(Channel ch, const QString &str)
 {
 	QByteArray d = str.toUtf8();
-	writeToStdOut(d.data(), d.size());
+	writeToStdOut(ch, d.data(), d.size());
 }
 
-void PrintOut::writeToStdOut(const char *data, qint64 len)
+void PrintOut::writeToStdOut(Channel ch, const char *data, qint64 len)
 {
 	if (_prompted) {
 		hidePrompt();
@@ -80,20 +94,19 @@ void PrintOut::writeToStdOut(const char *data, qint64 len)
 	write_stdout(data, len);
 }
 
-void PrintOut::writeToStdOutLn(const QString &str)
+void PrintOut::writeToStdOutLn(Channel ch, const QString &str)
 {
-	writeToStdOut(str);
-	writeToStdOut("\n", 1);
+	writeToStdOut(ch, str+'\n');
+}
+
+void PrintOut::writeToStdOutLn(PrintOut::Channel ch, const LineBlock &lb)
+{
+	writeToStdOutLn(ch, lb.toString(hasColors(ch) ? LineBlock::RenderFormat::AnsiEscape:LineBlock::RenderFormat::Plain, 200, LineBlock::RenderOptions()));
 }
 
 void PrintOut::writeLog(QtMsgType type, const QMessageLogContext &context, const QString &msg)
 {
-	QByteArray d = necrolog(type, context, msg, ::isatty(_fileno_stderr)).toUtf8();
-	d.append('\n');
-	if (_fileno_stderr == 1) {
-		hidePrompt();
-	}
-	::write(_fileno_stderr, d.data(), d.length());
+	writeToStdOutLn(Channel::StdLog, necrolog(type, context, msg, ::isatty(_fileno_stderr)));
 }
 
 void PrintOut::writePrompt2(const QString &str, int cursor)
@@ -140,7 +153,7 @@ void PrintOut::writeProgress(const QString &label, qint64 val, qint64 max)
 		bl.addProgress(val,max, 0)->_margin = 1;
 	}
 
-	writePrompt2(bl.toString(LineBlock::RenderFormat::AnsiEscape, terminalWidth(), LineBlock::RenderOptions()) ,-1);
+	writePrompt2(bl.toString(LineBlock::RenderFormat::AnsiEscape, terminalWidth(Channel::StdOut), LineBlock::RenderOptions()) ,-1);
 }
 
 void PrintOut::writeProgressSize(const QString &label, qint64 val, qint64 max, qint64 alred)
@@ -155,40 +168,7 @@ void PrintOut::writeProgressSize(const QString &label, qint64 val, qint64 max, q
 		bl.addProgress(val,max, alred)->_margin = 1;
 	}
 
-	writePrompt2(bl.toString(LineBlock::RenderFormat::AnsiEscape, terminalWidth(), LineBlock::RenderOptions()) ,-1);
-}
-
-void PrintOut::setColor(Qt::GlobalColor c)
-{
-	return;
-	/*
-	if (!::isatty(_fileno_stdout)) {
-		return;
-	}
-	int tc = totermcolor(c);
-	if (tc < 0) {
-		return;
-	}
-	::sync();
-	writeToOut("\033[");
-	if (tc >= 10) {
-		writeToOut("1;");
-	}
-	else {
-		writeToOut("0;");
-	}
-	writeToOut(QString::number((tc % 10) + 30));
-	writeToOut("m");
-	__colored = true;
-	*/
-}
-
-void PrintOut::resetColor()
-{
-	if (__colored) {
-		write_stdout("\033[0m");
-		__colored = false;
-	}
+	writePrompt2(bl.toString(LineBlock::RenderFormat::AnsiEscape, terminalWidth(Channel::StdOut), LineBlock::RenderOptions()) ,-1);
 }
 
 void PrintOut::hidePrompt()
@@ -210,8 +190,11 @@ void PrintOut::finishPrompt()
 	_prompted = false;
 }
 
-int PrintOut::terminalWidth()
+int PrintOut::terminalWidth(Channel ch)
 {
+	if (!hasColors(ch)) {
+		return 1000;
+	}
 	struct winsize size;
 	size.ws_col = 80;
 	::ioctl(_fileno_stdout, TIOCGWINSZ, &size);

@@ -6,7 +6,8 @@ HEADERS += \
     $$PWD/lineblock.h \
     $$PWD/printout.h \
     $$PWD/printutils.h \
-    $$PWD/stdstream.h
+    $$PWD/stdstream.h \
+    $$PWD/terminput.h
 
 SOURCES += \
     $$PWD/console.cpp \
@@ -16,4 +17,5 @@ SOURCES += \
     $$PWD/lineblock.cpp \
     $$PWD/printout.cpp \
     $$PWD/printutils.cpp \
-    $$PWD/stdstream.cpp
+    $$PWD/stdstream.cpp \
+    $$PWD/terminput.cpp

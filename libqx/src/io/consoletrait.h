@@ -2,6 +2,7 @@
 #define QX_IO_CONSOLETRAIT_H
 
 #include "../libqx_global.h"
+#include <QHash>
 #include <QString>
 
 class QObject;
@@ -25,6 +26,20 @@ public:
 	QString exec(const QString &) Q_DECL_OVERRIDE;
 	QStringList complete(const QString &, QString& pref) Q_DECL_OVERRIDE;
 	void registerObject(const QString& name, QObject *obj);
+};
+
+class LIBQX_EXPORT ConsoleTraitAliases : public ConsoleTrait
+{
+public:
+	ConsoleTraitAliases(ConsoleTrait* base) : m_base(base) {}
+	QString exec(const QString &) Q_DECL_OVERRIDE;
+	QStringList complete(const QString &, QString& pref) Q_DECL_OVERRIDE;
+
+	using Cmd = std::function<void(const QStringList&)>;
+	void addCmd(const QString& name, Cmd cmd);
+
+	ConsoleTrait* m_base = nullptr;
+	QHash<QString,Cmd> m_cmds;
 };
 
 } // namespace io

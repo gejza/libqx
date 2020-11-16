@@ -22,6 +22,7 @@ public:
 
 	void moveCursor(int d);
 
+	void input(const QString& str);
 	void input(QChar c);
 
 	bool isEmpty() const {return text.isEmpty();}

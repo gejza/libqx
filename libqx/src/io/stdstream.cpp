@@ -11,7 +11,7 @@ namespace qx {
 namespace io {
 
 
-
+/*
 
 
 StdStream::StdStream(QObject *parent)
@@ -36,6 +36,7 @@ bool StdStream::atEnd() const
 	//return std::cin.eof();
 	return true;
 }
+*/
 
 } // namespace io
 } // namespace qx

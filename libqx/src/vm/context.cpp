@@ -157,8 +157,10 @@ ContextStdOut::ContextStdOut(Context *parent)
 
 QIODevice *ContextStdOut::cout()
 {
-	static io::StdStream o;
-	return &o;
+	//static io::StdStream o;
+	//return &o;
+	Q_ASSERT(!"uninplemented");
+	return nullptr;
 }
 
 CallContext::CallContext(Context *parent)

@@ -17,13 +17,14 @@ namespace qx {
 namespace io {
 
 class ConsoleTrait;
+class TermInput;
 
-class LIBQX_EXPORT Console : public StdStream
+class LIBQX_EXPORT Console : public QObject
 {
 	Q_OBJECT
 	Q_PROPERTY(QString windowTitle READ windowTitle WRITE setWindowTitle)
 	//Q_INTERFACES(qx::LogOutput)
-	using Super = StdStream;
+	using Super = QObject;
 public:
 	explicit Console(QObject *parent = nullptr);
 	~Console() override;
@@ -50,18 +51,19 @@ public:
 
 	//void logMessage(QtMsgType type, const QMessageLogContext &context, const QString &msg) override;
 protected:
-	void onNotify();
+	void onReadyRead();
 	void onEscSeq(char c, int n);
 	void onTab();
 
 	void showPrompt();
-	//bool hidePrompt(bool norem = false);
+	bool hidePrompt(bool finish = false);
+	bool isPrompted() const;
 	void addChar(char c);
 	void runCmd();
 	void moveHistory(int d);
 
 private:
-	QSocketNotifier *m_inputNotifier = nullptr;
+	TermInput* m_termInput = nullptr;
 	QString m_prompt;
 	InputControl m_cmd;
 	QStringList m_history;

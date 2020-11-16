@@ -8,21 +8,28 @@
 namespace qx {
 namespace io {
 
+class LineBlock;
+
 class LIBQX_EXPORT PrintOut
 {
 public:
+	enum class Channel
+	{
+		StdOut,
+		StdLog,
+		Interactive,
+	};
+
 	PrintOut(int fileno);
 	~PrintOut();
 
 	static PrintOut& global();
-private:
-	//void writeToOut(char c);
-	//void writeToOut(const QString& str);
-	//void writeToOut(const char *data, qint64 len = -1);
-public:
-	void writeToStdOut(const QString& str);
-	void writeToStdOut(const char *data, qint64 len = -1);
-	void writeToStdOutLn(const QString& str);
+
+	bool hasColors(Channel ch) const;
+	void writeToStdOut(Channel ch, const QString& str);
+	void writeToStdOut(Channel ch, const char *data, qint64 len = -1);
+	void writeToStdOutLn(Channel ch, const QString& str);
+	void writeToStdOutLn(Channel ch, const LineBlock& lb);
 
 	void writeLog(QtMsgType type, const QMessageLogContext &context, const QString &msg);
 
@@ -31,13 +38,13 @@ public:
 	void writeProgressSize(const QString& label, qint64 val, qint64 max, qint64 alred);
 	Q_DECL_DEPRECATED bool isPrompted() const {return _prompted;}
 
-	void setColor(Qt::GlobalColor c);
-	void resetColor();
+	//void setColor(Qt::GlobalColor c);
+	//void resetColor();
 
 	void hidePrompt();
 	void finishPrompt();
 
-	int terminalWidth();
+	int terminalWidth(Channel ch);
 protected:
 	void write_stdout(const char *data, qint64 len = -1);
 private:

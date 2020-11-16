@@ -7,6 +7,7 @@
 namespace qx {
 namespace io {
 
+/*
 class LIBQX_EXPORT StdStream : public IOStream //, public LogOutput
 {
 	//Q_INTERFACES(qx::LogOutput)
@@ -19,6 +20,7 @@ public:
 	bool atEnd() const override;
 
 };
+*/
 
 } // namespace io
 } // namespace qx

@@ -35,6 +35,12 @@ void InputControl::moveCursor(int d)
 	}
 }
 
+void InputControl::input(const QString &str)
+{
+	text.insert(cursor, str);
+	cursor+=str.size();
+}
+
 void InputControl::input(QChar c)
 {
 	text.insert(cursor, c);

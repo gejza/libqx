@@ -1,6 +1,7 @@
 #include "console.h"
 #include "consoletrait.h"
 #include "printout.h"
+#include "terminput.h"
 //#include "vm/env.h"
 //#include "vm/context.h"
 //#include "vm/ast.h"
@@ -21,36 +22,12 @@
 namespace qx {
 namespace io {
 
-static struct termios saved_attributes;
-
-/* Restore old terminal i/o settings */
-void resetTermios()
-{
-	tcsetattr(STDIN_FILENO, TCSANOW, &saved_attributes);
-}
-
-/* Initialize new terminal i/o settings */
-void initTermios()
-{
-	tcgetattr(STDIN_FILENO, &saved_attributes); /* grab old terminal i/o settings */
-	atexit(resetTermios);
-
-	struct termios tattr;
-	tattr = saved_attributes; /* make new settings same as old settings */
-	//tattr.c_lflag &= ~ICANON; /* disable buffered i/o */
-	//tattr.c_lflag &= echo ? ECHO : ~ECHO; /* set echo mode */
-	//tcsetattr(0, TCSANOW, &newSettings); /* use these new terminal i/o settings now */
-	tattr.c_lflag &= ~(ICANON|ECHO); /* Clear ICANON and ECHO. */
-	tattr.c_cc[VMIN] = 1;
-	tattr.c_cc[VTIME] = 0;
-	tcsetattr (STDIN_FILENO, TCSAFLUSH, &tattr);
-}
 
 /* Read 1 character without echo */
-char getch(void)
-{
-	return getchar();
-}
+//char getch(void)
+//{
+//	return getchar();
+//}
 
 
 //template<typename ...Ts>
@@ -87,14 +64,14 @@ QString sharedprefix(const QStringList& sl)
 //	this->name = name;
 //}
 
-class ConsoleContext : public vm::Context
+/*class ConsoleContext : public vm::Context
 {
 	using Super = vm::Context;
 public:
 	ConsoleContext(Console* c) : Super(nullptr), con(c) {}
 	Console* con = nullptr;
 	QIODevice * cout() override {return con;}
-};
+};*/
 
 
 
@@ -124,9 +101,7 @@ Console::~Console()
 {
 	//qx::Log::unregisterOutput(this);
 	hidePrompt();
-	if (m_inputNotifier) {
-		resetTermios();
-	}
+
 }
 
 void Console::exec(const QString &src)
@@ -134,8 +109,7 @@ void Console::exec(const QString &src)
 	if (m_trait) {
 		QString ret = m_trait->exec(src);
 		if (!ret.isEmpty()) {
-			QTextStream qout(stdout);
-			qout << ret << '\n';
+			PrintOut::global().writeToStdOutLn(PrintOut::Channel::StdOut, ret);
 		}
 	}
 	/*
@@ -177,15 +151,10 @@ void Console::exec(const QString &src)
 
 void Console::grabInput()
 {
-	Q_ASSERT(m_inputNotifier == nullptr);
-	if (!::isatty(STDIN_FILENO)) {
-		return;
+	if (!m_termInput) {
+		m_termInput = new TermInput(this);
+		connect(m_termInput, &TermInput::readyRead, this, &Console::onReadyRead);
 	}
-
-	initTermios();
-	m_inputNotifier = new QSocketNotifier(STDIN_FILENO, QSocketNotifier::Read, this);
-	connect(m_inputNotifier, &QSocketNotifier::activated, this, &Console::onNotify);
-	m_inputNotifier->setEnabled(true);
 
 	//QFile* fo = new QFile("/home/gejza/.bash_history", this);
 	QFile* fo = new QFile("/home/gejza/.qx_history", this);
@@ -210,7 +179,7 @@ void Console::grabInput()
 
 void Console::process(bool is_console_app)
 {
-	if (!m_inputNotifier) {
+	if (!m_termInput) {
 		if (is_console_app) {
 			QMetaObject::invokeMethod(QCoreApplication::instance(), "quit", Qt::QueuedConnection );
 		}
@@ -272,7 +241,9 @@ void Console::addInputData(const char *c, size_t n)
 				onEscSeq(cc, num);
 				continue;
 			}
-			printEscaped(c, n);
+			for (int i=0;i < n;++i) {
+				addChar(c[i]);
+			}
 			return;
 		}
 		char cc = *c;
@@ -294,6 +265,12 @@ void Console::addInputData(const char *c, size_t n)
 		m_tabPressed = 0;
 		addChar(cc);
 	}
+}
+
+void Console::onReadyRead()
+{
+	QByteArray d = m_termInput->readAll();
+	addInputData(d.data(), d.size());
 }
 
 //void Console::logMessage(QtMsgType type, const QMessageLogContext &context, const QString &msg)
@@ -339,17 +316,10 @@ void Console::onTab()
 	}
 	if (m_tabPressed >= 2) {
 		hidePrompt();
-		TermOut(this) << pp.join(' ') << '\n';
+		PrintOut::global().writeToStdOutLn(PrintOut::Channel::Interactive, pp.join(' '));
 		showPrompt();
 		m_tabPressed = 0;
 	}
-}
-
-void Console::onNotify()
-{
-	char buff[32];
-	ssize_t n = ::read(STDIN_FILENO, buff, sizeof(buff));
-	addInputData(buff, n);
 }
 
 void Console::onEscSeq(char c, int n)
@@ -381,7 +351,7 @@ void Console::onEscSeq(char c, int n)
 	}
 
 	//hidePrompt();
-	TermOut(this) << '<' << (int)c << '>';
+	m_cmd.input(QString("<%1>").arg(c));
 }
 
 void Console::showPrompt()
@@ -399,6 +369,21 @@ void Console::showPrompt()
 	p += "\033[0m\033[1m";
 	p += m_cmd.text;
 	PrintOut::global().writePrompt2(p, m_prompt.size()+m_cmd.cursor+1);
+}
+
+bool Console::hidePrompt(bool finish)
+{
+	if (finish) {
+		PrintOut::global().finishPrompt();
+	}
+	else {
+		PrintOut::global().hidePrompt();
+	}
+}
+
+bool Console::isPrompted() const
+{
+	return PrintOut::global().isPrompted();
 }
 
 //bool Console::hidePrompt(bool norem)
@@ -447,12 +432,12 @@ void Console::addChar(char c)
 void Console::runCmd()
 {
 	if (m_cmd.isEmpty()) {
-		finishPrompt();
+		hidePrompt(true);
 		showPrompt();
 		return;
 	}
 	QString cmd = m_cmd.text;
-	finishPrompt();
+	hidePrompt(true);
 	m_cmd.clear();
 	m_history.append(cmd);
 	exec(cmd);

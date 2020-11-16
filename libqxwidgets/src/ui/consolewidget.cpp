@@ -24,6 +24,7 @@
 namespace qx {
 namespace ui {
 
+/*
 class ConsoleContext : public io::IOStream,  public vm::Context
 {
 	using Super = io::IOStream;
@@ -48,7 +49,8 @@ public:
 	}
 
 	Qt::GlobalColor color = Qt::gray;
-};
+
+};*/
 
 PromptLabel::PromptLabel(QWidget *parent)
 	: Super(parent)
@@ -384,7 +386,7 @@ void ConsoleWidget::executeScript(const QString& cmd1)
 
 
 
-	ConsoleContext cctx(m_output);
+	//ConsoleContext cctx(m_output);
 
 	m_cmdOutput.clear();
 //	ccon.con = this;

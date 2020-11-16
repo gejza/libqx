@@ -256,7 +256,7 @@ void DbEnvPrivate::feedback_fn(DB_ENV *dbenv, int opcode, int percent)
 	Q_UNUSED(dbenv);
 	if (percent % 40 == 0)
 	io::PrintOut::global().writeProgress(opcode == DB_RECOVER ? "recover" : QString::number(opcode), percent, 100);
-	dbWarning() << "feedback:" << opcode << percent;
+	//dbWarning() << "feedback:" << opcode << percent;
 }
 
 void DbEnvPrivate::errcall_fn(const DB_ENV *dbenv, const char *errpfx, const char *msg)
