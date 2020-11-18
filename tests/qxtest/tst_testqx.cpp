@@ -139,7 +139,7 @@ void TestQx::test_arg_command()
 {
 	qx::cl::Cmds cmds;
 	auto* cmd = new qx::cl::Command("info");
-	cmds.addCommand(cmd);
+	cmds.addList("")->addCommand(cmd);
 	auto* c = cmds.parse(QString("test info").split(' '));
 
 	//auto verb = parser.addOption("verbose").addShortName('v').setDescription("Verbose Level");

@@ -56,7 +56,7 @@ protected:
 	void onTab();
 
 	void showPrompt();
-	bool hidePrompt(bool finish = false);
+	void hidePrompt(bool finish = false);
 	bool isPrompted() const;
 	void addChar(char c);
 	void runCmd();

@@ -35,7 +35,7 @@ QString TaskTimer::toString() const
 {
 	return QString("time: %1, num: %2, rate: %3")
 			.arg(qx::Utils::msecsToString(_ti->_timer.msecTotal())).arg(_ti->m_num)
-			.arg(qx::Utils::fileSizeToString(_ti->_timer.ratio(1000)));
+			.arg(qx::Utils::fileSizeToString(_ti->_timer.ratio(5000)));
 }
 
 void TaskTimer::updateProgress(qint64 value, qint64 total)

@@ -6,10 +6,17 @@
 
 namespace qx {
 
-Exception::Exception(const QString &msg, const char *file, int line, const char *function)
-	: error_message(msg.toStdString())
+Exception::Exception(const QString &msg, const char *_file, int _line, const char *_function)
+	: error_message(msg.toStdString()), src(_file, _line, _function)
 {
-	QMessageLogger(file, line, function).warning() << msg;
 }
 
 } // namespace qx
+
+QDebug LIBQX_EXPORT operator<<(QDebug debug, const qx::SourceInfo &src)
+{
+	QDebugStateSaver saver(debug);
+	debug.nospace() << '[' << src.file << ":" << src.line << ":" << src.function << ']';
+	return debug;
+}
+

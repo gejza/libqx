@@ -30,8 +30,9 @@ UnixSignalWatcher *UnixSignalWatcher::instance()
 	return w;
 }
 
-void UnixSignalWatcher::watchForSignal(int signal)
+void UnixSignalWatcher::watchForSignal(int signal, Fnc fnc)
 {
+	_fnc = fnc;
 	if (_watchedSignals.contains(signal)) {
 		qDebug() << "Already watching for signal" << signal;
 		return;
@@ -58,6 +59,9 @@ void UnixSignalWatcher::onNotify(int sockfd)
 	ssize_t nBytes = ::read(sockfd, &signal, sizeof(signal));
 	Q_UNUSED(nBytes);
 	qInfo() << "Caught signal:" << ::strsignal(signal);
+	if (_fnc) {
+		_fnc();
+	}
 	emit unixSignal(signal);
 	_notifier->setEnabled(true);
 }

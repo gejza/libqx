@@ -241,7 +241,7 @@ void Console::addInputData(const char *c, size_t n)
 				onEscSeq(cc, num);
 				continue;
 			}
-			for (int i=0;i < n;++i) {
+			for (size_t i=0;i < n;++i) {
 				addChar(c[i]);
 			}
 			return;
@@ -371,7 +371,7 @@ void Console::showPrompt()
 	PrintOut::global().writePrompt2(p, m_prompt.size()+m_cmd.cursor+1);
 }
 
-bool Console::hidePrompt(bool finish)
+void Console::hidePrompt(bool finish)
 {
 	if (finish) {
 		PrintOut::global().finishPrompt();

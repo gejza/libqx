@@ -12,7 +12,7 @@ include(../libqx.pri)
 
 TEMPLATE = lib
 TARGET = qx
-CONFIG += c++11
+CONFIG += c++17
 
 #CONFIG += object_parallel_to_source
 
@@ -28,6 +28,8 @@ isEmpty(PROJECT_TOP_BUILDDIR) {
     PROJECT_TOP_BUILDDIR=$$shadowed($$PWD)/..
 }
 #message ( PROJECT_TOP_BUILDDIR: '$$PROJECT_TOP_BUILDDIR' )
+
+#QMAKE_CXXFLAGS += -Werror
 
 unix:DESTDIR = $$PROJECT_TOP_BUILDDIR/lib
 win32:DESTDIR = $$PROJECT_TOP_BUILDDIR/bin

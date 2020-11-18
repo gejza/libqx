@@ -287,4 +287,16 @@ void DelayTimer::onTimeout()
 	emit activated();
 }
 
+CheckTimer::CheckTimer(int nsec)
+	: _nsec(nsec)
+{
+	_timer.start();
+}
+
+CheckTimer::~CheckTimer()
+{
+	if (_timer.hasExpired(_nsec)) {
+	}
+}
+
 } // namespace qx

@@ -84,7 +84,7 @@ public:
 	void registerDb(int index, const char *name, DbType type, bool enable_dup = false);
 	void registerSequence(int index, int db, const char *key, int start);
 
-	QByteArray get(int db, const QByteArray& key, bool req);
+	QByteArray get(int db, const QByteArray& key, bool req, bool for_write = false);
 	void put(int db, const QByteArray& key, const QByteArray& val);
 	void rem(int db, const QByteArray& key, bool exists);
 	void truncate(int db);

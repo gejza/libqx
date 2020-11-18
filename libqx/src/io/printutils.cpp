@@ -54,6 +54,11 @@ QString formatProgressBar(int proc1, int proc2, int width)
 	return ret;
 }
 
+QString formatProgressBar2(qint64 val, qint64 max, int width)
+{
+	return QString("(%1,%2)").arg(val).arg(max)+formatProgressBar(0, val * 100 / max, width);
+}
+
 QString necrolog(QtMsgType type, const QMessageLogContext &context, const QString &msg, bool color)
 {
 	//bool old = lock();
@@ -381,6 +386,8 @@ int totermcolor(Qt::GlobalColor c)
 	default: return -1;
 	};
 }
+
+
 
 } // namespace io
 } // namespace qx

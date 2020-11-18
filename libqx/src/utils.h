@@ -189,6 +189,16 @@ private:
 	QDeadlineTimer _timer;
 };
 
+//TODO
+class LIBQX_EXPORT CheckTimer
+{
+public:
+	CheckTimer(int nsec);
+	~CheckTimer();
+private:
+	int _nsec;
+	QElapsedTimer _timer;
+};
 
 } // namespace qx
 

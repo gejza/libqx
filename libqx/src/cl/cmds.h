@@ -18,6 +18,7 @@ class LIBQX_EXPORT CmdList
 public:
 	CmdList(const QString& name, OptionsDescription* parent);
 	void addCommand(Command* cmd);
+	void addCommand(const QString& name, const QString& desc, std::function<void()> fnc);
 	Command* findCommand(const QString& name) const;
 	QString helpText(int longest_option) const;
 private:
@@ -30,18 +31,9 @@ class LIBQX_EXPORT Cmds : public OptionsDescription
 {
 	Q_DECLARE_TR_FUNCTIONS(Cmds)
 public:
-	enum class DefaultAction
-	{
-		Error,
-		ReturnNull,
-		ShowHelp,
-	};
-
-	Cmds(DefaultAction def_act = DefaultAction::Error);
+	Cmds();
 
 	CmdList* addList(const QString& name);
-
-	void addCmd(const QString& name, const QString& desc, std::function<void()> fnc);
 
 	Q_DECL_DEPRECATED void addCommand(Command* cmd);
 	Command* findCommand(const QString& name) const;
@@ -55,7 +47,6 @@ public:
 	QString helpText() const;
 private:
 	QList<CmdList*> m_clist;
-	DefaultAction m_defAction = DefaultAction::Error;
 	CmdList* m_defList = nullptr;
 };
 

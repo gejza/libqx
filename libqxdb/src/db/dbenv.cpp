@@ -3,6 +3,7 @@
 #include <qx/log.h>
 
 #include <QFileInfo>
+#include <QElapsedTimer>
 #include <db.h>
 #include <cstring>
 
@@ -80,7 +81,7 @@ public:
 	DbTrxPrivate(DbEnvPrivate* env, DB_TXN * t);
 	~DbTrxPrivate() {
 		if (txn) {
-			qWarning() << "Unclosed transaction, aborting";
+			dbWarning() << "Unclosed transaction, aborting";
 			abort();
 		}
 	}
@@ -126,6 +127,7 @@ public:
 		u_int32_t oflags = DB_CREATE;
 
 		int n_put = 0;
+		qint64 t_put = 0;
 		int n_get = 0;
 		int n_rem = 0;
 		int n_miss = 0;
@@ -176,6 +178,8 @@ void DbEnvPrivate::init()
 	m_env->set_errcall(m_env, errcall_fn);
 	m_env->set_msgcall(m_env, msgcall_fn);
 	ret = m_env->set_feedback(m_env, feedback_fn);
+	CHECK_RET(ret);
+	ret = m_env->log_set_config(m_env, DB_LOG_AUTO_REMOVE, 1);
 	CHECK_RET(ret);
 }
 
@@ -297,6 +301,8 @@ bool DbEnv::open(const QString &path)
 	int fl = DB_CREATE | DB_INIT_MPOOL;
 	if (d->enable_trx) {
 		fl |= DB_INIT_LOCK | DB_INIT_LOG | DB_INIT_TXN | DB_RECOVER;
+		int ret = d->m_env->set_lk_detect(d->m_env, DB_LOCK_MINWRITE);
+		CHECK_RET(ret);
 	}
 	int ret = d->m_env->open(d->m_env, path.toLatin1().constData(), fl, 0);
 	CHECK_RET(ret)
@@ -326,7 +332,7 @@ void DbEnv::registerSequence(int index, int db, const char *key, int start)
 	d->_seq[index].start = start;
 }
 
-QByteArray DbEnv::get(int db, const QByteArray &key, bool req)
+QByteArray DbEnv::get(int db, const QByteArray &key, bool req, bool for_write)
 {
 	dbDebug() << "Get from db" << db << key;
 	Q_D(DbEnv);
@@ -334,7 +340,7 @@ QByteArray DbEnv::get(int db, const QByteArray &key, bool req)
 	BBT<1024*1024> dd;
 	DB* _db = d->db(db);
 	Q_CHECK_PTR(_db);
-	int r2 = _db->get(_db, d->_txn, &kk, &dd, 0);
+	int r2 = _db->get(_db, d->_txn, &kk, &dd, for_write ? DB_RMW : DB_READ_UNCOMMITTED);
 	if (r2 == DB_NOTFOUND) {
 		d->dbs[db].n_miss++;
 	}
@@ -355,7 +361,13 @@ void DbEnv::put(int db, const QByteArray &key, const QByteArray &val)
 	QBT k(key), v(val);
 	DB* _db = d->db(db);
 	Q_CHECK_PTR(_db);
+	QElapsedTimer tt;
+	tt.start();
 	int ret = _db->put(_db, d->_txn, &k, &v, 0);
+	d->dbs[db].t_put+=tt.elapsed();
+	if (tt.hasExpired(5)) {
+		dbWarning() << "Putting to database " << d->dbs[db].name << "too long" << tt.elapsed() << key;
+	}
 	CHECK_RET(ret);
 	d->dbs[db].n_put++;
 }
@@ -642,7 +654,7 @@ void DbTrxPrivate::commit() {
 }
 
 void DbTrxPrivate::abort() {
-	dbInfo() << "Abort transaction" << (qintptr)txn << txn->id(txn);
+	dbDebug() << "Abort transaction" << (qintptr)txn << txn->id(txn);
 	Q_ASSERT_X(txn != nullptr, "transaction", "already processed");
 	int ret = txn->abort(txn);
 	CHECK_RET(ret);
@@ -653,7 +665,8 @@ void DbTrxPrivate::abort() {
 void DbEnvPrivate::Db::printStat()
 {
 	//if (n_get || n_miss || n_put) {
-		dbWarning() << "Db:" << this->name << "get:" << n_get << " put:" << n_put << " miss:" << n_miss;
+	int rate = n_put ? t_put / n_put : -1;
+	dbWarning() << "Db:" << this->name << "get:" << n_get << " put:" << n_put << " miss:" << n_miss << "put/ms" << rate;
 	//}
 }
 

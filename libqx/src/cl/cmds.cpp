@@ -86,8 +86,7 @@ QString wrapText(const QString &names, int longestOptionNameString, const QStrin
 namespace qx {
 namespace cl {
 
-Cmds::Cmds(DefaultAction def_act)
-	: m_defAction(def_act)
+Cmds::Cmds()
 {
 
 }
@@ -97,13 +96,6 @@ CmdList *Cmds::addList(const QString &name)
 	auto* ret = new CmdList(name, this);
 	m_clist << ret;
 	return ret;
-}
-
-void Cmds::addCmd(const QString &name, const QString &desc, std::function<void ()> fnc)
-{
-	auto* c = new CommandArg0(name, fnc);
-	c->setDescription(desc);
-	addCommand(c);
 }
 
 void Cmds::addCommand(Command *cmd)
@@ -150,16 +142,8 @@ Command *Cmds::process(const QStringList &args)
 	}
 
 	if (carg.isEmpty()) {
-		switch (m_defAction) {
-		case DefaultAction::Error:
-			throw std::logic_error(tr("Missing command.").toStdString());
-		case DefaultAction::ReturnNull:
-			finish();
-			return nullptr;
-		case DefaultAction::ShowHelp:
-			showHelp();
-			exit(1);
-		}
+		finish();
+		return nullptr;
 	}
 	QString cmd_name = carg.value(0);
 	auto* cmd = findCommand(cmd_name);
@@ -192,13 +176,10 @@ QString Cmds::helpText() const
 	QString text;
 	QString usage;
 	usage += QCoreApplication::instance()->arguments().constFirst(); // executable name
-	//QList<QCommandLineOption> options = commandLineOptionList;
-	//if (include_qt)
-	//    QCoreApplication::instance()->d_func()->addQtOptions(&options);
 	if (!m_opts.isEmpty())
 		usage += QLatin1Char(' ') + tr("[options]");
 	//for (const Argument* arg : m_args)
-		usage += QLatin1Char(' ') + tr("<command>");
+	usage += QLatin1Char(' ') + tr("<command>");
 	text += tr("Usage: %1").arg(usage) + nl;
 	if (!m_desc.isEmpty())
 	   text += m_desc + nl;
@@ -256,6 +237,13 @@ void CmdList::addCommand(Command *cmd)
 	qDebug() << "Add command" << typeid(*cmd).name();
 	cmd->setParent(m_parent);
 	m_cmds << cmd;
+}
+
+void CmdList::addCommand(const QString &name, const QString &desc, std::function<void ()> fnc)
+{
+	auto* c = new CommandArg0(name, fnc);
+	c->setDescription(desc);
+	addCommand(c);
 }
 
 Command *CmdList::findCommand(const QString &name) const

@@ -16,9 +16,10 @@ class LIBQX_EXPORT UnixSignalWatcher : public QObject
 
 	explicit UnixSignalWatcher(QObject *parent = nullptr);
 public:
+	using Fnc = std::function<void(void)>;
 	static UnixSignalWatcher *instance();
 
-	void watchForSignal(int signal);
+	void watchForSignal(int signal, Fnc fnc = nullptr);
 
 	Q_SIGNAL void unixSignal(int signal);
 protected:
@@ -28,6 +29,7 @@ private:
 	static int _sockpair[2];
 	QSocketNotifier *_notifier = nullptr;
 	QList<int> _watchedSignals;
+	Fnc _fnc;
 };
 
 } // namespace qx

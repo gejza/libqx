@@ -6,7 +6,7 @@
 namespace qx {
 
 namespace {
-void set_level(QLoggingCategory* cat, QtMsgType enableForLevel)
+/*void set_level(QLoggingCategory* cat, QtMsgType enableForLevel)
 {
 	// NB: note that the numeric values of the Qt*Msg constants are
 	//     not in severity order.
@@ -18,7 +18,7 @@ void set_level(QLoggingCategory* cat, QtMsgType enableForLevel)
 	cat->setEnabled(QtInfoMsg, info);
 	cat->setEnabled(QtWarningMsg, warning);
 	cat->setEnabled(QtCriticalMsg, critical);
-}
+}*/
 
 void set_level(QLoggingCategory *category, MsgType lvl)
 {
