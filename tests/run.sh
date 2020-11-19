@@ -5,7 +5,7 @@ do
 	if [ -x "$file" ]
 	then
 		echo $file
-		$file -o $file.xml,junitxml
+		$file -o $file.xml,xunitxml
 	fi
 done
 
