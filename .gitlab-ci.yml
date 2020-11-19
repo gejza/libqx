@@ -9,10 +9,13 @@ ubuntu-deb:
     - linux
   stage:
     build
+  artifacts:
+    reports:
+      junit: tests/*.xml
   script:
     - qmake -r .
     - make -j2
-    - make check
+    - ./tests/run.sh
 
 docs:
   tags:

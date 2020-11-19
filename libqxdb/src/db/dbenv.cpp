@@ -65,7 +65,7 @@ struct BBT : public DBT
 	}
 	QByteArray toByteArray() const {
 		Q_ASSERT(size <= ulen);
-		return QByteArray::fromRawData(static_cast<const char*>(data), size);
+		return QByteArray::fromStdString(std::string(static_cast<const char*>(data), size));
 	}
 
 	operator QByteArray() const {
@@ -200,6 +200,12 @@ DB *DbEnvPrivate::db(int idx)
 		}
 		ret = dbs[idx].db->open(dbs[idx].db, NULL, dbs[idx].name.data(), nullptr, dbs[idx].btype, dbs[idx].oflags, 0);
 		CHECK_RET(ret);
+		//u_int32_t gb;
+		//u_int32_t bsp;
+		//int nc;
+		//ret = dbs[idx].db->get_cachesize(dbs[idx].db, &gb, &bsp, &nc);
+		//CHECK_RET(ret);
+		//dbInfo() << "Cache gigabytes of memory" << gb << "additional bytes" << bsp << "number of caches" << nc;
 	}
 	return dbs[idx].db;
 }
@@ -258,6 +264,9 @@ void DbEnvPrivate::msgcall_fn(const DB_ENV *dbenv, const char *msg)
 void DbEnvPrivate::feedback_fn(DB_ENV *dbenv, int opcode, int percent)
 {
 	Q_UNUSED(dbenv);
+	// opcode
+	// DB_UPGRADE
+	// DB_VERIFY
 	if (percent % 40 == 0)
 	io::PrintOut::global().writeProgress(opcode == DB_RECOVER ? "recover" : QString::number(opcode), percent, 100);
 	//dbWarning() << "feedback:" << opcode << percent;
@@ -514,6 +523,7 @@ int DbEnv::allkeys(int db, int left, DbEnv::KeyEnumFunc ef)
 			last = k;
 		}
 	}
+	dbInfo() << "Count of keys is" << cnt;
 	if (ret != DB_NOTFOUND) {
 		_db->err(_db, ret, "Enumerate cursor return error");
 	}

@@ -171,6 +171,11 @@ void PrintOut::writeProgressSize(const QString &label, qint64 val, qint64 max, q
 	writePrompt2(bl.toString(LineBlock::RenderFormat::AnsiEscape, terminalWidth(Channel::StdOut), LineBlock::RenderOptions()) ,-1);
 }
 
+void PrintOut::setProgress(const LineBlockPtr<LineBlockData> &lb)
+{
+	_progress = lb;
+}
+
 void PrintOut::hidePrompt()
 {
 	if (!_prompted) {

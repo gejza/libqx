@@ -2,10 +2,21 @@
 #define QX_IO_LINEBLOCK_H
 
 #include "../libqx_global.h"
+#include "../utils.h"
 #include <QList>
 
 namespace qx {
 namespace io {
+
+
+
+class LIBQX_EXPORT LineBlockData
+{
+public:
+	virtual ~LineBlockData() = default;
+	Q_DISABLE_COPY(LineBlockData);
+	RefCount ref;
+};
 
 class LIBQX_EXPORT LineBlock
 {
@@ -151,6 +162,35 @@ protected:
 	QString render(RenderFormat fmt, int max_width, RenderOptions ro) const Q_DECL_OVERRIDE;
 };
 
+
+template<typename T>
+class LIBQX_EXPORT LineBlockPtr
+{
+public:
+	T* _d = nullptr;
+	inline LineBlockPtr<T> & operator=(const LineBlockPtr<T> &o) {
+		if (o._d != _d) {
+			if (o._d)
+				o._d->ref.ref();
+			T *old = _d;
+			_d = o._d;
+			if (old && !old->ref.deref())
+				delete old;
+		}
+		return *this;
+	}
+	inline LineBlockPtr &operator=(T *o) {
+		if (o != _d) {
+			if (o)
+				o->ref.ref();
+			T *old = _d;
+			_d = o;
+			if (old && !old->ref.deref())
+				delete old;
+		}
+		return *this;
+	}
+};
 
 
 //inline LineBlockString& operator<<(LineBlockList& b, Qt::GlobalColor c)

@@ -2,6 +2,7 @@
 #define QX_IO_PRINTOUT_H
 
 #include "../libqx_global.h"
+#include "lineblock.h"
 #include <QString>
 #include <Qt>
 
@@ -40,6 +41,7 @@ public:
 
 	//void setColor(Qt::GlobalColor c);
 	//void resetColor();
+	void setProgress(const LineBlockPtr<LineBlockData>& lb);
 
 	void hidePrompt();
 	void finishPrompt();
@@ -54,6 +56,7 @@ private:
 	bool _prompted = false;
 	//uint __progressHash = 0;
 	QString _prom;
+	LineBlockPtr<LineBlockData> _progress;
 };
 
 } // namespace io

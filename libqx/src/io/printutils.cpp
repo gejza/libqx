@@ -56,7 +56,8 @@ QString formatProgressBar(int proc1, int proc2, int width)
 
 QString formatProgressBar2(qint64 val, qint64 max, int width)
 {
-	return QString("(%1,%2)").arg(val).arg(max)+formatProgressBar(0, val * 100 / max, width);
+	int proc = max > 0 ? val * 100 / max : 0;
+	return QString("(%1,%2)").arg(val).arg(max)+formatProgressBar(0, proc, width);
 }
 
 QString necrolog(QtMsgType type, const QMessageLogContext &context, const QString &msg, bool color)
