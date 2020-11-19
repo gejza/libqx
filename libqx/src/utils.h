@@ -248,8 +248,8 @@ public:
 		int count = atomic.loadAcquire();
 		return (count != 1) && (count != 0);
 	}
-	void initializeOwned() noexcept { atomic.storeRelaxed(1); }
-	void initializeUnsharable() noexcept { atomic.storeRelaxed(0); }
+	void initializeOwned() noexcept { atomic.storeRelease(1); }
+	void initializeUnsharable() noexcept { atomic.storeRelease(0); }
 	QAtomicInt atomic;
 };
 
