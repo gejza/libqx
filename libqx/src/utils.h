@@ -204,7 +204,7 @@ class RefCount
 {
 public:
 	inline bool ref() noexcept {
-		int count = atomic.loadRelaxed();
+		int count = atomic.loadAcquire();
 #if !defined(QT_NO_UNSHARABLE_CONTAINERS)
 		if (count == 0) // !isSharable
 			return false;
@@ -214,7 +214,7 @@ public:
 		return true;
 	}
 	inline bool deref() noexcept {
-		int count = atomic.loadRelaxed();
+		int count = atomic.loadAcquire();
 #if !defined(QT_NO_UNSHARABLE_CONTAINERS)
 		if (count == 0) // !isSharable
 			return false;
@@ -235,22 +235,22 @@ public:
 	bool isSharable() const noexcept
 	{
 		// Sharable === Shared ownership.
-		return atomic.loadRelaxed() != 0;
+		return atomic.loadAcquire() != 0;
 	}
 #endif
 	bool isStatic() const noexcept
 	{
 		// Persistent object, never deleted
-		return atomic.loadRelaxed() == -1;
+		return atomic.loadAcquire() == -1;
 	}
 	bool isShared() const noexcept
 	{
-		int count = atomic.loadRelaxed();
+		int count = atomic.loadAcquire();
 		return (count != 1) && (count != 0);
 	}
 	void initializeOwned() noexcept { atomic.storeRelaxed(1); }
 	void initializeUnsharable() noexcept { atomic.storeRelaxed(0); }
-	QBasicAtomicInt atomic;
+	QAtomicInt atomic;
 };
 
 } // namespace qx
