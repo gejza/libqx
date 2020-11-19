@@ -112,6 +112,7 @@ void TestScript::test_scanner()
 
 void TestScript::test_eval()
 {
+	QSKIP("Test requires fixed qt script");
 	QFETCH(QString, cmd);
 	QFETCH(QString, result);
 	QVariant ret = parse(cmd)->eval(&ccon);
