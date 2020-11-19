@@ -1,6 +1,6 @@
 #!/bin/bash
 
-for file in ./tests/qx*
+for file in ./tests/tst_*
 do
 	if [ -x "$file" ]
 	then

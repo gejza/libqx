@@ -6,18 +6,18 @@ TEMPLATE = app
 CONFIG += c++1z
 
 isEmpty(TOP_BUILDDIR) {
-    TOP_BUILDDIR=$$shadowed($$PWD)/../..
+    TOP_BUILDDIR=$$shadowed($$PWD)/..
 }
-isEmpty(TOP_SRCDIR) {
-    TOP_SRCDIR=$$PWD/../..
+isEmpty(QX_SRCDIR) {
+    QX_SRCDIR=$$PWD/..
 }
 
 #QMAKE_CXXFLAGS += --coverage
 #QMAKE_LFLAGS += --coverage
 QMAKE_RPATHDIR += ../lib
 
-INCLUDEPATH += $$TOP_SRCDIR/libqx/include
-DEPENDPATH += $$TOP_SRCDIR/libqx
+INCLUDEPATH += $$QX_SRCDIR/libqx/include
+DEPENDPATH += $$QX_SRCDIR/libqx
 
 DESTDIR = $$TOP_BUILDDIR/tests
 

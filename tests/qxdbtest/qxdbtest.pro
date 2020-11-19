@@ -1,11 +1,13 @@
 QT -= gui
 CONFIG -= app_bundle
 
-INCLUDEPATH += $$TOP_SRCDIR/libqxdb/include
-DEPENDPATH += $$TOP_SRCDIR/libqxdb
-LIBS += -lqxdb
+TARGET = tst_qxdb
 
 include(../tests.pri)
+INCLUDEPATH += $$QX_SRCDIR/libqxdb/include
+DEPENDPATH += $$QX_SRCDIR/libqxdb
+LIBS += -lqxdb
+
 SOURCES +=  tst_testqxdb.cpp
 
 
