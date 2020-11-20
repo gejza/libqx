@@ -63,7 +63,7 @@ void tst_LineBlock::test_perf()
 		}
 		lb.addString(QString(" %1 ").arg(qx::Utils::msecsToString(123456))).setMargin(2);
 		lb.addProgress(23, 178, 0).setMargin(1);
-		QString s = lb.toString(qx::io::LineBlock::RenderFormat::AnsiEscape, 110, qx::io::LineBlock::RenderOptions());
+		//QString s = lb.toString(qx::io::LineBlock::RenderFormat::AnsiEscape, 110, qx::io::LineBlock::RenderOptions());
 	}
 }
 
