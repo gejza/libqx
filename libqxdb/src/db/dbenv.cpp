@@ -299,6 +299,7 @@ DbEnv::~DbEnv()
 		it->printStat();
 	}
 	dbInfo() << "Destroy db";
+	close();
 }
 
 bool DbEnv::open(const QString &path)
@@ -322,9 +323,9 @@ void DbEnv::registerDb(int index, const char* name, DbType type, bool enable_dup
 {
 	Q_D(DbEnv);
 	d->dbs[index].name = QLatin1String(name);
-	if (d->enable_trx) {
+	//if (d->enable_trx) {
 		d->dbs[index].oflags |= DB_AUTO_COMMIT|DB_READ_UNCOMMITTED;
-	}
+	//}
 	if (enable_dup) {
 		d->dbs[index].flags = DB_DUP;
 	}

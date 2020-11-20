@@ -13,7 +13,12 @@ public:
 	LineBlockRenderer();
 	void addEsc(const QString& esc);
 	void addStr(const QString& str);
+	void addMargin(int n);
+
+	const QString str() const {return out;}
+private:
 	QString out;
+	int _margin = 0;
 };
 
 } // namespace io

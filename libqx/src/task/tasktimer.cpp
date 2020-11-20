@@ -45,7 +45,7 @@ void TaskTimer::updateProgress()
 	io::LineBlockList lb;
 	lb.addString(_ti->status()).setBackgroundColor(Qt::green).setMargin(2);
 	lb.addString(qx::Utils::msecsToString(_ti->rate().msecTotal())).setMargin(2);
-	lb.addString(QString(" %1 ").arg(_ti->rate().ratio())).setMargin(2);
+	lb.addString(QString(" %1 ").arg((int)_ti->rate().ratio())).setMargin(2);
 	lb.addString(QString("[%1/%2]").arg(_ti->number()).arg(_ti->remain())).setMargin(2);
 	lb.addString(QString(" %1 ").arg(qx::Utils::msecsToString(_ti->rate().estimate(_ti->remain())))).setMargin(2);
 	if (_ti->total() > 0) {

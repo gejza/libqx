@@ -10,6 +10,7 @@ namespace io {
 
 void LineBlockData::render(LineBlockRenderer &rn) const
 {
+	rn.addMargin(_margin);
 	QStack<QString> end;
 	//if (fmt == RenderFormat::AnsiEscape) {
 		if (_fg_color != Qt::transparent) {
@@ -40,6 +41,7 @@ void LineBlockData::render(LineBlockRenderer &rn) const
 	while (!end.isEmpty()) {
 		rn.addEsc(end.pop());
 	}
+	rn.addMargin(_margin);
 	//return ret;
 }
 
@@ -54,7 +56,7 @@ QString LineBlock::toString(RenderFormat fmt, int max_width, RenderOptions ro) c
 {
 	LineBlockRenderer rn;
 	_d->render(rn);
-	return rn.out;
+	return rn.str();
 }
 
 /*QString LineBlock::renderAttr(const QString &str) const
@@ -154,13 +156,13 @@ LineBlockProgress LineBlockList::addProgress(qint64 value, qint64 max, qint64 al
 
 void LineBlockStringData::renderInt(LineBlockRenderer &rn) const
 {
-	rn.out.append(str);
+	rn.addStr(str);
 }
 
 void LineBlockProgressData::renderInt(LineBlockRenderer &rn) const
 {
 	int width = 80;
-	rn.out.append(formatProgressBar(100 * (_alred-_min) / (_max-_min), 100 * (_val-_min) / (_max-_min), width));
+	rn.addStr(formatProgressBar(100 * (_alred-_min) / (_max-_min), 100 * (_val-_min) / (_max-_min), width));
 }
 
 void LineBlockListData::renderInt(LineBlockRenderer &rn) const
