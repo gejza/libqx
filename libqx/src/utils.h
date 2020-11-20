@@ -160,14 +160,15 @@ private:
 class LIBQX_EXPORT RateTimer
 {
 public:
-	RateTimer() {
-		_rate.setMaxTime(1000);
+	RateTimer(RateCalc::time max = 1000) {
+		_rate.setMaxTime(max);
 	}
 	void start() {_timer.start();}
 	void stop() {_timer.stop();}
 	void addNumbers(RateCalc::num n);
 	qint64 msecTotal() const {return _timer.total();}
-	qreal ratio(qint64 msecs) const {return _rate.rate().numPerTime(msecs); }
+	qreal ratio() const {return _rate.rate().numPerTime(1000); }
+	qint64 estimate(qint64 tot) const {return _rate.rate().timePerNum(tot);}
 private:
 	TimerWatch _timer;
 	RateCalc _rate;

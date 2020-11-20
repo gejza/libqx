@@ -109,6 +109,12 @@ void PrintOut::writeLog(QtMsgType type, const QMessageLogContext &context, const
 	writeToStdOutLn(Channel::StdLog, necrolog(type, context, msg, ::isatty(_fileno_stderr)));
 }
 
+void PrintOut::setStatusLine(const LineBlock &lb)
+{
+	_statLine = lb;
+	writePrompt2(lb.toString(LineBlock::RenderFormat::AnsiEscape, terminalWidth(Channel::StdOut), LineBlock::RenderOptions()), -1);
+}
+
 void PrintOut::writePrompt2(const QString &str, int cursor)
 {
 	if (_prompted) {

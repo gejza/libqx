@@ -17,7 +17,7 @@ public:
 	TaskInterface* iface();
 	//void setFinished(const QString& status) Q_DECL_OVERRIDE;
 	//void setError(const QString& err) Q_DECL_OVERRIDE;
-	void updateProgress(qint64 value, qint64 total) Q_DECL_OVERRIDE;
+	void updateProgress() Q_DECL_OVERRIDE;
 	QString toString() const;
 };
 

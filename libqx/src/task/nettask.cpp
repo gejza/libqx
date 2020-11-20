@@ -126,7 +126,7 @@ void NetTask::onReadyRead()
 	QByteArray d = m_reply->readAll();
 	m_file.write(d);
 	if (m_tc) {
-		m_tc->addNumber(d.size());
+		m_tc->reportProgressBytes(d.size());
 	}
 }
 

@@ -33,14 +33,25 @@ TaskInterface *TaskTimer::iface()
 
 QString TaskTimer::toString() const
 {
-	return QString("time: %1, num: %2, rate: %3")
-			.arg(qx::Utils::msecsToString(_ti->_timer.msecTotal())).arg(_ti->m_num)
-			.arg(qx::Utils::fileSizeToString(_ti->_timer.ratio(5000)));
+	return "";
 }
 
-void TaskTimer::updateProgress(qint64 value, qint64 total)
+void TaskTimer::updateProgress()
 {
-	io::PrintOut::global().writeProgress(toString(), value, total);
+	static int tt = 0;
+	if (++tt % 10 != 0) {
+		return;
+	}
+	io::LineBlockList lb;
+	lb.addString(_ti->status()).setBackgroundColor(Qt::green).setMargin(2);
+	lb.addString(qx::Utils::msecsToString(_ti->rate().msecTotal())).setMargin(2);
+	lb.addString(QString(" %1 ").arg(_ti->rate().ratio())).setMargin(2);
+	lb.addString(QString("[%1/%2]").arg(_ti->number()).arg(_ti->remain())).setMargin(2);
+	lb.addString(QString(" %1 ").arg(qx::Utils::msecsToString(_ti->rate().estimate(_ti->remain())))).setMargin(2);
+	if (_ti->total() > 0) {
+		lb.addProgress(_ti->number(), _ti->total(), 0).setMargin(1);;
+	}
+	io::PrintOut::global().setStatusLine(lb);
 }
 
 /*

@@ -20,9 +20,9 @@ void TaskObject::cancel()
 	m_task.cancel();
 }
 
-void TaskObject::updateProgress(qint64 value, qint64 total)
+void TaskObject::updateProgress()
 {
-	emit progressUpdate(value);
+	emit progressUpdate(m_task.iface()->number());
 }
 
 } // namespace task

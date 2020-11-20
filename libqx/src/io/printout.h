@@ -34,6 +34,7 @@ public:
 
 	void writeLog(QtMsgType type, const QMessageLogContext &context, const QString &msg);
 
+	void setStatusLine(const LineBlock& lb);
 	void writePrompt2(const QString& str, int cursor);
 	void writeProgress(const QString& label, qint64 val, qint64 max);
 	void writeProgressSize(const QString& label, qint64 val, qint64 max, qint64 alred);
@@ -56,6 +57,7 @@ private:
 	bool _prompted = false;
 	//uint __progressHash = 0;
 	QString _prom;
+	LineBlock _statLine;
 	LineBlockPtr<LineBlockData> _progress;
 };
 

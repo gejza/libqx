@@ -7,9 +7,37 @@
 namespace qx {
 namespace task {
 
+TaskInterface::TaskInterface() : _timer(30000)
+{
+
+}
+
 TaskInterface::~TaskInterface()
 {
 	qInfo() << "Delete task";
+}
+
+void TaskInterface::setProgressRange(qint64 total)
+{
+	m_total = total;
+	m_num = 0;
+}
+
+void TaskInterface::reportProgressValueQ(qint64 n, qint64 remain)
+{
+	addNumber(n);
+	m_total = number()+remain;
+	m_remain = remain;
+	post_updateProgress();
+	processEvents();
+}
+
+void TaskInterface::reportProgressValueF(qint64 n, qint64 remain)
+{
+	addNumber(n);
+	m_remain = remain;
+	post_updateProgress();
+	processEvents();
 }
 
 void TaskInterface::start()
@@ -35,18 +63,12 @@ void TaskInterface::addNumber(qint64 n)
 	Q_ASSERT(n >= 0);
 	_timer.addNumbers(n);
 	m_num += n;
-	if (m_total) {
-		updateProgress(m_num, m_total);
-	}
 }
 
 void TaskInterface::setRemaining(qint64 n)
 {
 	Q_ASSERT(n >= 0);
-	m_total = n + m_num;
-	if (m_total) {
-		updateProgress(m_num, m_total);
-	}
+	//m_total = n + m_num;
 }
 
 void TaskInterface::setProgress(qint64 value, qint64 total)
@@ -74,7 +96,7 @@ void TaskInterface::processEvents()
 
 QString TaskInterface::toString() const
 {
-	return QString("%1 %2").arg(m_status).arg(qx::Utils::fileSizeToString(_timer.ratio(1000)));
+	return QString("%1 %2").arg(m_status).arg(qx::Utils::fileSizeToString(_timer.ratio()));
 }
 
 void TaskInterface::print()
@@ -83,10 +105,10 @@ void TaskInterface::print()
 	io::PrintOut::global().finishPrompt();
 }
 
-void TaskInterface::updateProgress(qint64 value, qint64 total)
+void TaskInterface::post_updateProgress()
 {
 	for (int i = 0; i < m_conn.count(); ++i) {
-		m_conn.at(i)->updateProgress(value, total);
+		m_conn.at(i)->updateProgress();
 	}
 }
 

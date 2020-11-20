@@ -18,21 +18,28 @@ protected:
 
 	using State = TaskControl::State;
 public:
-	TaskInterface() = default;
+
+	TaskInterface();
 	~TaskInterface();
 
 	//void setTaskControl(TaskControl* tc);
+	void reportStage(const QString& str) {setStatus(str);}
+	void reportFinish() {setFinished("");}
+	void setProgressRange(qint64 total);
+	void reportProgressValueQ(qint64 n, qint64 remain);
+	void reportProgressValueF(qint64 n, qint64 remain);
+	void reportProgressBytes(qint64 n) {addNumber(n);}
 
 	void start();
 	void stop();
 	void cancel();
 
 	bool isCanceled() const {return m_state == State::Canceled;}
-	void addNumber(qint64 n);
-	void setRemaining(qint64 n);
 	void setAlready(qint64 n) {m_already = n;}
 	void setProgress(qint64 bytesReceived, qint64 bytesTotal);
 
+	const RateTimer& rate() const {return _timer;}
+	QString status() const {return m_status;}
 	void setStatus(const QString& str) {m_status = str;}
 	void setFinished(const QString& status);
 	void setError(const QString& err);
@@ -40,10 +47,12 @@ public:
 	void processEvents();
 
 	int number() const {return m_num;}
+	int total() const {return m_total;}
+	int remain() const {return m_remain;}
 	QString toString() const;
 
 	void print();
-	void updateProgress(qint64 value, qint64 total);
+	void post_updateProgress();
 
 	void connectOutputInterface(TaskCallOutInterface *i);
 	void disconnectOutputInterface(TaskCallOutInterface *i);
@@ -51,6 +60,9 @@ public:
 	mutable QAtomicInt ref = 0;
 	void addref();
 	void deref();
+protected:
+	void addNumber(qint64 n);
+	void setRemaining(qint64 n);
 
 //protected:
 	TaskControl::State m_state = TaskControl::State::NoState;
@@ -58,6 +70,7 @@ public:
 	qint64 m_num = 0;
 	qint64 m_already = 0;
 	qint64 m_total = 0;
+	qint64 m_remain = 0;
 	QString m_status;
 	QList<TaskCallOutInterface*> m_conn;
 };
@@ -66,7 +79,7 @@ class TaskCallOutInterface
 {
 public:
 	virtual ~TaskCallOutInterface() = default;
-	virtual void updateProgress(qint64 value, qint64 total) = 0;
+	virtual void updateProgress() = 0;
 	//virtual void postCallOutEvent(const QFutureCallOutEvent &) = 0;
 	virtual void callOutInterfaceDisconnected() {}
 };

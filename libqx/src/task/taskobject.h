@@ -20,7 +20,7 @@ public:
 
 	void cancel();
 protected:
-	void updateProgress(qint64 value, qint64 total) Q_DECL_OVERRIDE;
+	void updateProgress() Q_DECL_OVERRIDE;
 private:
 	TaskControlBase m_task;
 };
