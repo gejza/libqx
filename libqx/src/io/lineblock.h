@@ -8,15 +8,50 @@
 namespace qx {
 namespace io {
 
+class LineBlockData;
+class LineBlockRenderer;
 
-
-class LIBQX_EXPORT LineBlockData
+template<typename T>
+class LineBlockPtr
 {
 public:
-	virtual ~LineBlockData() = default;
-	Q_DISABLE_COPY(LineBlockData);
-	RefCount ref;
+	T* _d = nullptr;
+	T* data() {return _d;}
+	const T* data() const {return _d;}
+	T* operator->() {return _d;}
+	const T* operator->() const {return _d;}
+	inline LineBlockPtr<T> & operator=(const LineBlockPtr<T> &o) {
+		if (o._d != _d) {
+			if (o._d)
+				o._d->ref();
+			T *old = _d;
+			_d = o._d;
+			if (old)
+				old->deref();
+		}
+		return *this;
+	}
+	inline LineBlockPtr &operator=(T *o) {
+		if (o != _d) {
+			if (o)
+				o->ref();
+			T *old = _d;
+			_d = o;
+			if (old)
+				old->deref();
+		}
+		return *this;
+	}
 };
+
+#define LB_DECLARE_DATA(Class) \
+	public: \
+	using Data = LineBlock##Class##Data; \
+	protected: \
+	inline LineBlock##Class##Data* d_ptr() \
+	{ return dynamic_cast<LineBlock##Class##Data*>(_d.data());} \
+	const LineBlock##Class##Data* d_ptr() const \
+	{ return dynamic_cast<const LineBlock##Class##Data*>(_d.data());} \
 
 class LIBQX_EXPORT LineBlock
 {
@@ -43,50 +78,90 @@ public:
 	 Q_DECLARE_FLAGS(StyleOptions, StyleOption)
 
 	LineBlock() = default;
-	virtual ~LineBlock() = default;
-
-	virtual int minimumSize() const = 0;
-	virtual int sizeFix(int s) const = 0;
+	LineBlock(LineBlockData* d);
+	//virtual ~LineBlock() = default;
+	LineBlockData* operator->() {return d_ptr();}
+	const LineBlockData* operator->() const {return d_ptr();}
+	//virtual int minimumSize() const = 0;
+	//virtual int sizeFix(int s) const = 0;
 
 	QString toString(RenderFormat fmt, int max_width, RenderOptions ro) const;
 
-	LineBlock& setForegroundColor(Qt::GlobalColor c) {
-		_fg_color = c;
-		return *this;
-	}
-	LineBlock& setBackgroundColor(Qt::GlobalColor c) {
-		_bg_color = c;
-		return *this;
-	}
+	LineBlock& setForegroundColor(Qt::GlobalColor c);
+	LineBlock& setBackgroundColor(Qt::GlobalColor c);
+	void setMargin(int m);
+protected:
+	//virtual QString render(RenderFormat fmt, int max_width, RenderOptions ro) const = 0;
+	//QString renderAttr(const QString& str) const;
+protected:
+	inline LineBlockData* d_ptr() {return _d.data();}
+	inline const LineBlockData* d_ptr() const { return _d.data();}
+	LineBlockPtr<LineBlockData> _d;
+};
+
+class LIBQX_EXPORT LineBlockData
+{
+public:
+	LineBlockData() = default;
+	virtual ~LineBlockData() = default;
+	Q_DISABLE_COPY(LineBlockData);
+	void ref() {_ref.ref();}
+	void deref() {if (!_ref.deref()) delete this;}
 
 	Qt::GlobalColor _fg_color = Qt::transparent;
 	Qt::GlobalColor _bg_color = Qt::transparent;
+	LineBlock::StyleOptions _style;
 	int _margin = 0; // minimum
 	int _priority = 0;
-	StyleOptions _style;
 
-	Q_DISABLE_COPY(LineBlock);
+	virtual void render(LineBlockRenderer& rn) const;
 protected:
-	virtual QString render(RenderFormat fmt, int max_width, RenderOptions ro) const = 0;
-	QString renderAttr(const QString& str) const;
+	virtual void renderInt(LineBlockRenderer& rn) const = 0;
+	RefCount _ref;
 };
 
-class LIBQX_EXPORT LineBlockSpace : public LineBlock
+inline LineBlock &LineBlock::setForegroundColor(Qt::GlobalColor c) {
+	_d->_fg_color = c;
+	return *this;
+}
+
+inline LineBlock &LineBlock::setBackgroundColor(Qt::GlobalColor c) {
+	_d->_bg_color = c;
+	return *this;
+}
+
+inline void LineBlock::setMargin(int m)
+{
+	_d->_margin = m;
+}
+
+class LIBQX_EXPORT LineBlockStringData : public LineBlockData
 {
 public:
-	int min = 1;
+	LineBlockStringData(const QString& s = "") : str(s) {}
+	//int minimumSize() const  Q_DECL_OVERRIDE {return d_ptr()->str.size();}
+	//int sizeFix(int) const Q_DECL_OVERRIDE {return d_ptr()->str.size();}
+	void renderInt(LineBlockRenderer& rn) const Q_DECL_OVERRIDE;
+
+	friend class LineBlockString;
+protected:
+	QString str;
 };
 
 class LIBQX_EXPORT LineBlockString : public LineBlock
 {
+	using Super = LineBlock;
 public:
-	LineBlockString(const QString& s = "") : str(s) {}
-	QString render(RenderFormat fmt, int max_width, RenderOptions ro) const Q_DECL_OVERRIDE;
-	int minimumSize() const  Q_DECL_OVERRIDE {return str.size();}
-	int sizeFix(int) const Q_DECL_OVERRIDE {return str.size();}
+	LineBlockString(const QString& s = "") : Super(new LineBlockStringData(s)) {}
+	//QString render(RenderFormat fmt, int max_width, RenderOptions ro) const Q_DECL_OVERRIDE;
 
-	QString str;
 
+	template<typename T>
+	void append(const T& t) {
+		d_ptr()->str.append(t);
+	}
+
+	LineBlockStringData* operator->() {return d_ptr();}
 //	LineBlockString& operator << (Qt::GlobalColor)
 //	{
 //		return *this;
@@ -94,23 +169,38 @@ public:
 
 	template<typename T>
 	LineBlockString& operator << (const T& t) {
-		str.append(t);
+		append(t);
 		return *this;
 	}
+private:
+	LB_DECLARE_DATA(String);
 };
 
-class LIBQX_EXPORT LineBlockProgress : public LineBlock
+class LIBQX_EXPORT LineBlockProgressData : public LineBlockData
 {
 public:
-	LineBlockProgress(qint64 val, qint64 max, qint64 alred) : _val(val), _max(max), _alred(alred) {}
-	QString render(RenderFormat fmt, int max_width, RenderOptions ro) const Q_DECL_OVERRIDE;
-	int minimumSize() const  Q_DECL_OVERRIDE {return 6;}
-	int sizeFix(int s) const Q_DECL_OVERRIDE {return s;}
+	LineBlockProgressData(qint64 val, qint64 max, qint64 alred) : _val(val), _max(max), _alred(alred) {}
+	//int minimumSize() const  Q_DECL_OVERRIDE {return d_ptr()->str.size();}
+	//int sizeFix(int) const Q_DECL_OVERRIDE {return d_ptr()->str.size();}
+	void renderInt(LineBlockRenderer& rn) const Q_DECL_OVERRIDE;
 
+	friend class LineBlockProgress;
+protected:
 	qint64 _val = 0;
 	qint64 _min = 0;
 	qint64 _max = 100;
 	qint64 _alred = 0;
+};
+
+class LIBQX_EXPORT LineBlockProgress : public LineBlock
+{
+	using Super = LineBlock;
+public:
+	LineBlockProgress(qint64 val, qint64 max, qint64 alred)
+		: Super(new LineBlockProgressData(val, max, alred)) {}
+	//QString render(RenderFormat fmt, int max_width, RenderOptions ro) const Q_DECL_OVERRIDE;
+
+
 
 	enum Option {
 		 NoOptions = 0x0,
@@ -123,74 +213,45 @@ public:
 
 Q_DECLARE_OPERATORS_FOR_FLAGS(LineBlockProgress::Options)
 
-template<typename T>
-class LineBlockManipulator
+class LIBQX_EXPORT LineBlockListData : public LineBlockData
 {
 public:
-	LineBlockManipulator(T* lb) : _lb(lb) {}
-	T* operator->() {return _lb;}
-	T* _lb;
-
-	template<typename V>
-	T& operator << (const V& v) {
-		*_lb << v;
-		return *_lb;
-	}
+	LineBlockListData() = default;
+	QList<LineBlock> childs;
+protected:
+	void renderInt(LineBlockRenderer& rn) const Q_DECL_OVERRIDE;
 };
 
 class LIBQX_EXPORT LineBlockList : public LineBlock
 {
+	using Super = LineBlock;
 public:
-	LineBlockList() = default;
-	int minimumSize() const  Q_DECL_OVERRIDE;
-	int sizeFix(int s) const Q_DECL_OVERRIDE {return s;}
+	LineBlockList() : Super(new LineBlockListData()) {}
+	//int minimumSize() const  Q_DECL_OVERRIDE;
+	//int sizeFix(int s) const Q_DECL_OVERRIDE {return s;}
 
 	template<typename T, class ...Args>
-	LineBlockManipulator<T> addBlock(Args... args) {
-		auto* ret = new T(std::forward<Args>(args)...);
-		childs.append(ret);
-		return ret;
+	T addBlock(Args... args) {
+		T b(std::forward<Args>(args)...);
+		//auto* ret = new T::Data(std::forward<Args>(args)...);
+		d_ptr()->childs.append(b);
+		return b;
 	}
-	QList<LineBlock*> childs;
 
-	LineBlockManipulator<LineBlockList> addList();
-	LineBlockManipulator<LineBlockString> addString(const QString& str);
-	LineBlockManipulator<LineBlockString> addString(Qt::GlobalColor d);
-	LineBlockManipulator<LineBlockString> addString(Qt::GlobalColor d, const QString& str);
-	LineBlockManipulator<LineBlockProgress> addProgress(qint64 value, qint64 max, qint64 alred);
+	LineBlockList addList();
+	LineBlockString addString(const QString& str);
+	LineBlockString addString(Qt::GlobalColor d);
+	LineBlockString addString(Qt::GlobalColor d, const QString& str);
+	LineBlockProgress addProgress(qint64 value, qint64 max, qint64 alred);
 protected:
-	QString render(RenderFormat fmt, int max_width, RenderOptions ro) const Q_DECL_OVERRIDE;
+	//QString render(RenderFormat fmt, int max_width, RenderOptions ro) const Q_DECL_OVERRIDE;
+	LB_DECLARE_DATA(List);
 };
 
 
-template<typename T>
-class LIBQX_EXPORT LineBlockPtr
-{
-public:
-	T* _d = nullptr;
-	inline LineBlockPtr<T> & operator=(const LineBlockPtr<T> &o) {
-		if (o._d != _d) {
-			if (o._d)
-				o._d->ref.ref();
-			T *old = _d;
-			_d = o._d;
-			if (old && !old->ref.deref())
-				delete old;
-		}
-		return *this;
-	}
-	inline LineBlockPtr &operator=(T *o) {
-		if (o != _d) {
-			if (o)
-				o->ref.ref();
-			T *old = _d;
-			_d = o;
-			if (old && !old->ref.deref())
-				delete old;
-		}
-		return *this;
-	}
-};
+
+
+
 
 
 //inline LineBlockString& operator<<(LineBlockList& b, Qt::GlobalColor c)

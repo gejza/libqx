@@ -73,7 +73,7 @@ QString necrolog(QtMsgType type, const QMessageLogContext &context, const QStrin
 
 	//TermOut out(io);
 	//out << Qt::green << QString::asprintf("%6d.%03d", uint(ms / 1000), uint(ms % 1000));
-	lf.addString(QString::asprintf("%6d.%03d", uint(ms / 1000), uint(ms % 1000)))->setForegroundColor(Qt::green);
+	lf.addString(QString::asprintf("%6d.%03d", uint(ms / 1000), uint(ms % 1000))).setForegroundColor(Qt::green);
 
 	if (context.file) {
 		//out << Qt::yellow << '[' << context.file << ':' << context.line << ']';

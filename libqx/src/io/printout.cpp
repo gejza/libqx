@@ -144,13 +144,13 @@ void PrintOut::writeProgress(const QString &label, qint64 val, qint64 max)
 	//}
 	qx::io::LineBlockList bl;
 	auto l = bl.addList();
-	l->setBackgroundColor(Qt::green)._margin = 2;
-	l->addString(label);
+	l.setBackgroundColor(Qt::green).setMargin(2);
+	l.addString(label);
 	//l->addString(QString("[%1/%2]").arg(proc, 4))->_margin = 2;
-	l->addString(QString("[%1/%2]").arg(val).arg(max))->_margin = 2;
+	l.addString(QString("[%1/%2]").arg(val).arg(max)).setMargin(2);
 
 	if (max > 0) {
-		bl.addProgress(val,max, 0)->_margin = 1;
+		bl.addProgress(val,max, 0).setMargin(1);
 	}
 
 	writePrompt2(bl.toString(LineBlock::RenderFormat::AnsiEscape, terminalWidth(Channel::StdOut), LineBlock::RenderOptions()) ,-1);
@@ -160,12 +160,12 @@ void PrintOut::writeProgressSize(const QString &label, qint64 val, qint64 max, q
 {
 	qx::io::LineBlockList bl;
 	auto l = bl.addList();
-	l->setBackgroundColor(Qt::green)._margin = 2;
-	l->addString(label);
+	l.setBackgroundColor(Qt::green).setMargin(2);
+	l.addString(label);
 	//l->addString(QString("[%1/%2]").arg(proc, 4))->_margin = 2;
-	l->addString(QString("[%1/%2]").arg(Utils::fileSizeToString(val)).arg(Utils::fileSizeToString(max)))->_margin = 2;
+	l.addString(QString("[%1/%2]").arg(Utils::fileSizeToString(val)).arg(Utils::fileSizeToString(max))).setMargin(2);
 	if (max > 0) {
-		bl.addProgress(val,max, alred)->_margin = 1;
+		bl.addProgress(val,max, alred).setMargin(1);
 	}
 
 	writePrompt2(bl.toString(LineBlock::RenderFormat::AnsiEscape, terminalWidth(Channel::StdOut), LineBlock::RenderOptions()) ,-1);
