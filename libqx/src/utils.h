@@ -44,6 +44,10 @@ public:
 	static QString classNameString(const char* clsname);
 	static QString classNameString(const QMetaObject* mo);
 
+	static QString pathAbsolute(const QString &fp);
+	static QString pathParent(const QString& p);
+	static QString pathFileName(const QString& p);
+
 	static QString fileSizeToString(qint64 size);
 	static QString msecsToString(qint64 t);
 	static QString secsToString(qint64 t);

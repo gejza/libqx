@@ -92,7 +92,7 @@ public:
 	void flush();
 	void enumerate(int db, KeyDataEnumFunc ef);
 	void search(int db, const QByteArray& key, KeyDataEnumFunc ef);
-	int allkeys(int db, int left, KeyEnumFunc ef);
+	int allkeys(int db, KeyEnumFunc ef);
 	DbCursor cursor(int db);
 
 	DbTrx begin(const char* name = nullptr);

@@ -501,7 +501,7 @@ void DbEnv::search(int db, const QByteArray &key, DbEnv::KeyDataEnumFunc ef)
 	cursorp->close(cursorp);
 }
 
-int DbEnv::allkeys(int db, int left, DbEnv::KeyEnumFunc ef)
+int DbEnv::allkeys(int db, DbEnv::KeyEnumFunc ef)
 {
 	Q_D(DbEnv);
 	DB* _db = d->db(db);
@@ -518,7 +518,7 @@ int DbEnv::allkeys(int db, int left, DbEnv::KeyEnumFunc ef)
 	while ((ret = cursorp->get(cursorp, &key, &data, DB_NEXT)) == 0) {
 		cnt++;
 		// Do interesting things with the Dbts here.
-		QByteArray k = key.toByteArray().left(left);
+		QByteArray k = key.toByteArray();
 		if (k != last) {
 			ef(k);
 			last = k;

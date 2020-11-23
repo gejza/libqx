@@ -55,7 +55,7 @@ class Cache
 	Q_DISABLE_COPY(Cache)
 
 public:
-	using DeleteFnc = std::function<void(T*)>;
+	using Fnc = std::function<void(T*)>;
 
 	inline explicit Cache(int maxCost = 100) noexcept;
 	inline ~Cache() { clear(); }
@@ -70,6 +70,7 @@ public:
 	inline QList<Key> keys() const { return hash.keys(); }
 
 	void clear();
+	void forAll(Fnc fnc);
 
 	bool insert(const Key &key, T *object, int cost = 1);
 	T *object(const Key &key) const;
@@ -79,7 +80,7 @@ public:
 	bool remove(const Key &key);
 	T *take(const Key &key);
 
-	DeleteFnc delfnc;
+	Fnc delfnc;
 private:
 	void trim(int m);
 	void erase(T* t);
@@ -94,7 +95,17 @@ inline Cache<Key, T>::Cache(int amaxCost) noexcept
 template <class Key, class T>
 inline void Cache<Key,T>::clear()
 { while (_first) { erase(_first->t); _first = _first->_next; }
- hash.clear(); _last = nullptr; total = 0; }
+	hash.clear(); _last = nullptr; total = 0; }
+
+template<class Key, class T>
+inline void Cache<Key,T>::forAll(Cache::Fnc fnc)
+{
+	Node* n = _last;
+	while (n) {
+		fnc(n->t);
+		n = n->_prev;
+	}
+}
 
 template <class Key, class T>
 inline void Cache<Key,T>::setMaxCost(int m)

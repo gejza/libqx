@@ -7,7 +7,7 @@
 namespace qx {
 namespace task {
 
-TaskInterface::TaskInterface() : _timer(30000)
+TaskInterface::TaskInterface() : _timer(3000)
 {
 
 }

@@ -11,6 +11,7 @@
 #include <QCborStreamWriter>
 #include <QFile>
 #include <QTimer>
+#include <QFileInfo>
 
 namespace qx {
 
@@ -40,6 +41,36 @@ QString Utils::classNameString(const QMetaObject *mo)
 		return classNameString(mo->className());
 	}
 	return QStringLiteral("null");
+}
+
+QString Utils::pathAbsolute(const QString &fp)
+{
+	QString ret = QFileInfo(fp).absoluteFilePath();
+	while (ret.endsWith('/')) {
+		ret.remove(ret.count()-1, 1);
+	}
+	return ret;
+}
+
+QString Utils::pathParent(const QString &p)
+{
+	int sep = p.lastIndexOf('/');
+	if (sep < 0) {
+		return QString(QLatin1Char('.'));
+	}
+	if (sep == 0) {
+		 return QString(QLatin1Char('/'));
+	}
+	return p.left(sep);
+}
+
+QString Utils::pathFileName(const QString &p)
+{
+	int sep = p.lastIndexOf('/');
+	if (sep < 0) {
+		return p;
+	}
+	return p.mid(sep+1);
 }
 
 QString Utils::fileSizeToString(qint64 size)

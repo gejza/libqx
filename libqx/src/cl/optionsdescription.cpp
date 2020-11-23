@@ -56,6 +56,7 @@ OptionValue &OptionsDescription::addValueOption(const QString &name, QString *st
 {
 	auto* o = new cl::OptionValue(str);
 	o->setName(name);
+	o->setValueName("value");
 	addOption(o);
 	return *o;
 }

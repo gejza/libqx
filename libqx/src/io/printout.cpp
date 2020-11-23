@@ -112,6 +112,9 @@ void PrintOut::writeLog(QtMsgType type, const QMessageLogContext &context, const
 void PrintOut::setStatusLine(const LineBlock &lb)
 {
 	_statLine = lb;
+	if (!hasColors(Channel::StdOut)) {
+		return;
+	}
 	writePrompt2(lb.toString(LineBlock::RenderFormat::AnsiEscape, terminalWidth(Channel::StdOut), LineBlock::RenderOptions()), -1);
 }
 
