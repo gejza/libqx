@@ -3,7 +3,7 @@ QT += testlib
 CONFIG += qt console warn_on depend_includepath testcase
 TEMPLATE = app
 
-CONFIG += c++1z
+CONFIG += c++17
 
 isEmpty(TOP_BUILDDIR) {
     TOP_BUILDDIR=$$shadowed($$PWD)/..

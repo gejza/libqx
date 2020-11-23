@@ -157,6 +157,7 @@ void TestScript::test_complete()
 
 void TestScript::test_help()
 {
+	QSKIP("Test requires fixed qt script");
 	QString cmd = "test.aaa?";
 	qx::vm::ObjRef r = parse(cmd);
 	qInfo() << r->dumpAll();
