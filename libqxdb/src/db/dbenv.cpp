@@ -163,6 +163,8 @@ public:
 	QMap<int, Db> dbs;
 	QMap<int, Seq> _seq;
 	DB_TXN* _txn = nullptr;
+	int _num_puts = 0;
+	int _num_trx = 0;
 
 	DbEnv* q_ptr = nullptr;
 };
@@ -276,7 +278,7 @@ void DbEnvPrivate::errcall_fn(const DB_ENV *dbenv, const char *errpfx, const cha
 {
 	Q_UNUSED(dbenv);
 	const char* pfx = errpfx ? errpfx : "";
-	dbWarning() << "errcall" << pfx << ": " << msg;
+	dbWarning() << "errcall" << pfx << ": " << msg << static_cast<DbEnvPrivate*>(dbenv->app_private)->_num_puts << static_cast<DbEnvPrivate*>(dbenv->app_private)->_num_trx;
 }
 
 int DbEnvPrivate::yield_fn(u_long sec, u_long usecs)
@@ -373,6 +375,7 @@ void DbEnv::put(int db, const QByteArray &key, const QByteArray &val)
 	Q_CHECK_PTR(_db);
 	QElapsedTimer tt;
 	tt.start();
+	d->_num_puts++;
 	int ret = _db->put(_db, d->_txn, &k, &v, 0);
 	d->dbs[db].t_put+=tt.elapsed();
 	if (tt.hasExpired(5)) {
@@ -552,8 +555,10 @@ DbTrx DbEnv::begin(const char *name)
 	int ret = d->m_env->txn_begin(d->m_env, d->_txn, &txn, DB_READ_UNCOMMITTED);
 	CHECK_RET(ret);
 	if (name) {
-		//txn->set_name(txn, name);
+		txn->set_name(txn, name);
 	}
+	d->_num_puts = 0;
+	d->_num_trx++;
 	auto* t = new DbTrxPrivate(d, txn);
 	return DbTrx(t);
 }
