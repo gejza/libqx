@@ -8,6 +8,8 @@
 #include <QSharedPointer>
 #include <functional>
 
+#include <qx/exception.h>
+
 QT_BEGIN_NAMESPACE
 class QFileInfo;
 class QLatin1String;
@@ -19,6 +21,14 @@ namespace db {
 class DbTrxPrivate;
 class DbEnvPrivate;
 class DbCursorPrivate;
+
+class LIBQXDB_EXPORT DbException : public Exception
+{
+	using Super = Exception;
+public:
+	DbException(int n, const char *_file, int _line, const char *_function);
+	int err = 0;
+};
 
 class LIBQXDB_EXPORT DbTrx
 {
@@ -85,7 +95,7 @@ public:
 	void registerSequence(int index, int db, const char *key, int start);
 
 	QByteArray get(int db, const QByteArray& key, bool req, bool for_write = false);
-	void put(int db, const QByteArray& key, const QByteArray& val);
+	void put(int db, const QByteArray& key, const QByteArray& val, bool no_dup = false);
 	void rem(int db, const QByteArray& key, bool exists);
 	void truncate(int db);
 	void close();

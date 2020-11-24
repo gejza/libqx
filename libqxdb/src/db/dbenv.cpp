@@ -23,6 +23,11 @@ Q_LOGGING_CATEGORY(logDb,"qx.db", QtWarningMsg)
 namespace qx {
 namespace db {
 
+DbException::DbException(int errn, const char *file, int line, const char *function)
+	: Super(db_strerror(errn), file, line, function), err(errn)
+{
+
+}
 
 void showError(int errn, const char *file, int line, const char *function)
 {
@@ -34,7 +39,13 @@ void showError(int errn, const char *file, int line, const char *function)
 //	return QByteArray((const char*)d.data, d.size);
 //}
 
-#define CHECK_RET(n) if (n != 0) { showError(n, QT_MESSAGELOG_FILE, QT_MESSAGELOG_LINE, QT_MESSAGELOG_FUNC); }
+#define throwError(n) do { \
+	showError(n, QT_MESSAGELOG_FILE, QT_MESSAGELOG_LINE, QT_MESSAGELOG_FUNC);\
+	throw DbException(n, QT_MESSAGELOG_FILE, QT_MESSAGELOG_LINE, QT_MESSAGELOG_FUNC); \
+} while (0)
+
+#define CHECK_RET(n) if (n != 0) { throwError(n); }
+#define CHECK_RET2(n) if (n != 0) { showError(n, QT_MESSAGELOG_FILE, QT_MESSAGELOG_LINE, QT_MESSAGELOG_FUNC); }
 
 struct QBT : public DBT
 {
@@ -102,7 +113,7 @@ public:
 		if (cp) {
 			dbInfo() << "Closing cursor" << (qintptr)cp;
 			int ret = cp->close(cp);
-			CHECK_RET(ret);
+			CHECK_RET2(ret);
 		}
 	}
 	int get(u_int32_t f) {
@@ -329,7 +340,7 @@ void DbEnv::registerDb(int index, const char* name, DbType type, bool enable_dup
 		d->dbs[index].oflags |= DB_AUTO_COMMIT|DB_READ_UNCOMMITTED;
 	//}
 	if (enable_dup) {
-		d->dbs[index].flags = DB_DUP;
+		d->dbs[index].flags = DB_DUP|DB_DUPSORT;
 	}
 	if (type == DbType::Hash) {
 		d->dbs[index].btype = DB_HASH;
@@ -366,7 +377,7 @@ QByteArray DbEnv::get(int db, const QByteArray &key, bool req, bool for_write)
 	return dd;
 }
 
-void DbEnv::put(int db, const QByteArray &key, const QByteArray &val)
+void DbEnv::put(int db, const QByteArray &key, const QByteArray &val, bool no_dup)
 {
 	Q_D(DbEnv);
 	dbDebug() << "Put" << key << "to " << d->dbName(db) << "with" << val.size();
@@ -376,12 +387,14 @@ void DbEnv::put(int db, const QByteArray &key, const QByteArray &val)
 	QElapsedTimer tt;
 	tt.start();
 	d->_num_puts++;
-	int ret = _db->put(_db, d->_txn, &k, &v, 0);
+	int ret = _db->put(_db, d->_txn, &k, &v, no_dup ? DB_OVERWRITE_DUP:0);
 	d->dbs[db].t_put+=tt.elapsed();
 	if (tt.hasExpired(5)) {
 		dbWarning() << "Putting to database " << d->dbs[db].name << "too long" << tt.elapsed() << key;
 	}
-	CHECK_RET(ret);
+	if (ret != DB_KEYEXIST) {
+		CHECK_RET(ret);
+	}
 	d->dbs[db].n_put++;
 }
 
