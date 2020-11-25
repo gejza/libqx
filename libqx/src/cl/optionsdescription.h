@@ -44,6 +44,7 @@ public:
 	OptionCount& addCountOption(const QString& name, int* ref);
 	OptionCount& addCountOption(const QString& name, OptionCount::FncCount fnc);
 	OptionValue& addValueOption(const QString& name, QString* str);
+	OptionConfigValue& addValueOption(const QString& name, ConfigValue* val);
 
 	OptionsDescriptionInit addOptions() {return OptionsDescriptionInit(this);};
 

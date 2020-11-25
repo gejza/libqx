@@ -6,6 +6,13 @@
 namespace qx {
 namespace cl {
 
+void ConfigValue::updateFromEnv()
+{
+	if (envname && !qEnvironmentVariableIsEmpty(envname)) {
+		value = qEnvironmentVariable(envname);
+	}
+}
+
 Option::Option()
 {
 
@@ -70,6 +77,45 @@ void OptionValue::setValue(const QString &value)
 	*m_ref = value;
 }
 
+QString OptionValue::description() const
+{
+	Q_CHECK_PTR(m_ref);
+	if (m_ref->isEmpty()) {
+		return Super::description();
+	}
+	return Super::description() + " default: " + *m_ref;
+}
+
+OptionConfigValue::OptionConfigValue(ConfigValue *ref)
+ : m_ref(ref)
+{
+	if (ref->envname) {
+		setValueName(ref->envname);
+	}
+	else {
+		setValueName("value");
+	}
+}
+
+void OptionConfigValue::setValue(const QString &value)
+{
+	Q_CHECK_PTR(m_ref);
+	m_ref->value = value;
+}
+
+QString OptionConfigValue::description() const
+{
+	Q_CHECK_PTR(m_ref);
+	QString d = Super::description();
+	if (m_ref->envname) {
+		d += "env: ";
+		d += m_ref->envname;
+	}
+	if (!m_ref->value.isEmpty()) {
+		d += " default: " + m_ref->value;
+	}
+	return d.trimmed();
+}
 
 } // namespace cl
 } // namespace qx

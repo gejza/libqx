@@ -61,6 +61,14 @@ OptionValue &OptionsDescription::addValueOption(const QString &name, QString *st
 	return *o;
 }
 
+OptionConfigValue &OptionsDescription::addValueOption(const QString &name, ConfigValue *val)
+{
+	auto* o = new cl::OptionConfigValue(val);
+	o->setName(name);
+	addOption(o);
+	return *o;
+}
+
 Option *OptionsDescription::findOption(const QString &name)
 {
 	for (auto it=m_opts.begin();it != m_opts.end();++it) {

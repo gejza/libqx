@@ -112,7 +112,7 @@ void TestQxDb::test_trx()
 {
 	reopendb();
 	db->put(1, qx::pack((quint32)12), "bbbb");
-	auto trx = db->begin("test");
+	auto trx = db->beginWrite("test");
 	db->put(1, qx::pack((quint32)12), "aaaa");
 	db->printStat();
 	trx.abort();

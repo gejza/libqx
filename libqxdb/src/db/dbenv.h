@@ -105,12 +105,14 @@ public:
 	int allkeys(int db, KeyEnumFunc ef);
 	DbCursor cursor(int db);
 
-	DbTrx begin(const char* name = nullptr);
+	DbTrx beginRead(const char* name = nullptr) {return begin(false, name);}
+	DbTrx beginWrite(const char* name = nullptr) {return begin(true, name);}
 
 	int seq(int index);
 
 	Q_INVOKABLE void printStat(int db = 0);
 protected:
+	DbTrx begin(bool write, const char* name = nullptr);
 	mutable QScopedPointer<DbEnvPrivate> d_ptr;
 private:
 	Q_DISABLE_COPY(DbEnv)

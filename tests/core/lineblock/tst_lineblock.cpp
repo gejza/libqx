@@ -43,9 +43,9 @@ void tst_LineBlock::test_lineformater()
 	int tw = qx::io::PrintOut::global().terminalWidth(qx::io::PrintOut::Channel::StdOut);
 	qInfo() << "Term width" << tw;
 	QString n = bl.toString(qx::io::LineBlock::RenderFormat::Plain, tw, qx::io::LineBlock::RenderOptions());
-	qx::io::PrintOut::global().writeToStdOutLn(qx::io::PrintOut::Channel::StdOut, n);
+	qx::io::PrintOut::global().writeToOutLn(qx::io::PrintOut::Channel::StdOut, n);
 	n = bl.toString(qx::io::LineBlock::RenderFormat::AnsiEscape, tw, qx::io::LineBlock::RenderOptions());
-	qx::io::PrintOut::global().writeToStdOutLn(qx::io::PrintOut::Channel::StdOut, n);
+	qx::io::PrintOut::global().writeToOutLn(qx::io::PrintOut::Channel::StdOut, n);
 	//qInfo() << n;
 	//QCOMPARE(n.size(), 6);
 }

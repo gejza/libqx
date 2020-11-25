@@ -561,17 +561,22 @@ DbCursor DbEnv::cursor(int db)
 	return DbCursor(cp);
 }
 
-DbTrx DbEnv::begin(const char *name)
+DbTrx DbEnv::begin(bool write, const char *name)
 {
 	Q_D(DbEnv);
 	DB_TXN* txn;
-	int ret = d->m_env->txn_begin(d->m_env, d->_txn, &txn, DB_READ_UNCOMMITTED);
+	uint fl = DB_READ_UNCOMMITTED;
+	if (write) {
+		fl |= DB_TXN_BULK;
+	}
+	int ret = d->m_env->txn_begin(d->m_env, d->_txn, &txn, fl);
 	CHECK_RET(ret);
 	if (name) {
 		txn->set_name(txn, name);
 	}
 	d->_num_puts = 0;
 	d->_num_trx++;
+	dbDebug() << "Create trx" << (qintptr)txn << txn->id(txn) << name;
 	auto* t = new DbTrxPrivate(d, txn);
 	return DbTrx(t);
 }

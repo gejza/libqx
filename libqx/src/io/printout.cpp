@@ -2,9 +2,11 @@
 #include "printout.h"
 #include "printutils.h"
 #include "../utils.h"
+#include "../exception.h"
 
 #include <QByteArray>
 #include <QString>
+#include <QThread>
 #include <qhash.h>
 
 #include <unistd.h>
@@ -14,28 +16,142 @@
 namespace qx {
 namespace io {
 
-PrintOut::PrintOut(int fileno)
-	: _fileno_stdout(fileno)
+struct LogEntry
 {
-	__colored = ::isatty(fileno) != 0;
+	QtMsgType type;
+	qint64 ms = 0;
+	SourceInfo src;
+	const char *category = nullptr;
+	QString msg;
+};
+
+TermStreamOutput::~TermStreamOutput()
+{
+	if (prompted) {
+		hidePrompt();
+	}
+}
+
+void TermStreamOutput::write(const char *data, qint64 len)
+{
+	if (prompted) {
+		hidePrompt();
+	}
+	write_out(data, len);
+	if (is_promp) {
+		reprompt();
+	}
+}
+
+void TermStreamOutput::write(const LineBlock &lb)
+{
+	QByteArray str = lb.toString(LineBlock::RenderFormat::AnsiEscape, width(), LineBlock::RenderOptions()).toUtf8();
+	if (!str.endsWith('\n')) {
+		str.append('\n');
+	}
+	write(str.data(), str.size());
+}
+
+void TermStreamOutput::setPrompt(const LineBlock &lb, int cur)
+{
+	is_promp = true;
+	prompt = lb;
+	cursor = cur;
+	reprompt();
+	//QThread::msleep(400);
+}
+
+int TermStreamOutput::width()
+{
+	struct winsize size;
+	size.ws_col = 120;
+	::ioctl(fileno, TIOCGWINSZ, &size);
+	return size.ws_col;
+}
+
+void TermStreamOutput::clearPrompt()
+{
+	hidePrompt();
+	is_promp = false;
+}
+
+void TermStreamOutput::hidePrompt()
+{
+	if (!prompted) {
+		return;
+	}
+	write_out("\033[0m\r\033[K");
+	prompted = false;
+}
+
+void TermStreamOutput::finishPrompt()
+{
+	if (!prompted) {
+		return;
+	}
+	write_out("\033[0m\n");
+	prompted = false;
+	is_promp = false;
+}
+
+void TermStreamOutput::write_out(const char *data, qint64 len)
+{
+	if (fileno < 0) {
+		return;
+	}
+	if (len < 0) {
+		len = ::strlen(data);
+	}
+	::write(fileno, data, len);
+}
+
+void TermStreamOutput::show_prompt(const QString &str, int cursor)
+{
+	if (prompted) {
+		write_out("\r\033[K");
+	}
+	write_out(str.toUtf8());
+	if (cursor >= 0) {
+		write_out("\033[");
+		write_out(QString::number(cursor).toLatin1().data());
+		write_out("G");
+	}
+	prompted = true;
+}
+
+void TermStreamOutput::reprompt()
+{
+	if (!is_promp) {
+		return;
+	}
+	show_prompt(prompt.toString(LineBlock::RenderFormat::AnsiEscape, width(), LineBlock::RenderOptions()), cursor);
+}
+
+PrintOut::PrintOut()
+{
 	if (::isatty(STDOUT_FILENO) && ::isatty(STDERR_FILENO)) {
-		_fileno_stderr = STDOUT_FILENO;
+		_term.fileno = STDOUT_FILENO;
+		_term_stdout = true;
+		_term_log = true;
+	}
+	else if (::isatty(STDOUT_FILENO)) {
+		_term.fileno = STDOUT_FILENO;
+		_term_stdout = true;
+	}
+	else if (::isatty(STDERR_FILENO)) {
+		_term.fileno = STDERR_FILENO;
+		_term_log = true;
 	}
 }
 
 PrintOut::~PrintOut()
 {
-	if (__colored) {
-		//resetColor();
-	}
-	if (_prompted) {
-		hidePrompt();
-	}
+
 }
 
 PrintOut &PrintOut::global()
 {
-	static PrintOut po(STDOUT_FILENO);
+	static PrintOut po;
 	return po;
 }
 
@@ -43,11 +159,11 @@ bool PrintOut::hasColors(PrintOut::Channel ch) const
 {
 	switch (ch) {
 	case Channel::StdOut:
-		return ::isatty(STDOUT_FILENO);
+		return _term_stdout;
 	case Channel::StdLog:
-		return ::isatty(_fileno_stderr);
+		return _term_log;
 	case Channel::Interactive:
-		return ::isatty(STDOUT_FILENO);
+		return true;
 	default:
 		return false;
 	}
@@ -59,6 +175,14 @@ void PrintOut::write_stdout(const char *data, qint64 len)
 		len = ::strlen(data);
 	}
 	::write(STDOUT_FILENO, data, len);
+}
+
+void PrintOut::write_stderr(const char *data, qint64 len)
+{
+	if (len < 0) {
+		len = ::strlen(data);
+	}
+	::write(STDERR_FILENO, data, len);
 }
 
 //void PrintOut::writeToOut(char c)
@@ -80,94 +204,86 @@ void PrintOut::write_stdout(const char *data, qint64 len)
 //	write_stdout(data, len);
 //}
 
-void PrintOut::writeToStdOut(Channel ch, const QString &str)
+void PrintOut::writeToOut(Channel ch, const QString &str)
 {
 	QByteArray d = str.toUtf8();
-	writeToStdOut(ch, d.data(), d.size());
+	writeToOut(ch, d.data(), d.size());
 }
 
-void PrintOut::writeToStdOut(Channel ch, const char *data, qint64 len)
+void PrintOut::writeToOut(Channel ch, const char *data, qint64 len)
 {
-	if (_prompted) {
-		hidePrompt();
+	if (ch == Channel::StdLog) {
+		if (!_term_log) {
+			write_stderr(data, len);
+			return;
+		}
 	}
-	write_stdout(data, len);
+	if (ch == Channel::StdOut) {
+		if (!_term_stdout) {
+			write_stdout(data, len);
+			return;
+		}
+	}
+	_term.write(data, len);
 }
 
-void PrintOut::writeToStdOutLn(Channel ch, const QString &str)
+void PrintOut::writeToOutLn(Channel ch, const QString &str)
 {
-	writeToStdOut(ch, str+'\n');
+	writeToOut(ch, str+'\n');
 }
 
-void PrintOut::writeToStdOutLn(PrintOut::Channel ch, const LineBlock &lb)
+void PrintOut::writeToOutLn(PrintOut::Channel ch, const LineBlock &lb)
 {
-	writeToStdOutLn(ch, lb.toString(hasColors(ch) ? LineBlock::RenderFormat::AnsiEscape:LineBlock::RenderFormat::Plain, 200, LineBlock::RenderOptions()));
+	writeToOutLn(ch, lb.toString(hasColors(ch) ? LineBlock::RenderFormat::AnsiEscape:LineBlock::RenderFormat::Plain, 200, LineBlock::RenderOptions()));
 }
 
 void PrintOut::writeLog(QtMsgType type, const QMessageLogContext &context, const QString &msg)
 {
-	writeToStdOutLn(Channel::StdLog, necrolog(type, context, msg, ::isatty(_fileno_stderr)));
+	if (_term_log) {
+		LineBlockList lb = necrolog2(type, context, msg);
+		_term.write(lb);
+	}
+	else {
+		LineBlockList lb = necrolog2(type, context, msg);
+		writeToOutLn(Channel::StdLog, lb.toString(LineBlock::RenderFormat::Plain, -1, LineBlock::RenderOptions()));
+	}
+}
+
+void PrintOut::writeOutput(const QString &msg)
+{
+	writeToOut(Channel::StdOut, msg);
 }
 
 void PrintOut::setStatusLine(const LineBlock &lb)
 {
-	_statLine = lb;
-	if (!hasColors(Channel::StdOut)) {
-		return;
-	}
-	writePrompt2(lb.toString(LineBlock::RenderFormat::AnsiEscape, terminalWidth(Channel::StdOut), LineBlock::RenderOptions()), -1);
+	_term.setPrompt(lb);
 }
 
-void PrintOut::writePrompt2(const QString &str, int cursor)
+void PrintOut::writePrompt(const LineBlock &lb, int cursor)
 {
-	if (_prompted) {
-		write_stdout("\r\033[K");
-	}
-	_prom = str;
-	write_stdout(str.toUtf8());
-	if (cursor >= 0) {
-		write_stdout("\033[");
-		write_stdout(QString::number(cursor).toLatin1().data());
-		write_stdout("G");
-	}
-	_prompted = true;
+	_term.setPrompt(lb, cursor);
 }
-
-
 
 void PrintOut::writeProgress(const QString &label, qint64 val, qint64 max)
 {
-	if (!::isatty(_fileno_stdout)) {
+	if (!_term) {
 		return;
 	}
-	qint64 proc = 100 * val / max;
-//	uint h = 0;
-//	h = qHash(label, h);
-//	h = qHash(proc, h);
-//	if (h == __progressHash) {
-//	}
-
-
-	//if (__prompted) {
-	//	hidePrompt();
-	//}
 	qx::io::LineBlockList bl;
 	auto l = bl.addList();
 	l.setBackgroundColor(Qt::green).setMargin(2);
 	l.addString(label);
 	//l->addString(QString("[%1/%2]").arg(proc, 4))->_margin = 2;
 	l.addString(QString("[%1/%2]").arg(val).arg(max)).setMargin(2);
-
 	if (max > 0) {
 		bl.addProgress(val,max, 0).setMargin(1);
 	}
-
-	writePrompt2(bl.toString(LineBlock::RenderFormat::AnsiEscape, terminalWidth(Channel::StdOut), LineBlock::RenderOptions()) ,-1);
+	_term.setPrompt(bl);
 }
 
 void PrintOut::writeProgressSize(const QString &label, qint64 val, qint64 max, qint64 alred)
 {
-	qx::io::LineBlockList bl;
+	LineBlockList bl;
 	auto l = bl.addList();
 	l.setBackgroundColor(Qt::green).setMargin(2);
 	l.addString(label);
@@ -176,8 +292,7 @@ void PrintOut::writeProgressSize(const QString &label, qint64 val, qint64 max, q
 	if (max > 0) {
 		bl.addProgress(val,max, alred).setMargin(1);
 	}
-
-	writePrompt2(bl.toString(LineBlock::RenderFormat::AnsiEscape, terminalWidth(Channel::StdOut), LineBlock::RenderOptions()) ,-1);
+	_term.setPrompt(bl);
 }
 
 void PrintOut::setProgress(const LineBlockPtr<LineBlockData> &lb)
@@ -185,23 +300,14 @@ void PrintOut::setProgress(const LineBlockPtr<LineBlockData> &lb)
 	_progress = lb;
 }
 
-void PrintOut::hidePrompt()
+void PrintOut::clearPrompt()
 {
-	if (!_prompted) {
-		return;
-	}
-	write_stdout("\033[0m\r\033[K");
-	_prompted = false;
-	//__progressHash = 0;
+	_term.clearPrompt();
 }
 
 void PrintOut::finishPrompt()
 {
-	if (!_prompted) {
-		return;
-	}
-	write_stdout("\033[0m\n");
-	_prompted = false;
+	_term.finishPrompt();
 }
 
 int PrintOut::terminalWidth(Channel ch)
@@ -209,10 +315,7 @@ int PrintOut::terminalWidth(Channel ch)
 	if (!hasColors(ch)) {
 		return 1000;
 	}
-	struct winsize size;
-	size.ws_col = 80;
-	::ioctl(_fileno_stdout, TIOCGWINSZ, &size);
-	return size.ws_col;
+	return _term.width();
 }
 
 } // namespace io

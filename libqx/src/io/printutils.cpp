@@ -60,6 +60,48 @@ QString formatProgressBar2(qint64 val, qint64 max, int width)
 	return QString("(%1,%2)").arg(val).arg(max)+formatProgressBar(0, proc, width);
 }
 
+LineBlockList necrolog2(QtMsgType type, const QMessageLogContext &context, const QString &msg)
+{
+	QElapsedTimer nn;
+	nn.start();
+	qint64 ms = nn.msecsSinceReference();
+	LineBlockList lf;
+	lf.addString(QString::asprintf("%6d.%03d", uint(ms / 1000), uint(ms % 1000))).setForegroundColor(Qt::green);
+	if (context.file) {
+		//out << Qt::yellow << '[' << context.file << ':' << context.line << ']';
+		lf.addString(Qt::yellow, QString("[%1:%2]").arg(context.file).arg(context.line));
+	}
+	if (context.category && QLatin1String(context.category) != "default") {
+		//out << Qt::white << '(' << context.category << ')';
+		lf.addString(Qt::white) << '(' << context.category << ')';
+	}
+	QString msg2 = msg;
+	if (msg.indexOf("{bt}") >= 0) {
+		msg2.replace("{bt}", formatBacktraceForLogMessage(context.function));
+	}
+
+	switch (type) {
+	case QtDebugMsg:
+		lf.addString(Qt::gray, "|D|") << ' ' << msg2;
+		break;
+	case QtInfoMsg:
+		lf.addString(Qt::cyan, "|I|") << ' ' << msg2;
+		break;
+	case QtWarningMsg:
+		lf.addString(Qt::magenta, "|W|") << ' ' << msg2;
+		break;
+	case QtCriticalMsg:
+		//out << Qt::red << "|E|";
+		lf.addString(Qt::red, "|E|") << ' ' << msg2;
+		break;
+	case QtFatalMsg:
+		//out << Qt::red << "|F|";
+		lf.addString(Qt::red, "|F|") << ' ' << msg2;
+		break;
+	};
+	return lf;
+}
+
 QString necrolog(QtMsgType type, const QMessageLogContext &context, const QString &msg, bool color)
 {
 	//bool old = lock();
@@ -387,7 +429,6 @@ int totermcolor(Qt::GlobalColor c)
 	default: return -1;
 	};
 }
-
 
 
 } // namespace io

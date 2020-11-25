@@ -9,6 +9,14 @@
 namespace qx {
 namespace cl {
 
+struct LIBQX_EXPORT ConfigValue
+{
+	QString value;
+	const char* envname = nullptr;
+
+	void updateFromEnv();
+};
+
 class LIBQX_EXPORT Option
 {
 public:
@@ -20,7 +28,7 @@ public:
 	Option& setName(const QString& name);
 	Option& setShortName(QChar c) {_shortName = c;return *this;}
 
-	QString description() const {return _description;}
+	virtual QString description() const {return _description;}
 	Option& setDescription(const QString &description) {_description=description;return *this;}
 private:
 	QString _name;
@@ -74,13 +82,25 @@ private:
 
 class OptionValue : public Option
 {
+	using Super = Option;
 public:
 	OptionValue(QString* ref) : m_ref(ref) {}
 	void setValue(const QString& value) Q_DECL_OVERRIDE;
+	QString description() const Q_DECL_OVERRIDE;
 private:
 	QString* m_ref = nullptr;
 };
 
+class OptionConfigValue : public Option
+{
+	using Super = Option;
+public:
+	OptionConfigValue(ConfigValue* ref);
+	void setValue(const QString& value) Q_DECL_OVERRIDE;
+	QString description() const Q_DECL_OVERRIDE;
+private:
+	ConfigValue* m_ref = nullptr;
+};
 
 } // namespace cl
 } // namespace qx

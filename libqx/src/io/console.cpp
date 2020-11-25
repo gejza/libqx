@@ -109,7 +109,7 @@ void Console::exec(const QString &src)
 	if (m_trait) {
 		QString ret = m_trait->exec(src);
 		if (!ret.isEmpty()) {
-			PrintOut::global().writeToStdOutLn(PrintOut::Channel::StdOut, ret);
+			PrintOut::global().writeToOutLn(PrintOut::Channel::StdOut, ret);
 		}
 	}
 	/*
@@ -316,7 +316,7 @@ void Console::onTab()
 	}
 	if (m_tabPressed >= 2) {
 		hidePrompt();
-		PrintOut::global().writeToStdOutLn(PrintOut::Channel::Interactive, pp.join(' '));
+		PrintOut::global().writeToOutLn(PrintOut::Channel::Interactive, pp.join(' '));
 		showPrompt();
 		m_tabPressed = 0;
 	}
@@ -356,19 +356,12 @@ void Console::onEscSeq(char c, int n)
 
 void Console::showPrompt()
 {
-	//if (isPrompted()) {
-	//	return;
-	//}
-
-	//writeProgress("Task", m_cmd.cursor);
-	//return;
-
-	QString p;
-	p += "\033[32;1m";
-	p += m_prompt;
-	p += "\033[0m\033[1m";
-	p += m_cmd.text;
-	PrintOut::global().writePrompt2(p, m_prompt.size()+m_cmd.cursor+1);
+	LineBlockList lb;
+	lb.addString(Qt::white, m_prompt);
+	if (!m_cmd.text.isEmpty()) {
+		lb.addString(m_cmd.text);
+	}
+	PrintOut::global().writePrompt(lb, m_prompt.size()+m_cmd.cursor+1);
 }
 
 void Console::hidePrompt(bool finish)
@@ -377,32 +370,9 @@ void Console::hidePrompt(bool finish)
 		PrintOut::global().finishPrompt();
 	}
 	else {
-		PrintOut::global().hidePrompt();
+		PrintOut::global().clearPrompt();
 	}
 }
-
-bool Console::isPrompted() const
-{
-	return PrintOut::global().isPrompted();
-}
-
-//bool Console::hidePrompt(bool norem)
-//{
-//	if (!m_prompted) {
-//		return false;
-//	}
-//	out() << "\033[0m";
-//	if (norem) {
-//		out() << '\n';
-//	}
-//	else {
-//		out() << "\r";
-//		out().esc('K');
-//	}
-//	out().flush();
-//	m_prompted = false;
-//	return true;
-//}
 
 void Console::addChar(char c)
 {
@@ -412,21 +382,8 @@ void Console::addChar(char c)
 		}
 		return;
 	}
-	if (isPrompted()) {
-		hidePrompt();
-		m_cmd.input(QChar(c));
-		showPrompt();
-	}
-	else {
-		m_cmd.input(QChar(c));
-	}
-
-	/*if (isPrompted()) {
-		QString cc;
-		cc.append(QChar(c));
-		writePrompt(cc);
-	}*/
-
+	m_cmd.input(QChar(c));
+	showPrompt();
 }
 
 void Console::runCmd()

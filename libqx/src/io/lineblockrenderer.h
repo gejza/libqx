@@ -16,6 +16,8 @@ public:
 	void addMargin(int n);
 
 	const QString str() const {return out;}
+
+	bool _colored = true;
 private:
 	QString out;
 	int _margin = 0;

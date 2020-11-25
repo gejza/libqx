@@ -57,7 +57,7 @@ protected:
 
 	void showPrompt();
 	void hidePrompt(bool finish = false);
-	bool isPrompted() const;
+	//bool isPrompted() const;
 	void addChar(char c);
 	void runCmd();
 	void moveHistory(int d);

@@ -55,6 +55,7 @@ LineBlock::LineBlock(LineBlockData *d)
 QString LineBlock::toString(RenderFormat fmt, int max_width, RenderOptions ro) const
 {
 	LineBlockRenderer rn;
+	rn._colored = fmt == RenderFormat::AnsiEscape;
 	_d->render(rn);
 	return rn.str();
 }

@@ -10,7 +10,9 @@ LineBlockRenderer::LineBlockRenderer()
 
 void LineBlockRenderer::addEsc(const QString &esc)
 {
-	out.append(esc);
+	if (_colored) {
+		out.append(esc);
+	}
 }
 
 void LineBlockRenderer::addStr(const QString &str)

@@ -5,6 +5,7 @@
 #include <qx/log.h>
 #include <qx/utils.h>
 
+#include <qx/cache.h>
 #include <qx/dobject.h>
 
 #include <qx/cl/parser.h>
@@ -14,6 +15,7 @@
 #include <qx/di/mixin.h>
 #include <qx/di/traits.h>
 
+#include <mcheck.h>
 
 
 class TestQx : public QObject
@@ -40,6 +42,7 @@ private slots:
 
 	void test_di_mixin();
 
+	void bench_cache();
 };
 
 TestQx::TestQx()
@@ -183,6 +186,29 @@ void TestQx::test_di_mixin()
 	while (it.next()) {
 		qInfo() << it.key() << it.value();
 	}
+}
+
+class CacheObject
+{
+public:
+	int a;
+};
+
+void TestQx::bench_cache()
+{
+
+	qx::Cache<int, CacheObject> cache;
+	cache.setMaxCost(20000);
+	for (int i=0;i < 80000;i++) {
+		cache.insert(i, new CacheObject);
+	}
+	QBENCHMARK {
+		cache.forAll([](CacheObject* co){
+			co->a = co->a;
+		});
+	}
+	cache.clear();
+	muntrace();
 }
 
 QTEST_GUILESS_MAIN(TestQx)
