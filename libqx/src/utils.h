@@ -9,6 +9,7 @@
 #include <QJsonArray>
 #include <QQueue>
 #include <QtGlobal>
+#include <QtEndian>
 #include <functional>
 
 struct QMetaObject;
@@ -39,6 +40,11 @@ class LIBQX_EXPORT Utils
 {
 	Q_DECLARE_TR_FUNCTIONS(Utils)
 public:
+	enum class TimeUnit {
+		Seconds,
+		MiliSeconds,
+		NanoSeconds,
+	};
 	static QString objectName(QObject* obj);
 
 	static QString classNameString(const char* clsname);
@@ -49,8 +55,12 @@ public:
 	static QString pathFileName(const QString& p);
 
 	static QString fileSizeToString(qint64 size);
+	static QString nsecsToString(qint64 t);
 	static QString msecsToString(qint64 t);
 	static QString secsToString(qint64 t);
+	static QString timeToString(qint64 t, TimeUnit unit);
+	static QString avgToString(int n, qint64 t, TimeUnit tu);
+	static QString percentToString(qint64 v, qint64 tot);
 
 	static QString printable(const QByteArray& data);
 
@@ -82,17 +92,45 @@ inline QByteArray pack(const T& v) {
 }
 
 template<typename T>
+inline QByteArray pack_be(const T& v) {
+	QByteArray ret;
+	ret.resize(sizeof(T));
+	qToBigEndian(v, ret.data());
+	return ret;
+}
+
+template<typename T>
 inline T unpack(const QByteArray& v) {
 	Q_ASSERT(v.size() == sizeof(T));
 	return *reinterpret_cast<const T*>(v.constData());
 }
+
+template<typename T>
+inline T unpack_be(const QByteArray& v) {
+	Q_ASSERT(v.size() == sizeof(T));
+	return qFromBigEndian(*reinterpret_cast<const T*>(v.constData()));
+}
+
+class LIBQX_EXPORT AvgCounter
+{
+public:
+	void add(qint64 n) {
+		_cnt++;
+		_tot += n;
+	}
+	qint64 count() const {return _cnt;}
+	qint64 avg() const {return _cnt ? (_tot/_cnt):0;}
+protected:
+	qint64 _cnt = 0;
+	qint64 _tot = 0;
+};
 
 /**
  * @brief The TimerWatch class
  *
  * Util for measure time intrvals
  */
-class TimerWatch : public QElapsedTimer
+class LIBQX_EXPORT TimerWatch : public QElapsedTimer
 {
 public:
 	qint64 makeStep() {
@@ -272,5 +310,7 @@ public:
 #ifndef qsl
 #define qsl(x) QSL(x)
 #endif
+
+#define QX_UNREACHABLE() qt_assert("unreachable", __FILE__, __LINE__)
 
 #endif // QX_UTILS_H

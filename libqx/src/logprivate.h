@@ -50,6 +50,7 @@ public:
 	LogCat cat;
 	QVector<LogOutput*> outs;
 	bool enable_stdout = true;
+	int verbose = 0;
 	QLoggingCategory::CategoryFilter _old_filter = nullptr;
 };
 

@@ -175,7 +175,7 @@ void LogPrivate::filter(QLoggingCategory *category)
 //		set_level(category, MsgType::Info);
 //		return;
 //	}
-	MsgType lvl = cat.toLevel(cn);
+	MsgType lvl = verbose ? MsgType::Info : cat.toLevel(cn);
 	if (lvl != MsgType::Parent) {
 		set_level(category, lvl);
 	} else if (_old_filter) {

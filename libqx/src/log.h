@@ -39,6 +39,7 @@ public:
 	static QStringList catNames();
 
 	static void setLevel(const QString& cat, QtMsgType lvl);
+	static void setVerboseLevel(int lvl);
 
 	void setFilter(QtMsgType type);
 

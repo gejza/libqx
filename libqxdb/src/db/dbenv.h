@@ -16,6 +16,7 @@ class QLatin1String;
 QT_END_NAMESPACE
 
 namespace qx {
+class Stats;
 namespace db {
 
 class DbTrxPrivate;
@@ -93,6 +94,8 @@ public:
 
 	void registerDb(int index, const char *name, DbType type, bool enable_dup = false);
 	void registerSequence(int index, int db, const char *key, int start);
+
+	void setStats(Stats* stats);
 
 	QByteArray get(int db, const QByteArray& key, bool req, bool for_write = false);
 	void put(int db, const QByteArray& key, const QByteArray& val, bool no_dup = false);

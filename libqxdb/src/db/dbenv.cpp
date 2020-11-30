@@ -1,20 +1,15 @@
 ﻿#include "dbenv.h"
+#include "dbenvprivate.h"
+#include "dbt.h"
 
 #include <qx/log.h>
+#include <qx/stats.h>
+#include <qx/io/printout.h>
 
 #include <QFileInfo>
 #include <QElapsedTimer>
-#include <db.h>
-#include <cstring>
-
-#include <qx/io/printout.h>
 
 Q_LOGGING_CATEGORY(logDb,"qx.db", QtWarningMsg)
-
-#define dbDebug() qCDebug(logDb)
-#define dbInfo() qCInfo(logDb)
-#define dbWarning() qCWarning(logDb)
-#define dbCritical() qCCritical(logDb)
 
 #  define dbWarning2(file, line, func) \
 	for (bool qt_category_enabled = logDb().isWarningEnabled(); qt_category_enabled; qt_category_enabled = false) \
@@ -39,52 +34,7 @@ void showError(int errn, const char *file, int line, const char *function)
 //	return QByteArray((const char*)d.data, d.size);
 //}
 
-#define throwError(n) do { \
-	showError(n, QT_MESSAGELOG_FILE, QT_MESSAGELOG_LINE, QT_MESSAGELOG_FUNC);\
-	throw DbException(n, QT_MESSAGELOG_FILE, QT_MESSAGELOG_LINE, QT_MESSAGELOG_FUNC); \
-} while (0)
 
-#define CHECK_RET(n) if (n != 0) { throwError(n); }
-#define CHECK_RET2(n) if (n != 0) { showError(n, QT_MESSAGELOG_FILE, QT_MESSAGELOG_LINE, QT_MESSAGELOG_FUNC); }
-
-struct QBT : public DBT
-{
-	QBT(const QByteArray &key) {
-		memset(this, 0, sizeof(DBT));
-		data = (void*)key.constData();
-		size = key.size();
-	}
-};
-
-template<int SIZE>
-struct BBT : public DBT
-{
-	BBT() {
-		memset(this, 0, sizeof(DBT));
-		data = buff;
-		ulen = sizeof(buff);
-		flags = DB_DBT_USERMEM;
-	}
-	void append(const QByteArray &b) {
-		Q_ASSERT(b.size() <= SIZE);
-		memcpy(data, b.constData(), b.size());
-		size = b.size();
-	}
-	bool startsWith(const QByteArray &b) const {
-		return b.isEmpty() ||
-			((uint)b.size() <= size && std::memcmp(data, b.constData(), b.size()) == 0);
-	}
-	QByteArray toByteArray() const {
-		Q_ASSERT(size <= ulen);
-		return QByteArray::fromStdString(std::string(static_cast<const char*>(data), size));
-	}
-
-	operator QByteArray() const {
-		return toByteArray();
-	}
-private:
-	char buff[SIZE];
-};
 
 class DbTrxPrivate
 {
@@ -121,182 +71,11 @@ public:
 		return cp->get(cp, &key, &data, f);
 	}
 	BBT<1024> key;
-	BBT<2048> data;
+	BBT<1024*2048> data;
 	DBC* cp = nullptr;
 	int dbnum = -1;
 };
 
-class DbEnvPrivate
-{
-	Q_DECLARE_PUBLIC(DbEnv);
-public:
-	struct Db {
-		QLatin1String name;
-		DB* db = nullptr;
-		uint flags = 0;
-		DBTYPE btype = DB_BTREE;
-		u_int32_t oflags = DB_CREATE;
-
-		int n_put = 0;
-		qint64 t_put = 0;
-		int n_get = 0;
-		int n_rem = 0;
-		int n_miss = 0;
-
-		void printStat();
-	};
-
-	struct Seq {
-		DB_SEQUENCE* seq = nullptr;
-		QLatin1String key;
-		int dbindex = 0;
-		db_seq_t start = 0;
-	};
-
-	void init();
-	DB* db(int idx);
-	QLatin1String dbName(int idx) const;
-	DB_SEQUENCE* seq(int idx);
-
-	DB_TXN* pushTxn(DB_TXN* txn);
-	void popTxn(DB_TXN* txn);
-
-	static void msgcall_fn(const DB_ENV *dbenv, const char *msg);
-	static void feedback_fn(DB_ENV *dbenv, int opcode, int percent);
-	static void errcall_fn(const DB_ENV *dbenv, const char *errpfx, const char *msg);
-	static int yield_fn(u_long sec, u_long usecs);
-
-	DB_ENV* m_env = nullptr;
-	//DB* m_fs = nullptr;
-	//DB* m_paths = nullptr;
-	//int m_numops = 0;
-	bool enable_trx = false;
-	QMap<int, Db> dbs;
-	QMap<int, Seq> _seq;
-	DB_TXN* _txn = nullptr;
-	int _num_puts = 0;
-	int _num_trx = 0;
-
-	DbEnv* q_ptr = nullptr;
-};
-
-void DbEnvPrivate::init()
-{
-	dbInfo() << "Open databases" << DB_VERSION_FULL_STRING;
-	int ret = db_env_set_func_yield(yield_fn);
-	CHECK_RET(ret);
-	ret = db_env_create(&m_env, 0);
-	CHECK_RET(ret);
-	m_env->app_private = this;
-	m_env->set_errcall(m_env, errcall_fn);
-	m_env->set_msgcall(m_env, msgcall_fn);
-	ret = m_env->set_feedback(m_env, feedback_fn);
-	CHECK_RET(ret);
-	ret = m_env->log_set_config(m_env, DB_LOG_AUTO_REMOVE, 1);
-	CHECK_RET(ret);
-}
-
-DB *DbEnvPrivate::db(int idx)
-{
-	//Q_Q(DbEnv);
-	if (!dbs.contains(idx)) {
-		dbCritical() << "Db with id" << idx << "is not registered";
-		return nullptr;
-	}
-	if (!dbs[idx].db) {
-		dbInfo() << "Open database" << dbs[idx].name;
-		int ret = db_create(&dbs[idx].db, m_env, 0);
-		CHECK_RET(ret);
-		if (dbs[idx].flags) {
-			ret = dbs[idx].db->set_flags(dbs[idx].db, dbs[idx].flags);
-			CHECK_RET(ret);
-		}
-		ret = dbs[idx].db->open(dbs[idx].db, NULL, dbs[idx].name.data(), nullptr, dbs[idx].btype, dbs[idx].oflags, 0);
-		CHECK_RET(ret);
-		//u_int32_t gb;
-		//u_int32_t bsp;
-		//int nc;
-		//ret = dbs[idx].db->get_cachesize(dbs[idx].db, &gb, &bsp, &nc);
-		//CHECK_RET(ret);
-		//dbInfo() << "Cache gigabytes of memory" << gb << "additional bytes" << bsp << "number of caches" << nc;
-	}
-	return dbs[idx].db;
-}
-
-QLatin1String DbEnvPrivate::dbName(int idx) const
-{
-	if (!dbs.contains(idx)) {
-		dbCritical() << "Db with id" << idx << "is not registered";
-		return QLatin1String("<invalid>");
-	}
-	return dbs[idx].name;
-}
-
-DB_SEQUENCE *DbEnvPrivate::seq(int idx)
-{
-	if (!_seq.contains(idx)) {
-		dbCritical() << "Seq with id" << idx << "is not registered";
-		return nullptr;
-	}
-	if (!_seq[idx].seq) {
-		dbInfo() << "Open seqence" << dbs[idx].name;
-		DB* d = db(_seq[idx].dbindex);
-		if (!d) {
-			return nullptr;
-		}
-		int ret = db_sequence_create(&_seq[idx].seq, d, 0);
-		CHECK_RET(ret);
-		if (_seq[idx].start) {
-			ret = _seq[idx].seq->initial_value(_seq[idx].seq, _seq[idx].start);
-			CHECK_RET(ret);
-		}
-		QBT k(QByteArray::fromRawData(_seq[idx].key.data(), _seq[idx].key.size()));
-		ret = _seq[idx].seq->open(_seq[idx].seq, NULL, &k, DB_CREATE);
-		CHECK_RET(ret);
-	}
-	return _seq[idx].seq;
-}
-
-DB_TXN *DbEnvPrivate::pushTxn(DB_TXN *txn)
-{
-	std::swap(_txn, txn);
-	return txn;
-}
-
-void DbEnvPrivate::popTxn(DB_TXN *txn)
-{
-	_txn =txn;
-}
-
-void DbEnvPrivate::msgcall_fn(const DB_ENV *dbenv, const char *msg)
-{
-	Q_UNUSED(dbenv);
-	dbInfo() << "msgcall:" << msg;
-}
-
-void DbEnvPrivate::feedback_fn(DB_ENV *dbenv, int opcode, int percent)
-{
-	Q_UNUSED(dbenv);
-	// opcode
-	// DB_UPGRADE
-	// DB_VERIFY
-	if (percent % 40 == 0)
-	io::PrintOut::global().writeProgress(opcode == DB_RECOVER ? "recover" : QString::number(opcode), percent, 100);
-	//dbWarning() << "feedback:" << opcode << percent;
-}
-
-void DbEnvPrivate::errcall_fn(const DB_ENV *dbenv, const char *errpfx, const char *msg)
-{
-	Q_UNUSED(dbenv);
-	const char* pfx = errpfx ? errpfx : "";
-	dbWarning() << "errcall" << pfx << ": " << msg << static_cast<DbEnvPrivate*>(dbenv->app_private)->_num_puts << static_cast<DbEnvPrivate*>(dbenv->app_private)->_num_trx;
-}
-
-int DbEnvPrivate::yield_fn(u_long sec, u_long usecs)
-{
-	dbWarning() << "yield" << sec << usecs;
-	return 0;
-}
 
 DbEnv::DbEnv(bool enable_trx, QObject *parent)
 	: Super(parent), d_ptr(new DbEnvPrivate)
@@ -308,9 +87,6 @@ DbEnv::DbEnv(bool enable_trx, QObject *parent)
 
 DbEnv::~DbEnv()
 {
-	for (auto it=d_ptr->dbs.begin();it != d_ptr->dbs.end();++it) {
-		it->printStat();
-	}
 	dbInfo() << "Destroy db";
 	close();
 }
@@ -328,6 +104,7 @@ bool DbEnv::open(const QString &path)
 		CHECK_RET(ret);
 	}
 	int ret = d->m_env->open(d->m_env, path.toLatin1().constData(), fl, 0);
+	io::PrintOut::global().clearPrompt(); //TODO
 	CHECK_RET(ret)
 	return ret == 0;
 }
@@ -355,24 +132,28 @@ void DbEnv::registerSequence(int index, int db, const char *key, int start)
 	d->_seq[index].start = start;
 }
 
+void DbEnv::setStats(Stats *stats)
+{
+	Q_D(DbEnv);
+	d->stats = stats;
+}
+
 QByteArray DbEnv::get(int db, const QByteArray &key, bool req, bool for_write)
 {
 	dbDebug() << "Get from db" << db << key;
 	Q_D(DbEnv);
 	QBT kk(key);
-	BBT<1024*1024> dd;
+	BBT<2*1024*1024> dd; // TODO
 	DB* _db = d->db(db);
 	Q_CHECK_PTR(_db);
 	int r2 = _db->get(_db, d->_txn, &kk, &dd, for_write ? DB_RMW : DB_READ_UNCOMMITTED);
-	if (r2 == DB_NOTFOUND) {
-		d->dbs[db].n_miss++;
-	}
-	else {
-		d->dbs[db].n_get++;
-	}
+	if (d->stats) d->stats->event(r2 == DB_NOTFOUND ? Stats::S_DbMiss : Stats::S_DbGet, db);
 	if (!req && r2 == DB_NOTFOUND) {
 		return QByteArray();
 	}
+//	if (r2 == DB_BUFFER_SMALL) {
+//		dbWarning() << "Read small buffer from" << db << key << dd.size;
+//	}
 	CHECK_RET(r2);
 	return dd;
 }
@@ -386,16 +167,14 @@ void DbEnv::put(int db, const QByteArray &key, const QByteArray &val, bool no_du
 	Q_CHECK_PTR(_db);
 	QElapsedTimer tt;
 	tt.start();
-	d->_num_puts++;
 	int ret = _db->put(_db, d->_txn, &k, &v, no_dup ? DB_OVERWRITE_DUP:0);
-	d->dbs[db].t_put+=tt.elapsed();
+	if (d->stats) d->stats->event(Stats::S_DbPut, db, tt.nsecsElapsed());
 	if (tt.hasExpired(5)) {
 		dbWarning() << "Putting to database " << d->dbs[db].name << "too long" << tt.elapsed() << key;
 	}
 	if (ret != DB_KEYEXIST) {
 		CHECK_RET(ret);
 	}
-	d->dbs[db].n_put++;
 }
 
 void DbEnv::rem(int db, const QByteArray &key, bool exists)
@@ -406,12 +185,7 @@ void DbEnv::rem(int db, const QByteArray &key, bool exists)
 	DB* _db = d->db(db);
 	Q_CHECK_PTR(_db);
 	int ret = _db->del(_db, d->_txn, &k, 0);
-	if (ret == DB_NOTFOUND) {
-		d->dbs[db].n_miss++;
-	}
-	else {
-		d->dbs[db].n_rem++;
-	}
+	if (d->stats) d->stats->event(ret == DB_NOTFOUND ? Stats::S_DbMiss:Stats::S_DbRem, db);
 	if (ret == DB_NOTFOUND && !exists) {
 		return;
 	}
@@ -468,6 +242,16 @@ void DbEnv::flush()
 	}
 }
 
+template<typename T>
+int get_from_cursor(DBC* cursorp, DBT* key, T* data, u_int32_t flags) {
+	int ret = cursorp->get(cursorp, key, data, flags);
+	if (ret == DB_BUFFER_SMALL) {
+		data->resize(data->size);
+		ret = cursorp->get(cursorp, key, data, flags);
+	}
+	return ret;
+}
+
 void DbEnv::enumerate(int db, DbEnv::KeyDataEnumFunc ef)
 {
 	Q_D(DbEnv);
@@ -479,7 +263,7 @@ void DbEnv::enumerate(int db, DbEnv::KeyDataEnumFunc ef)
 	BBT<1024> key;
 	BBT<2048> data;
 	// Iterate over the database, retrieving each record in turn.
-	while ((ret = cursorp->get(cursorp, &key, &data, DB_NEXT)) == 0) {
+	while ((ret = get_from_cursor(cursorp, &key, &data, DB_NEXT)) == 0) {
 		// Do interesting things with the Dbts here.
 		ef(key, data);
 	}
@@ -574,8 +358,7 @@ DbTrx DbEnv::begin(bool write, const char *name)
 	if (name) {
 		txn->set_name(txn, name);
 	}
-	d->_num_puts = 0;
-	d->_num_trx++;
+	if (d->stats) d->stats->event(Stats::S_DbBeginTrx);
 	dbDebug() << "Create trx" << (qintptr)txn << txn->id(txn) << name;
 	auto* t = new DbTrxPrivate(d, txn);
 	return DbTrx(t);
@@ -682,6 +465,7 @@ void DbTrxPrivate::commit() {
 	dbDebug() << "Commit transaction" << (qintptr)txn << txn->id(txn);
 	Q_ASSERT_X(txn != nullptr, "transaction", "already processed");
 	int ret = txn->commit(txn, 0);
+	if (_env->stats) _env->stats->event(Stats::S_DbCommitTrx);
 	CHECK_RET(ret);
 	txn = nullptr;
 	_env->popTxn(prev);
@@ -691,17 +475,10 @@ void DbTrxPrivate::abort() {
 	dbDebug() << "Abort transaction" << (qintptr)txn << txn->id(txn);
 	Q_ASSERT_X(txn != nullptr, "transaction", "already processed");
 	int ret = txn->abort(txn);
+	if (_env->stats) _env->stats->event(Stats::S_DbAbortTrx);
 	CHECK_RET(ret);
 	txn = nullptr;
 	_env->popTxn(prev);
-}
-
-void DbEnvPrivate::Db::printStat()
-{
-	//if (n_get || n_miss || n_put) {
-	int rate = n_put ? t_put / n_put : -1;
-	dbWarning() << "Db:" << this->name << "get:" << n_get << " put:" << n_put << " miss:" << n_miss << "put/ms" << rate;
-	//}
 }
 
 } // namespace db

@@ -82,10 +82,27 @@ QString Utils::fileSizeToString(qint64 size)
 #endif
 }
 
-QString Utils::msecsToString(qint64 t)
+QString Utils::nsecsToString(qint64 t)
 {
-	if (t < 60000) {
-		return tr("%1s").arg(t / 1000);
+	if (t < 1000) {
+		return tr("%1ns").arg(t);
+	}
+	if (t < 10000) {
+		return tr("%1us").arg(t / 1000.f);
+	}
+	t = t / 1000;
+	if (t < 1000) {
+		return tr("%1us").arg(t);
+	}
+	if (t < 10000) {
+		return tr("%1ms").arg(t / 1000.f);
+	}
+	t = t / 1000;
+	if (t < 1000) {
+		return tr("%1ms").arg(t);
+	}
+	if (t < 10000) {
+		return tr("%1s").arg(t / 1000.f);
 	}
 	QString ret;
 	if (t > (24*60*60*1000)) {
@@ -94,22 +111,49 @@ QString Utils::msecsToString(qint64 t)
 	}
 	ret += QTime::fromMSecsSinceStartOfDay(t).toString();
 	return ret;
-	/*
-	t = t / 1000;
-	if (t < 60) {
-	}
-	t = t / 60;
-	if (t < 60) {
-		return QString("%1m").arg(t);
-	}
-	t = t / 60;
-	return QString("%1h").arg(t);
-	*/
+}
+
+QString Utils::msecsToString(qint64 t)
+{
+	return nsecsToString(t * 1000000);
 }
 
 QString Utils::secsToString(qint64 t)
 {
 	return msecsToString(t * 1000);
+}
+
+QString Utils::timeToString(qint64 t, Utils::TimeUnit unit)
+{
+	switch (unit) {
+	case TimeUnit::NanoSeconds:
+		return nsecsToString(t);
+	case TimeUnit::MiliSeconds:
+		return msecsToString(t);
+	case TimeUnit::Seconds:
+		return secsToString(t);
+	}
+	QX_UNREACHABLE();
+}
+
+QString Utils::avgToString(int n, qint64 t, Utils::TimeUnit tu)
+{
+	if (!n) {
+		return qsl("nan");
+	}
+	return timeToString(t / n, tu);
+}
+
+QString Utils::percentToString(qint64 v, qint64 tot)
+{
+	if (!tot) {
+		return qsl("nan");
+	}
+	qint64 p = v * 100 / tot;
+	if (p < 10) {
+		return QString("%1%").arg(v * 100. / tot);
+	}
+	return QString("%1%").arg(p);
 }
 
 QString Utils::printable(const QByteArray &data)

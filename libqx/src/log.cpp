@@ -96,40 +96,7 @@ void Log::unregisterOutput(LogOutput *out)
 
 void Log::addOptions(cl::OptionsDescription &desc)
 {
-	//QCommandLineOption verbose_option("b", QCoreApplication::translate("log", "Show verbose"));
-	//parser.addOption(verbose_option);
-	desc.addCountOption("v,verbose", [](int){
-		qx::Log::setLevel("qx.db", QtWarningMsg);
-	}).setDescription(QCoreApplication::translate("log", "Verbose level"));
-}
-
-void myMessageOutput(QtMsgType type, const QMessageLogContext &context, const QString &msg)
-{
-
-
-	QByteArray localMsg = msg.toLocal8Bit();
-	const char *file = context.file ? context.file : "";
-	const char *function = context.function ? context.function : "";
-	//const char *cat = context.category ? context.category : "<def>";
-	switch (type) {
-	case QtDebugMsg:
-		fprintf(stderr, "Debug: %s (%s:%u, %s)\n", localMsg.constData(), file, context.line, function);
-		break;
-	case QtInfoMsg:
-		fprintf(stderr, "Info: %s (%s:%u, %s)\n", localMsg.constData(), file, context.line, function);
-		break;
-	case QtWarningMsg:
-		fprintf(stderr, "Warning: %s (%s:%u, %s)\n", localMsg.constData(), file, context.line, function);
-		break;
-	case QtCriticalMsg:
-		fprintf(stderr, "Critical: %s (%s:%u, %s)\n", localMsg.constData(), file, context.line, function);
-		break;
-	case QtFatalMsg:
-		fprintf(stderr, "Fatal: %s (%s:%u, %s)\n", localMsg.constData(), file, context.line, function);
-		break;
-	}
-
-
+	desc.addCountOption("v,verbose", &Log::setVerboseLevel).setDescription(QCoreApplication::translate("log", "Verbose level"));
 }
 
 const char* Log::typeToString(QtMsgType type)
@@ -173,6 +140,12 @@ void Log::setLevel(const QString &cat, QtMsgType lvl)
 	__log->cat.setLevel(cat.split('.'), l);
 	__log->install(category_filter);
 	//QLoggingCategory::installFilter(category_filter);
+}
+
+void Log::setVerboseLevel(int lvl)
+{
+	__log->verbose = lvl;
+	__log->install(category_filter);
 }
 
 void Log::setFilter(QtMsgType type)

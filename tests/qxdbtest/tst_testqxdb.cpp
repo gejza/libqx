@@ -19,6 +19,7 @@ private slots:
 	void bench_small();
 	void test_model();
 	void test_trx();
+	void test_bulk();
 private:
 	void reopendb();
 
@@ -119,6 +120,12 @@ void TestQxDb::test_trx()
 	reopendb();
 	QByteArray d2 = db->get(1, qx::pack((quint32)12), true);
 	QCOMPARE(d2, QByteArray("bbbb"));
+}
+
+void TestQxDb::test_bulk()
+{
+	reopendb();
+
 }
 
 QTEST_APPLESS_MAIN(TestQxDb)
