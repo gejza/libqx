@@ -12,6 +12,12 @@ isEmpty(QX_SRCDIR) {
     QX_SRCDIR=$$PWD/..
 }
 
+coverage {
+    QMAKE_CXXFLAGS += -fprofile-arcs -ftest-coverage
+	QMAKE_LDFLAGS += -fprofile-arcs -ftest-coverage
+	LIBS += -lgcov
+}
+
 #QMAKE_CXXFLAGS += --coverage
 #QMAKE_LFLAGS += --coverage
 QMAKE_RPATHDIR += ../lib
