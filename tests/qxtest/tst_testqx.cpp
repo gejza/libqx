@@ -32,6 +32,7 @@ private slots:
 
 	void test_utils_parsecsvline();
 	void test_utils_rate();
+	void test_utils_format();
 
 	void test_cl_parser();
 	void test_cl_parser2();
@@ -89,6 +90,16 @@ void TestQx::test_utils_rate()
 		rc.addDiff(20);
 	}
 	QCOMPARE(rc.rate().timePerNum(), 20);
+}
+
+void TestQx::test_utils_format()
+{
+	qInfo() << qx::Utils::fileSizeToString(1024);
+	QString t1 = qx::Utils::nsecsToString(1345000000);
+	QString t2 = qx::Utils::msecsToString(1345);
+	QCOMPARE(t1, t2);
+	qInfo() << qx::Utils::avgToString(100, 100, qx::Utils::TimeUnit::MiliSeconds);
+	qInfo() << qx::Utils::percentToString(200, 1000);
 }
 
 void TestQx::test_cl_parser()
