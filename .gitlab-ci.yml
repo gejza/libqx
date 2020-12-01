@@ -25,7 +25,7 @@ build-tests:
   stage:
     build
   script:
-    - qmake CONFIG+=coverage CONFIG+=debug -r .
+    - /opt/qt/5.15.1/gcc_64/bin/qmake CONFIG+=coverage CONFIG+=debug -r .
     - make -j2
     - make check
     - lcov -d . -c -o coverage.info
