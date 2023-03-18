@@ -11,17 +11,52 @@
 #include <QTextStream>
 #include <QDebug>
 
+#ifndef Q_OS_WIN
+#define ENABLE_TERM
+#endif
+
 #include <unistd.h> //Provides STDIN_FILENO
-#include <termios.h>
 #include <iostream>
 #include <QCoreApplication>
 #include <QFile>
 #include <QElapsedTimer>
 
+#ifdef ENABLE_TERM
+#include <termios.h>
+#endif
 
 namespace qx {
 namespace io {
 
+#ifdef ENABLE_TERM
+static struct termios saved_attributes;
+
+/* Restore old terminal i/o settings */
+void resetTermios()
+{
+	tcsetattr(STDIN_FILENO, TCSANOW, &saved_attributes);
+}
+
+/* Initialize new terminal i/o settings */
+void initTermios()
+{
+	tcgetattr(STDIN_FILENO, &saved_attributes); /* grab old terminal i/o settings */
+	atexit(resetTermios);
+
+	struct termios tattr;
+	tattr = saved_attributes; /* make new settings same as old settings */
+	//tattr.c_lflag &= ~ICANON; /* disable buffered i/o */
+	//tattr.c_lflag &= echo ? ECHO : ~ECHO; /* set echo mode */
+	//tcsetattr(0, TCSANOW, &newSettings); /* use these new terminal i/o settings now */
+	tattr.c_lflag &= ~(ICANON|ECHO); /* Clear ICANON and ECHO. */
+	tattr.c_cc[VMIN] = 1;
+	tattr.c_cc[VTIME] = 0;
+	tcsetattr (STDIN_FILENO, TCSAFLUSH, &tattr);
+}
+#else
+void resetTermios() {}
+void initTermios() {}
+#endif
 
 /* Read 1 character without echo */
 //char getch(void)

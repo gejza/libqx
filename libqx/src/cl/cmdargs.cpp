@@ -22,7 +22,7 @@ static void showParserMessage(const QString &message, MessageType type)
 		qCritical("%ls", qUtf16Printable(message));
 	return;
 #elif defined(Q_OS_WIN) && !defined(QT_BOOTSTRAPPED)
-	if (displayMessageBox()) {
+    /*if (displayMessageBox()) {
 		const UINT flags = MB_OK | MB_TOPMOST | MB_SETFOREGROUND
 			| (type == UsageMessage ? MB_ICONINFORMATION : MB_ICONERROR);
 		QString title;
@@ -33,7 +33,7 @@ static void showParserMessage(const QString &message, MessageType type)
 		MessageBoxW(0, reinterpret_cast<const wchar_t *>(message.utf16()),
 					reinterpret_cast<const wchar_t *>(title.utf16()), flags);
 		return;
-	}
+    }*/
 #endif // Q_OS_WIN && !QT_BOOTSTRAPPED
 	fputs(qPrintable(message), type == UsageMessage ? stdout : stderr);
 }
