@@ -10,7 +10,7 @@ android {
 }
 else {
     DEFINES += LIBQXEXT_LIBRARY
-    QMAKE_LFLAGS += -rdynamic
+    #QMAKE_LFLAGS += -rdynamic
 }
 
 isEmpty(PROJECT_TOP_BUILDDIR) {

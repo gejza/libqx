@@ -7,17 +7,25 @@
 #include <QTextStream>
 #include <QDebug>
 
+#ifndef Q_OS_WIN
+#define ENABLE_TERM
+#endif
+
 #include <unistd.h> //Provides STDIN_FILENO
-#include <termios.h>
 #include <iostream>
 #include <QCoreApplication>
 #include <QFile>
 #include <QElapsedTimer>
 
+#ifdef ENABLE_TERM
+#include <termios.h>
+#endif
+
 #include "scriptengine.h"
 
 namespace qx {
 
+#ifdef ENABLE_TERM
 static struct termios saved_attributes;
 
 /* Restore old terminal i/o settings */
@@ -42,6 +50,10 @@ void initTermios()
 	tattr.c_cc[VTIME] = 0;
 	tcsetattr (STDIN_FILENO, TCSAFLUSH, &tattr);
 }
+#else
+void resetTermios() {}
+void initTermios() {}
+#endif
 
 /* Read 1 character without echo */
 char getch(void)

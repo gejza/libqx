@@ -5,8 +5,10 @@
 #include <iostream>
 
 #include <QRegularExpression>
-#include <execinfo.h>
 #include <cxxabi.h>
+#ifndef Q_OS_WIN
+#include <execinfo.h>
+#endif
 
 namespace qx {
 
@@ -233,6 +235,7 @@ Q_AUTOTEST_EXPORT QByteArray qCleanupFuncinfo(QByteArray info)
 static QStringList backtraceFramesForLogMessage(int frameCount)
 {
 	QStringList result;
+#ifndef Q_OS_WIN
 	if (frameCount == 0)
 		return result;
 	// The results of backtrace_symbols looks like this:
@@ -279,6 +282,7 @@ static QStringList backtraceFramesForLogMessage(int frameCount)
 			numberPrinted++;
 		}
 	}
+#endif
 	return result;
 }
 
@@ -417,6 +421,7 @@ int totermcolor(Qt::GlobalColor c)
 
 void StdStream::setColor(Qt::GlobalColor c)
 {
+#ifndef Q_OS_WIN
 	if (!::isatty(STDIN_FILENO)) {
 		return;
 	}
@@ -435,6 +440,7 @@ void StdStream::setColor(Qt::GlobalColor c)
 	writeToOut(QString::number((tc % 10) + 30));
 	writeToOut("m");
 	__colored = true;
+#endif
 }
 
 void StdStream::resetColor()
