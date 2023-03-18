@@ -7,10 +7,10 @@
 #include <QPointer>
 #include <QSharedData>
 #include <QLoggingCategory>
+#include <QVariant>
 
 class QObject;
 class QJSValue;
-class QVariant;
 
 namespace qx {
 namespace vm {

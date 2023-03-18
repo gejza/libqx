@@ -171,8 +171,7 @@ QVariant MethodRef::eval(Context *ctx)
 		QMetaMethod m = obj->metaObject()->method(index);
 		vmInfo() << "Runing method" << m.name() << "with tag" << m.tag();
 		//return obj->metaObject()->method(index).methodSignature();
-		QVariant rt(QMetaType::type(m.typeName()),
-				static_cast<void*>(NULL));
+        QVariant rt(QMetaType::type(m.typeName()));
 
 			QGenericReturnArgument returnArgument(
 				m.typeName(),

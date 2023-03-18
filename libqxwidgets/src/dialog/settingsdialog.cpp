@@ -141,7 +141,7 @@ void SettingsDialog::cancelSettings()
 	  reject();
 	}
 	else {
-	  const QStringList changed_settings_description = changed_panels.replaceInStrings(QRegExp(QSL("^")), QString::fromUtf8(" • "));
+      const QStringList changed_settings_description = changed_panels.replaceInStrings(QRegularExpression(QSL("^")), QString::fromUtf8(" • "));
 
 //	  if (QMessageBox::show(this,
 //						   QMessageBox::Critical,

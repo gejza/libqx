@@ -5,8 +5,7 @@
 
 #include <QList>
 #include <QCoreApplication>
-
-class QStringList;
+#include <QStringList>
 
 namespace qx {
 namespace cl {

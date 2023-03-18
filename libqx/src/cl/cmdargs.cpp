@@ -76,7 +76,7 @@ QString wrapText(const QString &names, int longestOptionNameString, const QStrin
 			//qDebug() << "breakAt=" << description.at(breakAt) << "breakAtSpace=" << breakAtSpace << lineStart << "to" << breakAt << description.mid(lineStart, numChars);
 			if (lineStart > 0)
 				text += QString(indent, QLatin1Char(' '));
-			text += description.midRef(lineStart, numChars) + nl;
+            text += description.mid(lineStart, numChars) + nl;
 			x = 0;
 			lastBreakable = -1;
 			lineStart = nextLineStart;

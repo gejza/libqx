@@ -32,7 +32,7 @@ public:
 	Option& setDescription(const QString &description) {_description=description;return *this;}
 private:
 	QString _name;
-	QChar _shortName = 0;
+    QChar _shortName = '\0';
 	QString _description;
 
 public:

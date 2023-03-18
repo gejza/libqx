@@ -22,7 +22,7 @@ InfoBar::InfoBar(QWidget *parent)
 	setAutoFillBackground(true);
 
 	QHBoxLayout *hbox = new QHBoxLayout(this);
-	hbox->setMargin(2);
+    hbox->setContentsMargins(2,2,2,2);
 
 	//if (!info.icon.isNull()) {
 		infoWidgetIcon = new QLabel(this);

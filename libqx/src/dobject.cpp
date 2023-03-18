@@ -5,6 +5,7 @@
 #include <QVariant>
 #include <QDebug>
 #include <QDateTime>
+#include <QIODevice>
 
 namespace qx {
 

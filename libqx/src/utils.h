@@ -69,7 +69,8 @@ public:
 
 	static QStringList parseCsvLine(const QString& line, int lineno);
 
-	static QByteArray jsonToByteArray(const QJsonObject& json);
+    static QByteArray jsonToByteArray(const QJsonObject& json);
+    static QByteArray jsonToByteArray(const QJsonArray& json);
 
 	static void loadJsonToObject(QObject* o, const QJsonObject& json);
 	static void saveJsonFromObject(QJsonObject& json, const QObject* o);
@@ -83,6 +84,9 @@ public:
 		}
 		return arr;
 	}
+
+    static QJsonObject rectToJson(const QRect& rect);
+    static QRect rectFromJson(const QJsonObject& json);
 
 	static void writeCbor(QCborStreamWriter& writer, const QVariant& value);
 };

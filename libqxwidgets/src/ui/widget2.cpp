@@ -10,7 +10,7 @@ namespace ui {
 Widget2::Widget2(QWidget *parent) : QWidget(parent)
 {
 	layout = new QVBoxLayout(this);
-	layout->setMargin(0);
+    //QT6 layout->setMargin(0);
 	layout->setSpacing(0);
 	//layout->addStretch(1);
 }
