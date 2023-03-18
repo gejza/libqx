@@ -21,7 +21,7 @@ static void showParserMessage(const QString &message, MessageType type)
 	else
 		qCritical("%ls", qUtf16Printable(message));
 	return;
-#elif defined(Q_OS_WIN) && !defined(QT_BOOTSTRAPPED)
+#elif defined(Q_OS_WIN1) && !defined(QT_BOOTSTRAPPED)
 	if (displayMessageBox()) {
 		const UINT flags = MB_OK | MB_TOPMOST | MB_SETFOREGROUND
 			| (type == UsageMessage ? MB_ICONINFORMATION : MB_ICONERROR);

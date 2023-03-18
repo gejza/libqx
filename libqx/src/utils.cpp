@@ -180,7 +180,18 @@ QByteArray Utils::fileContent(const QString &fn)
 		qWarning() << "Failed open file" << fn;
 		return QByteArray();
 	}
-	return f.readAll();
+    return f.readAll();
+}
+
+bool Utils::fileWriteContent(const QString &fn, const QByteArray &data)
+{
+    QFile f(fn);
+    if (!f.open(QIODevice::WriteOnly)) {
+        qWarning() << "Failed open file" << fn;
+        return false;
+    }
+    f.write(data);
+    return true;
 }
 
 QStringList Utils::parseCsvLine(const QString &line, int lineno)

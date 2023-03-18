@@ -10,7 +10,9 @@ android {
 }
 else {
     DEFINES += LIBQXWIDGETS_LIBRARY
+unix {
     QMAKE_LFLAGS += -rdynamic
+}
 }
 
 INCLUDEPATH += $$PWD/../libqx/include
