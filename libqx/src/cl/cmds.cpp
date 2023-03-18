@@ -25,7 +25,7 @@ static void showParserMessage(const QString &message, MessageType type)
 			title = QCoreApplication::instance()->property("applicationDisplayName").toString();
 		if (title.isEmpty())
 			title = QCoreApplication::applicationName();
-		MessageBoxW(0, reinterpret_cast<const wchar_t *>(message.utf16()),
+        MessageBoxW(0, reinterpret_cast<const wchar_t *>(message.utf16()),
 					reinterpret_cast<const wchar_t *>(title.utf16()), flags);
 		return;
     }*/
@@ -241,7 +241,7 @@ void CmdList::addCommand(Command *cmd)
 
 void CmdList::addCommand(const QString &name, const QString &desc, std::function<void ()> fnc)
 {
-	auto* c = new CommandArg0(name, fnc);
+    auto* c = new CommandArg0<>(name, fnc);
 	c->setDescription(desc);
 	addCommand(c);
 }

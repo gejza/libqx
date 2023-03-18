@@ -64,7 +64,8 @@ public:
 
 	static QString printable(const QByteArray& data);
 
-	static QByteArray fileContent(const QString& fn);
+    static QByteArray fileContent(const QString& fn);
+    static bool fileWriteContent(const QString& fn, const QByteArray& data);
 
 	static QStringList parseCsvLine(const QString& line, int lineno);
 

@@ -21,7 +21,9 @@ android {
 }
 else {
     DEFINES += LIBQX_LIBRARY
-    #QMAKE_LFLAGS += -rdynamic
+unix {
+    QMAKE_LFLAGS += -rdynamic
+}
 }
 
 isEmpty(PROJECT_TOP_BUILDDIR) {

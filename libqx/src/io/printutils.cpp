@@ -7,7 +7,7 @@
 #include <QElapsedTimer>
 #include <QRegularExpression>
 
-#ifndef Q_OS_ANDROID
+#ifdef Q_OS_UNIX
 
 #include <cxxabi.h>
 #ifndef Q_OS_WIN
@@ -331,7 +331,7 @@ Q_AUTOTEST_EXPORT QByteArray qCleanupFuncinfo(QByteArray info)
 QStringList backtraceFramesForLogMessage(int frameCount)
 {
 	QStringList result;
-#ifndef Q_OS_WIN
+#ifdef Q_OS_UNIX
 	if (frameCount == 0)
 		return result;
 	// The results of backtrace_symbols looks like this:

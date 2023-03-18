@@ -4,12 +4,15 @@
 #include <QDebug>
 
 #include <unistd.h> //Provides STDIN_FILENO
+#ifdef Q_OS_UNIX
 #include <termios.h>
+#endif
 
 namespace qx {
 namespace io {
 namespace {
 
+#ifdef Q_OS_UNIX
 static struct termios saved_attributes;
 
 /* Restore old terminal i/o settings */
@@ -34,6 +37,10 @@ void initTermios()
 	tattr.c_cc[VTIME] = 0;
 	tcsetattr (STDIN_FILENO, TCSAFLUSH, &tattr);
 }
+#else
+void resetTermios() {}
+void initTermios() {}
+#endif
 }
 
 TermInput::TermInput(QObject *parent)

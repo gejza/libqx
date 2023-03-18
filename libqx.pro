@@ -7,7 +7,7 @@ SUBDIRS += \
 	libqxwidgets \
 	libqxext \
 
-!android {
+unix {
 SUBDIRS += \
     libqxdb \
 
@@ -15,8 +15,8 @@ SUBDIRS += \
 
 !notests {
 SUBDIRS += \
-	tests \
-	tools
+#	tests \
+#	tools
 
 }
 

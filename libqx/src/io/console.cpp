@@ -16,6 +16,9 @@
 #endif
 
 #include <unistd.h> //Provides STDIN_FILENO
+#ifdef Q_OS_UNIX
+#include <termios.h>
+#endif
 #include <iostream>
 #include <QCoreApplication>
 #include <QFile>
