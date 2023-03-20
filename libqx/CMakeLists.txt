@@ -6,6 +6,35 @@ set(SCRIPT_SOURCES     src/script/env.cpp
     src/scriptmodule.cpp
     src/scriptmodule.h)
 
+set(VM_SOURCES     src/vm/ast.cpp
+    src/vm/ast.h
+    src/vm/bindobject.cpp
+    src/vm/bindobject.h
+    src/vm/command.cpp
+    src/vm/command.h
+    src/vm/context.cpp
+    src/vm/context.h
+    src/vm/def.cpp
+    src/vm/def.h
+    src/vm/env.h
+    src/vm/jsref.cpp
+    src/vm/jsref.h
+    src/vm/nsref.cpp
+    src/vm/nsref.h
+    src/vm/objref.cpp
+    src/vm/objref.h
+    src/vm/ref.cpp
+    src/vm/ref.h
+    src/vm/scanner.cpp
+    src/vm/scanner.h
+    src/vm/vm_env.cpp
+    src/vm.cpp
+    src/vm.h)
+
+# unix
+# src/unixsignalwatcher.cpp
+# src/unixsignalwatcher.h
+
 add_library(qx STATIC
     src/abstractmodel.cpp
     src/abstractmodel.h
@@ -87,36 +116,18 @@ add_library(qx STATIC
     src/task/tasktimer.h
     src/ui/abstractitemmodel.cpp
     src/ui/abstractitemmodel.h
-    src/unixsignalwatcher.cpp
-    src/unixsignalwatcher.h
     src/utils.cpp
     src/utils.h
-    src/vm/ast.cpp
-    src/vm/ast.h
-    src/vm/bindobject.cpp
-    src/vm/bindobject.h
-    src/vm/command.cpp
-    src/vm/command.h
-    src/vm/context.cpp
-    src/vm/context.h
-    src/vm/def.cpp
-    src/vm/def.h
-    src/vm/env.h
-    src/vm/jsref.cpp
-    src/vm/jsref.h
-    src/vm/nsref.cpp
-    src/vm/nsref.h
-    src/vm/objref.cpp
-    src/vm/objref.h
-    src/vm/ref.cpp
-    src/vm/ref.h
-    src/vm/scanner.cpp
-    src/vm/scanner.h
-    src/vm/vm_env.cpp
-    src/vm.cpp
-    src/vm.h
 
 )
+
+
+#install(TARGETS qx DESTINATION lib)
+#file(GLOB CPP_INCLUDE src/O*.h)
+#install(FILES ${CPP_INCLUDE} DESTINATION include/)
+#file(GLOB LIB_INCLUDE src/*.h)
+#install(FILES ${LIB_INCLUDE} DESTINATION include/)
+
 target_compile_definitions(qx PRIVATE LIBQX_LIBRARY=1)
-target_link_libraries(qx PUBLIC Qt6::Core)
+target_link_libraries(qx PUBLIC Qt6::Core Qt6::Widgets Qt6::Network)
 target_include_directories(qx PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
