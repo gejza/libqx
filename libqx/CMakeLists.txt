@@ -17,7 +17,7 @@ set(VM_SOURCES     src/vm/ast.cpp
     src/vm/def.cpp
     src/vm/def.h
     src/vm/env.h
-    src/vm/jsref.cpp
+#    src/vm/jsref.cpp
     src/vm/jsref.h
     src/vm/nsref.cpp
     src/vm/nsref.h
@@ -28,14 +28,13 @@ set(VM_SOURCES     src/vm/ast.cpp
     src/vm/scanner.cpp
     src/vm/scanner.h
     src/vm/vm_env.cpp
-    src/vm.cpp
-    src/vm.h)
+)
 
 # unix
 # src/unixsignalwatcher.cpp
 # src/unixsignalwatcher.h
 
-add_library(qx STATIC
+add_library(qx SHARED
     src/abstractmodel.cpp
     src/abstractmodel.h
     src/cache.cpp
@@ -118,16 +117,19 @@ add_library(qx STATIC
     src/ui/abstractitemmodel.h
     src/utils.cpp
     src/utils.h
-
+    src/vm.cpp
+    src/vm.h
+    ${VM_SOURCES}
 )
 
 
-#install(TARGETS qx DESTINATION lib)
 #file(GLOB CPP_INCLUDE src/O*.h)
 #install(FILES ${CPP_INCLUDE} DESTINATION include/)
 #file(GLOB LIB_INCLUDE src/*.h)
 #install(FILES ${LIB_INCLUDE} DESTINATION include/)
 
 target_compile_definitions(qx PRIVATE LIBQX_LIBRARY=1)
-target_link_libraries(qx PUBLIC Qt6::Core Qt6::Widgets Qt6::Network)
+target_link_libraries(qx PUBLIC Qt6::Core Qt6::Widgets Qt6::Network Qt6::Qml)
 target_include_directories(qx PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
+
+install(TARGETS qx DESTINATION lib)

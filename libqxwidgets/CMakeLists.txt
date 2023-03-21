@@ -1,4 +1,4 @@
-add_library(qxwidgets STATIC
+add_library(qxwidgets SHARED
     src/dialog/resourceselectdialog.cpp
     src/dialog/resourceselectdialog.h
     src/dialog/resourceselectdialog.ui
