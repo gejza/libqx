@@ -9,8 +9,6 @@ add_library(qxwidgets SHARED
     src/libqxwidgets_global.h
     src/mainwindow.cpp
     src/mainwindow.h
-    src/objectpropertybrowser.cpp
-    src/objectpropertybrowser.h
     src/tableview.cpp
     src/tableview.h
     src/ui/consolewidget.cpp
@@ -23,6 +21,16 @@ add_library(qxwidgets SHARED
     src/ui/settingspanel.h
     src/ui/widget2.cpp
     src/ui/widget2.h
+)
+
+target_compile_definitions(qxwidgets PRIVATE LIBQXWIDGETS_LIBRARY=1)
+target_link_libraries(qxwidgets PUBLIC qx Qt6::Core Qt6::Widgets Qt6::Qml)
+target_include_directories(qxwidgets INTERFACE ${CMAKE_CURRENT_SOURCE_DIR}/include ${CMAKE_CURRENT_SOURCE_DIR}/src/qtpropertybrowse)
+
+add_library(qxpropertybrowser SHARED
+    src/libqxwidgets_global.h
+    src/objectpropertybrowser.cpp
+    src/objectpropertybrowser.h
     src/qtpropertybrowser/qtbuttonpropertybrowser.cpp
     src/qtpropertybrowser/qtbuttonpropertybrowser.h
     src/qtpropertybrowser/qteditorfactory.cpp
@@ -41,10 +49,10 @@ add_library(qxwidgets SHARED
     src/qtpropertybrowser/qttreepropertybrowser.h
     src/qtpropertybrowser/qtvariantproperty.cpp
     src/qtpropertybrowser/qtvariantproperty.h
-
 )
 
-target_compile_options(qxwidgets PRIVATE -Wa,-mbig-obj)
-target_compile_definitions(qxwidgets PRIVATE LIBQXWIDGETS_LIBRARY=1)
-target_link_libraries(qxwidgets PUBLIC qx Qt6::Core Qt6::Widgets Qt6::Qml)
-target_include_directories(qxwidgets INTERFACE ${CMAKE_CURRENT_SOURCE_DIR}/include ${CMAKE_CURRENT_SOURCE_DIR}/src/qtpropertybrowse)
+target_compile_options(qxpropertybrowser PRIVATE -Wa,-mbig-obj)
+target_compile_definitions(qxpropertybrowser PRIVATE LIBQXWIDGETS_LIBRARY=1)
+target_link_libraries(qxpropertybrowser PUBLIC qx Qt6::Core Qt6::Widgets Qt6::Qml)
+target_include_directories(qxpropertybrowser INTERFACE ${CMAKE_CURRENT_SOURCE_DIR}/include ${CMAKE_CURRENT_SOURCE_DIR}/src/qtpropertybrowse)
+

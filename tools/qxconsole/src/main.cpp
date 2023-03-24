@@ -5,12 +5,13 @@
 #include <qx/vm/env.h>
 #include <qx/vm/context.h>
 #include <qx/cl/cmdargs.h>
-#include <qx/script/env.h>
+//#include <qx/script/env.h>
 #include <qx/task/taskcontrol.h>
 #include <qx/task/tasktimer.h>
 #ifdef UNIXWATCHER_ENABLED
 #include <qx/unixsignalwatcher.h>
 #endif
+#include <qx/io/consoletrait.h>
 
 #include <QApplication>
 #include <QGraphicsView>
@@ -139,19 +140,19 @@ int main(int argc, char *argv[])
 //	QObject::connect(&c, &qx::Console::onObjRef, [](const qx::vm::ObjRef& ref){
 //		show(ref);
 //	});
-	qx::script::Env env;
-	env.registerObject("app", &a);
-	env.registerObject("con", &c);
-	qx::io::ConsoleTraitAliases cta(&env);
-	cta.addCmd("task", test);
-	c.setTrait(&cta);
+    //ENV qx::script::Env env;
+    //ENV env.registerObject("app", &a);
+    //ENV env.registerObject("con", &c);
+    qx::io::ConsoleTraitAliases cta(nullptr);
+    //ENV cta.addCmd("task", test);
+    //ENV c.setTrait(&cta);
 
 	//qx::vm::NamespaceRef::global()->registerObject("app", &a);
 	//qx::vm::NamespaceRef::global()->registerObject("con", &c);
 	MainWindow* w = nullptr;
 	if (parser.positionalArgumentList.isEmpty()) {
 		if (uiopt) {
-			w = new MainWindow(&env);
+            w = new MainWindow(&cta);
 			w->show();
 		}
 		else {
