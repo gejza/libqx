@@ -5,5 +5,6 @@ endif()
 
 add_subdirectory(libqx)
 add_subdirectory(libqxwidgets)
+add_subdirectory(libqxeditor)
 add_subdirectory(tests)
 add_subdirectory(tools)
