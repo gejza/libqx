@@ -7,7 +7,7 @@ SUBDIRS += \
 	libqxwidgets \
 	libqxext \
 
-unix {
+unix2 {
 SUBDIRS += \
     libqxdb \
 

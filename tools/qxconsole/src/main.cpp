@@ -91,7 +91,7 @@ WorkerThread::~WorkerThread()
 
 void test(const QStringList&)
 {
-#ifndef Q_OS_WIN32
+#ifdef TODO
 	qInfo() << "Task";
 	qx::task::TaskTimer tc;
 	WorkerThread nt(tc.iface());
