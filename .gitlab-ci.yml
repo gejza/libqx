@@ -15,8 +15,9 @@ ubuntu-deb:
     reports:
       junit: tests/*.xml
   script:
-    - qmake -r .
+    - qmake6 -r .
     - make -j2
+    - make check
     - ./tests/run.sh
 
 build-tests:
