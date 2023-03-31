@@ -1,6 +1,6 @@
 variables:
   #CI_DEBUG_TRACE: "true"
-  DEPLOY_HOST: "ov4244.gejza.space"
+  DEPLOY_HOST: "ov6863.gejza.space"
 
 stages:
   - build
@@ -21,11 +21,11 @@ ubuntu-deb:
 
 build-tests:
   tags:
-    - linux
+    - qt6
   stage:
     build
   script:
-    - /opt/qt/5.15.1/gcc_64/bin/qmake CONFIG+=coverage CONFIG+=debug -r .
+    - /opt/qt/6.4.3/gcc_64/bin/qmake CONFIG+=coverage CONFIG+=debug -r .
     - make -j2
     - make check
     - lcov -d . -c -o coverage.info
