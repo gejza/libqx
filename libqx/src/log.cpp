@@ -16,7 +16,7 @@
 #include <ctime>
 #include <QMutex>
 
-Q_GLOBAL_STATIC(qx::LogPrivate, __log)
+Q_GLOBAL_STATIC(qx::LogPrivate, __logInstance)
 
 namespace qx {
 
@@ -27,7 +27,7 @@ Log::Log()
 
 void category_filter(QLoggingCategory *category)
 {
-	__log->filter(category);
+    __logInstance->filter(category);
 }
 
 enum TTYColor {Black=0, Red, Green, Brown, Blue, Magenta, Cyan, LightGray,
@@ -40,12 +40,12 @@ void message_handler(QtMsgType type, const QMessageLogContext &context, const QS
 {
 	//QElapsedTimer t;
 	//t.start();
-	if (!__log.exists() || __log->enable_stdout) {
+    if (!__logInstance.exists() || __logInstance->enable_stdout) {
 		QMutexLocker locker(&mutex);
 		io::PrintOut::global().writeLog(type, context, msg);
 	}
-	if (__log.exists()) {
-		for (auto it=__log->outs.begin();it != __log->outs.end();++it) {
+    if (__logInstance.exists()) {
+        for (auto it=__logInstance->outs.begin();it != __logInstance->outs.end();++it) {
 			QMutexLocker locker(&mutex);
 			(*it)->logMessage(type, context, msg);
 		}
@@ -73,7 +73,7 @@ void Log::init()
 					   " \e[33m%{function}\033[0m");
 	*/
 	qInstallMessageHandler(message_handler);
-	__log->install(category_filter);
+    __logInstance->install(category_filter);
 
 	//QLoggingCategory category("driver.usb");
 	//QMessageLogger(QT_MESSAGELOG_FILE, QT_MESSAGELOG_LINE, QT_MESSAGELOG_FUNC, category().categoryName()).info(category).verbosity(5)
@@ -83,15 +83,15 @@ void Log::init()
 
 void Log::registerOutput(LogOutput *out, bool replace_con)
 {
-	__log->outs.append(out);
+    __logInstance->outs.append(out);
 	if (replace_con) {
-		__log->enable_stdout = false;
+        __logInstance->enable_stdout = false;
 	}
 }
 
 void Log::unregisterOutput(LogOutput *out)
 {
-	__log->outs.removeAll(out);
+    __logInstance->outs.removeAll(out);
 }
 
 void Log::addOptions(cl::OptionsDescription &desc)
@@ -119,39 +119,39 @@ const char* Log::typeToString(QtMsgType type)
 
 void Log::load(QSettings &s)
 {
-	__log->load(s);
-	__log->install(category_filter);
+    __logInstance->load(s);
+    __logInstance->install(category_filter);
 }
 
 void Log::save(QSettings &s)
 {
-	__log->save(s);
+    __logInstance->save(s);
 }
 
 QStringList Log::catNames()
 {
-	return __log->cat.childs.keys();
+    return __logInstance->cat.childs.keys();
 }
 
 void Log::setLevel(const QString &cat, QtMsgType lvl)
 {
 	auto l = LogPrivate::levelFromMsgType(lvl);
 	qInfo() << "Set" << cat << "to level" << level_to_string(l);
-	__log->cat.setLevel(cat.split('.'), l);
-	__log->install(category_filter);
+    __logInstance->cat.setLevel(cat.split('.'), l);
+    __logInstance->install(category_filter);
 	//QLoggingCategory::installFilter(category_filter);
 }
 
 void Log::setVerboseLevel(int lvl)
 {
-	__log->verbose = lvl;
-	__log->install(category_filter);
+    __logInstance->verbose = lvl;
+    __logInstance->install(category_filter);
 }
 
 void Log::setFilter(QtMsgType type)
 {
 	min = type;
-	__log->install(category_filter);
+    __logInstance->install(category_filter);
 }
 
 void Log::debugHandler(QtMsgType type, const QMessageLogContext& ctx, const QString& message) {

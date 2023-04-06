@@ -97,13 +97,17 @@ void test(const QStringList&)
 	WorkerThread nt(tc.iface());
 	tc.start();
 	nt.start();
-	QEventLoop eloop;
+    QEventLoop eloop;
+#ifdef UNIXSIGNALWATCHER
 	QObject::connect(qx::UnixSignalWatcher::instance(), &qx::UnixSignalWatcher::unixSignal, &nt, [&](){
 		tc.cancel();
-	});
+    });
+#endif
 	QObject::connect(&nt, &QThread::finished, &eloop, &QEventLoop::quit);
-	//QTimer::singleShot(5000, &eloop, &QEventLoop::quit);
-	qx::UnixSignalWatcher::instance()->watchForSignal(SIGINT);
+    //QTimer::singleShot(5000, &eloop, &QEventLoop::quit);
+#ifdef UNIXSIGNALWATCHER
+    qx::UnixSignalWatcher::instance()->watchForSignal(SIGINT);
+#endif
 	eloop.exec();
 	tc.stop();
 	qInfo() << "Total" << tc.toString();

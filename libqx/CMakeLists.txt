@@ -95,7 +95,6 @@ add_library(qx SHARED
     src/logprivate.h
     src/meta/data.cpp
     src/meta/data.h
-    src/meta/meta.pri
     src/meta/object.cpp
     src/meta/object.h
     src/plugin.cpp
