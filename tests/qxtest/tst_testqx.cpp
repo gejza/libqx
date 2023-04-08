@@ -15,7 +15,9 @@
 #include <qx/di/mixin.h>
 #include <qx/di/traits.h>
 
+#ifdef Q_OS_UNIX
 #include <mcheck.h>
+#endif
 
 
 class TestQx : public QObject
@@ -219,7 +221,9 @@ void TestQx::bench_cache()
 		});
 	}
 	cache.clear();
+#ifdef Q_OS_UNIX
 	muntrace();
+#endif
 }
 
 QTEST_GUILESS_MAIN(TestQx)

@@ -6,7 +6,16 @@ stages:
   - build
   - deploy
 
-ubuntu-deb:
+build-cmake:
+  tags:
+    - linux
+  stage:
+    build
+  script:
+    - cmake -DCMAKE_PREFIX_PATH=/opt/qt/6.4.3/gcc_64 -B build -GNinja .
+    - ninja -C build
+
+build-tests:
   tags:
     - linux
   stage:
@@ -15,17 +24,7 @@ ubuntu-deb:
     reports:
       junit: tests/*.xml
   script:
-    - qmake -r .
-    - make -j2
-    - ./tests/run.sh
-
-build-tests:
-  tags:
-    - linux
-  stage:
-    build
-  script:
-    - /opt/qt/5.15.1/gcc_64/bin/qmake CONFIG+=coverage CONFIG+=debug -r .
+    - /opt/qt/6.4.3/gcc_64/bin/qmake CONFIG+=coverage CONFIG+=debug -r .
     - make -j2
     - make check
     - lcov -d . -c -o coverage.info
@@ -36,6 +35,8 @@ build-tests:
 docs:
   tags:
     - linux
+  only:
+    - master
   artifacts:
     paths:
     - docs
