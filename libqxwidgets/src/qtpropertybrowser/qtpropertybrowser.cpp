@@ -73,7 +73,7 @@ public:
     QColor m_valueColor;
     bool m_enabled;
     bool m_modified;
-	QVariant m_data;
+    QVariant m_data;
 
     QtAbstractPropertyManager * const m_manager;
 };
@@ -287,6 +287,11 @@ bool QtProperty::isModified() const
     return d_ptr->m_modified;
 }
 
+QVariant QtProperty::data() const
+{
+    return d_ptr->m_data;
+}
+
 /*!
     Returns whether the property has a value.
 
@@ -333,12 +338,7 @@ QString QtProperty::valueText() const
 */
 QString QtProperty::displayText() const
 {
-	return d_ptr->m_manager->displayText(this);
-}
-
-QVariant QtProperty::data() const
-{
-	return d_ptr->m_data;
+    return d_ptr->m_manager->displayText(this);
 }
 
 /*!
@@ -456,16 +456,15 @@ void QtProperty::setModified(bool modified)
         return;
 
     d_ptr->m_modified = modified;
-	propertyChanged();
+    propertyChanged();
 }
 
 void QtProperty::setData(const QVariant &data)
 {
-	if (d_ptr->m_data == data)
-		return;
-
-	d_ptr->m_data = data;
-	//propertyChanged();
+    if (d_ptr->m_data == data)
+        return;
+    d_ptr->m_data = data;
+    propertyChanged();
 }
 
 /*!

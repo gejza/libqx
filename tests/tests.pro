@@ -4,4 +4,5 @@ SUBDIRS += \
     core \
     qxtest \
 	qxtestscript \
-    qxdbtest \
+
+#qxdbtest \

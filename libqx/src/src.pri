@@ -27,9 +27,13 @@ SOURCES += \
     $$PWD/scriptengine.cpp \
     $$PWD/scriptmodule.cpp \
     $$PWD/stats.cpp \
-    $$PWD/unixsignalwatcher.cpp \
     $$PWD/utils.cpp \
     $$PWD/vm.cpp
+
+!windows {
+SOURCES += \
+    $$PWD/unixsignalwatcher.cpp \
+}
 
 include(ui/ui.pri)
 include(io/io.pri)

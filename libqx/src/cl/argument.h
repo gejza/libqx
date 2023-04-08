@@ -4,7 +4,7 @@
 #include "../libqx_global.h"
 
 #include <QString>
-class QStringList;
+#include <QStringList>
 
 namespace qx {
 namespace cl {
@@ -30,7 +30,7 @@ public:
 
 	bool isReqValue() const {return m_flags & Required;}
 	bool isOptional() const {return !isReqValue();}
-	void setRequired(bool req = true) {m_flags |= Required;}
+    void setRequired(bool req) { if (req) m_flags |= Required; else m_flags &= ~Required; }
 
 	bool isMultiply() const {return m_flags & Multiply;}
 

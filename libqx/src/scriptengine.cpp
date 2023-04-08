@@ -89,7 +89,7 @@ bool ScriptEngine::checkError(QJSValue value, const QString &program)
 	QString errorString = value.toString();
 	QString stack = value.property(QStringLiteral("stack")).toString();
 
-	const auto stackEntries = stack.splitRef(QLatin1Char('\n'));
+    const auto stackEntries = stack.split(QLatin1Char('\n'));
 	if (stackEntries.size() > 0 && !stackEntries.first().startsWith(QLatin1String("%entry@"))) {
 		// Add stack if there were more than one entries
 		errorString.append(QLatin1Char('\n'));

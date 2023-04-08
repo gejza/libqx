@@ -93,12 +93,12 @@ public:
     QColor valueColor() const;
     bool isEnabled() const;
     bool isModified() const;
+    QVariant data() const;
 
     bool hasValue() const;
     QIcon valueIcon() const;
     QString valueText() const;
     QString displayText() const;
-	QVariant data() const;
 
     void setToolTip(const QString &text);
     void setStatusTip(const QString &text);
@@ -108,7 +108,7 @@ public:
     void setValueColor(const QColor &color);
     void setEnabled(bool enable);
     void setModified(bool modified);
-	void setData(const QVariant& data);
+    void setData(const QVariant& data);
 
     void addSubProperty(QtProperty *property);
     void insertSubProperty(QtProperty *property, QtProperty *afterProperty);

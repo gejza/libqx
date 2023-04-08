@@ -8,7 +8,9 @@
 #include <qx/script/env.h>
 #include <qx/task/taskcontrol.h>
 #include <qx/task/tasktimer.h>
+#ifdef UNIXWATCHER_ENABLED
 #include <qx/unixsignalwatcher.h>
+#endif
 
 #include <QApplication>
 #include <QGraphicsView>
@@ -88,6 +90,7 @@ WorkerThread::~WorkerThread()
 
 void test(const QStringList&)
 {
+#ifndef Q_OS_WIN32
 	qInfo() << "Task";
 	qx::task::TaskTimer tc;
 	WorkerThread nt(tc.iface());
@@ -103,6 +106,9 @@ void test(const QStringList&)
 	eloop.exec();
 	tc.stop();
 	qInfo() << "Total" << tc.toString();
+#else
+    qWarning() << "Not supported on windows.";
+#endif
 }
 
 int main(int argc, char *argv[])

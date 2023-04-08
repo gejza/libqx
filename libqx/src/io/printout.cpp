@@ -11,7 +11,9 @@
 
 #include <unistd.h>
 #include <string.h>
+#ifdef Q_OS_UNIX
 #include <sys/ioctl.h> //ioctl() and TIOCGWINSZ
+#endif
 
 namespace qx {
 namespace io {
@@ -63,10 +65,14 @@ void TermStreamOutput::setPrompt(const LineBlock &lb, int cur)
 
 int TermStreamOutput::width()
 {
+#ifdef Q_OS_UNIX
 	struct winsize size;
 	size.ws_col = 120;
 	::ioctl(fileno, TIOCGWINSZ, &size);
 	return size.ws_col;
+#else
+    return 80;
+#endif
 }
 
 void TermStreamOutput::clearPrompt()

@@ -17,7 +17,7 @@ static void showParserMessage(const QString &message, MessageType type)
 		qCritical("%ls", qUtf16Printable(message));
 	return;
 #elif defined(Q_OS_WIN) && !defined(QT_BOOTSTRAPPED)
-	if (displayMessageBox()) {
+    /*if (displayMessageBox()) {
 		const UINT flags = MB_OK | MB_TOPMOST | MB_SETFOREGROUND
 			| (type == UsageMessage ? MB_ICONINFORMATION : MB_ICONERROR);
 		QString title;
@@ -25,10 +25,10 @@ static void showParserMessage(const QString &message, MessageType type)
 			title = QCoreApplication::instance()->property("applicationDisplayName").toString();
 		if (title.isEmpty())
 			title = QCoreApplication::applicationName();
-		MessageBoxW(0, reinterpret_cast<const wchar_t *>(message.utf16()),
+        MessageBoxW(0, reinterpret_cast<const wchar_t *>(message.utf16()),
 					reinterpret_cast<const wchar_t *>(title.utf16()), flags);
 		return;
-	}
+    }*/
 #endif // Q_OS_WIN && !QT_BOOTSTRAPPED
 	fputs(qPrintable(message), type == UsageMessage ? stdout : stderr);
 }
@@ -71,7 +71,7 @@ QString wrapText(const QString &names, int longestOptionNameString, const QStrin
 			//qDebug() << "breakAt=" << description.at(breakAt) << "breakAtSpace=" << breakAtSpace << lineStart << "to" << breakAt << description.mid(lineStart, numChars);
 			if (lineStart > 0)
 				text += QString(indent, QLatin1Char(' '));
-			text += description.midRef(lineStart, numChars) + nl;
+            text += description.mid(lineStart, numChars) + nl;
 			x = 0;
 			lastBreakable = -1;
 			lineStart = nextLineStart;
@@ -241,7 +241,7 @@ void CmdList::addCommand(Command *cmd)
 
 void CmdList::addCommand(const QString &name, const QString &desc, std::function<void ()> fnc)
 {
-	auto* c = new CommandArg0(name, fnc);
+    auto* c = new CommandArg0<>(name, fnc);
 	c->setDescription(desc);
 	addCommand(c);
 }

@@ -5,6 +5,8 @@
 
 #include <QTextStream>
 
+QT_FORWARD_DECLARE_CLASS(QColor)
+
 namespace qx {
 
 class LIBQX_EXPORT HtmlFormater : public QTextStream

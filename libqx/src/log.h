@@ -49,7 +49,7 @@ public:
 
 } // namespace qx
 
-Q_DECLARE_INTERFACE(qx::LogOutput, "qx.log.output")
+//NETED Q_DECLARE_INTERFACE(qx::LogOutput, "qx.log.output")
 
 //#undef qDebug
 //#undef qInfo

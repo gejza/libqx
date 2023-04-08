@@ -159,7 +159,7 @@ ObjectPropertyBrowser::ObjectPropertyBrowser(QWidget *parent)
 	browser->setRootIsDecorated(false);
 	m_browser = browser;
 	QVBoxLayout *layout = new QVBoxLayout(this);
-	layout->setMargin(0);
+    layout->setContentsMargins(0,0,0,0);
 	layout->setSpacing(0);
 	layout->addWidget(m_browser);
 	//layout->addWidget(m_tb);

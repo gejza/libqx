@@ -90,7 +90,7 @@ CommandLine::CommandLine(QWidget *parent)
 	m_inputEdit = new InputEdit();
 	QHBoxLayout *hbox = new QHBoxLayout(this);
 	hbox->setSpacing(0);
-	hbox->setMargin(0);
+    hbox->setContentsMargins(0,0,0,0);
 	hbox->addWidget(m_promptLabel);
 	hbox->addWidget(m_inputEdit);
 	connect(m_inputEdit, &InputEdit::returnPressed, this, &CommandLine::onReturnPressed);
@@ -175,7 +175,7 @@ ConsoleWidget::ConsoleWidget(QWidget *parent)
 	setObjectName(QLatin1String("ConsoleDock"));
 
 	auto* layout = new QVBoxLayout(this);
-	layout->setMargin(0);
+    layout->setContentsMargins(0,0,0,0);
 	layout->setSpacing(0);
 
 	m_output->setReadOnly(true);

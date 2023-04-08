@@ -12,6 +12,7 @@
 #include <QFile>
 #include <QTimer>
 #include <QFileInfo>
+#include <QRect>
 
 namespace qx {
 
@@ -180,7 +181,18 @@ QByteArray Utils::fileContent(const QString &fn)
 		qWarning() << "Failed open file" << fn;
 		return QByteArray();
 	}
-	return f.readAll();
+    return f.readAll();
+}
+
+bool Utils::fileWriteContent(const QString &fn, const QByteArray &data)
+{
+    QFile f(fn);
+    if (!f.open(QIODevice::WriteOnly)) {
+        qWarning() << "Failed open file" << fn;
+        return false;
+    }
+    f.write(data);
+    return true;
 }
 
 QStringList Utils::parseCsvLine(const QString &line, int lineno)
@@ -230,7 +242,13 @@ QStringList Utils::parseCsvLine(const QString &line, int lineno)
 QByteArray Utils::jsonToByteArray(const QJsonObject &json)
 {
 	QJsonDocument d(json);
-	return d.toJson();
+    return d.toJson();
+}
+
+QByteArray Utils::jsonToByteArray(const QJsonArray &json)
+{
+    QJsonDocument d(json);
+    return d.toJson();
 }
 
 QVariant toTypedVariant(QVariant::Type type, const QJsonValue& jv)
@@ -280,7 +298,7 @@ void Utils::saveJsonFromObject(QJsonObject &json, const QObject *o)
 	json["typeName"] = o->metaObject()->className();
 	for (int pn=0;pn < o->metaObject()->propertyCount();++pn) {
 		QMetaProperty pm = o->metaObject()->property(pn);
-		if (pm.isStored(o)) {
+        if (pm.isStored()) {
 			json[pm.name()] = pm.read(o).toJsonValue();
 		}
 	}
@@ -290,7 +308,22 @@ QJsonObject Utils::saveJsonFromObject(const QObject *o)
 {
 	QJsonObject json;
 	saveJsonFromObject(json, o);
-	return json;
+    return json;
+}
+
+QJsonObject Utils::rectToJson(const QRect &rect)
+{
+    QJsonObject json;
+    json["x"] = rect.x();
+    json["y"] = rect.y();
+    json["width"] = rect.width();
+    json["hight"] = rect.height();
+    return json;
+}
+
+QRect Utils::rectFromJson(const QJsonObject &json)
+{
+    return QRect(json["x"].toInt(), json["y"].toInt(), json["width"].toInt(), json["height"].toInt());
 }
 
 void Utils::writeCbor(QCborStreamWriter &writer, const QVariant &value)
