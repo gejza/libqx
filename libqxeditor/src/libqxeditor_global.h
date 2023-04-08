@@ -1,0 +1,12 @@
+#ifndef LIBQXEDITOR_GLOBAL_H
+#define LIBQXEDITOR_GLOBAL_H
+
+#include <QtCore/qglobal.h>
+
+#if defined(LIBQXEDITOR_LIBRARY)
+#  define LIBQXEDITOR_EXPORT Q_DECL_EXPORT
+#else
+#  define LIBQXEDITOR_EXPORT Q_DECL_IMPORT
+#endif
+
+#endif // LIBQXEDITOR_GLOBAL_H

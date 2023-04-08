@@ -15,7 +15,7 @@
 #include <qx/di/mixin.h>
 #include <qx/di/traits.h>
 
-#ifdef Q_OS_UNIX
+#ifdef Q_OS_UNIX2
 #include <mcheck.h>
 #endif
 
@@ -221,7 +221,7 @@ void TestQx::bench_cache()
 		});
 	}
 	cache.clear();
-#ifdef Q_OS_UNIX
+#ifdef TODO
 	muntrace();
 #endif
 }

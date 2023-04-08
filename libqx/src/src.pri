@@ -30,7 +30,7 @@ SOURCES += \
     $$PWD/utils.cpp \
     $$PWD/vm.cpp
 
-!windows {
+signalwatch {
 SOURCES += \
     $$PWD/unixsignalwatcher.cpp \
 }

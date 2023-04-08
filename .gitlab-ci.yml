@@ -1,6 +1,6 @@
 variables:
   #CI_DEBUG_TRACE: "true"
-  DEPLOY_HOST: "ov4244.gejza.space"
+  DEPLOY_HOST: "ov6863.gejza.space"
 
 stages:
   - build
@@ -23,6 +23,17 @@ build-tests:
   artifacts:
     reports:
       junit: tests/*.xml
+  script:
+    - qmake6 -r .
+    - make -j2
+    - make check
+    - ./tests/run.sh
+
+build-tests:
+  tags:
+    - qt6
+  stage:
+    build
   script:
     - /opt/qt/6.4.3/gcc_64/bin/qmake CONFIG+=coverage CONFIG+=debug -r .
     - make -j2

@@ -15,7 +15,7 @@ unix {
 }
 }
 #QMAKE_CFLAGS += -mbig-obj
-QMAKE_CXXFLAGS += -Wa,-mbig-obj
+#QMAKE_CXXFLAGS += -Wa,-mbig-obj
 
 INCLUDEPATH += $$PWD/../libqx/include
 DEPENDPATH += $$PWD/../libqx
