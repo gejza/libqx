@@ -54,9 +54,10 @@ public:
 
 	void runCmd(const QString& cmd);
 
-	QStringList complete(const QString& cmd, QString& prefix);
+    QStringList complete(const QString& cmd, QString& prefix);
+
+    static ScriptEngine* instance();
 protected:
-	static ScriptEngine* instance();
 	static ScriptEngine* self;
 private:
 	QJSEngine* m_engine = nullptr;

@@ -1,4 +1,4 @@
-add_library(qxwidgets
+add_library(qxwidgets SHARED
     src/dialog/resourceselectdialog.cpp
     src/dialog/resourceselectdialog.h
     src/dialog/resourceselectdialog.ui
@@ -27,7 +27,7 @@ target_compile_definitions(qxwidgets PRIVATE LIBQXWIDGETS_LIBRARY=1)
 target_link_libraries(qxwidgets PUBLIC qx Qt6::Core Qt6::Widgets Qt6::Qml)
 target_include_directories(qxwidgets INTERFACE ${CMAKE_CURRENT_SOURCE_DIR}/include ${CMAKE_CURRENT_SOURCE_DIR}/src/qtpropertybrowse)
 
-add_library(qxpropertybrowser
+add_library(qxpropertybrowser SHARED
     src/libqxwidgets_global.h
     src/objectpropertybrowser.cpp
     src/objectpropertybrowser.h

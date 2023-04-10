@@ -35,7 +35,7 @@ set(VM_SOURCES     src/vm/ast.cpp
 # src/unixsignalwatcher.cpp
 # src/unixsignalwatcher.h
 
-qt_add_library(qx
+qt_add_library(qx SHARED
     ${VM_SOURCES}
     ${SCRIPT_SOURCES}
     src/abstractmodel.cpp
