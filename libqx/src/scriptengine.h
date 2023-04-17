@@ -52,7 +52,7 @@ public:
 
 	void help(QTextStream& out) const;
 
-	void runCmd(const QString& cmd);
+    QString runCmd(const QString& cmd);
 
     QStringList complete(const QString& cmd, QString& prefix);
 

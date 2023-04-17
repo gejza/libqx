@@ -1,4 +1,5 @@
 #include "consoletrait.h"
+#include "../scriptengine.h"
 
 #include <QStringList>
 
@@ -51,6 +52,16 @@ QStringList ConsoleTraitAliases::complete(const QString &s, QString &pref)
 void ConsoleTraitAliases::addCmd(const QString &name, ConsoleTraitAliases::Cmd cmd)
 {
 	m_cmds.insert(name, cmd);
+}
+
+QString ScriptTrait::exec(const QString &cmd)
+{
+    return ScriptEngine::instance()->runCmd(cmd);
+}
+
+QStringList ScriptTrait::complete(const QString& cmd, QString& pref)
+{
+    return ScriptEngine::instance()->complete(cmd, pref);
 }
 
 } // namespace io

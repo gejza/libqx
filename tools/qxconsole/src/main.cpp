@@ -144,12 +144,13 @@ int main(int argc, char *argv[])
 //	QObject::connect(&c, &qx::Console::onObjRef, [](const qx::vm::ObjRef& ref){
 //		show(ref);
 //	});
+    qx::io::ScriptTrait scriptTrait;
     //ENV qx::script::Env env;
     //ENV env.registerObject("app", &a);
     //ENV env.registerObject("con", &c);
-    qx::io::ConsoleTraitAliases cta(nullptr);
-    //ENV cta.addCmd("task", test);
-    //ENV c.setTrait(&cta);
+    qx::io::ConsoleTraitAliases cta(&scriptTrait);
+    cta.addCmd("task", test);
+    c.setTrait(&cta);
 
 	//qx::vm::NamespaceRef::global()->registerObject("app", &a);
 	//qx::vm::NamespaceRef::global()->registerObject("con", &c);

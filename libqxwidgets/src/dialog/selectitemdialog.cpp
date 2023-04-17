@@ -34,7 +34,14 @@ SelectItemDialog::SelectItemDialog(QWidget *parent)
 
 void SelectItemDialog::addItem(const QString &text, const QVariant &userData)
 {
-	combo->addItem(text, userData);
+     combo->addItem(text, userData);
+}
+
+void SelectItemDialog::addItems(const QStringList &items)
+{
+     for (auto i : items) {
+         addItem(i, i);
+     }
 }
 
 QVariant SelectItemDialog::currData() const

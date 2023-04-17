@@ -17,6 +17,7 @@ class LIBQXWIDGETS_EXPORT SelectItemDialog : public QDialog
 public:
 	explicit SelectItemDialog(QWidget *parent = nullptr);
 	void addItem(const QString &text, const QVariant &userData = QVariant());
+    void addItems(const QStringList& items);
 	QVariant currData() const;
 	QComboBox* combo = nullptr;
 };

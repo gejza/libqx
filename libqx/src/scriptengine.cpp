@@ -154,19 +154,16 @@ void ScriptEngine::help(QTextStream &out) const
 	}
 }
 
-void ScriptEngine::runCmd(const QString &cmd)
+QString ScriptEngine::runCmd(const QString &cmd)
 {
 	QJSValue ret = ScriptEngine::instance()->evaluate(cmd);
-	qInfo() << "ret:" << ret.toString() << '\n';
+    //qDebug() << "ret:" << ret.toString() << '\n';
+    return ret.toString();
 }
 
 QStringList ScriptEngine::complete(const QString &cmd, QString &prefix)
 {
-#if QT_VERSION >= QT_VERSION_CHECK(5, 14, 0)
 	QStringList sl = cmd.split('.', Qt::KeepEmptyParts);
-#else
-	QStringList sl = cmd.split('.', QString::KeepEmptyParts);
-#endif
 	return vm::QJSRef::create(m_engine->globalObject())->findMember(sl)->lsm(prefix);
 }
 

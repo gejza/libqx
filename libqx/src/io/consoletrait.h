@@ -42,6 +42,14 @@ public:
 	QHash<QString,Cmd> m_cmds;
 };
 
+class LIBQX_EXPORT ScriptTrait : public ConsoleTrait
+{
+    using Super = qx::io::ConsoleTrait;
+public:
+    QString exec(const QString &) override;
+    QStringList complete(const QString &, QString &pref) override;
+};
+
 } // namespace io
 } // namespace qx
 
