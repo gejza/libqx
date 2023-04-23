@@ -1,5 +1,7 @@
 #include "settingspanel.h"
 
+#include <QEvent>
+
 namespace qx {
 namespace ui {
 
@@ -7,6 +9,18 @@ SettingsPanel::SettingsPanel(QWidget* parent)
 	: QWidget(parent), m_requiresRestart(false), m_isDirty(false), m_isLoading(false)
 {
 
+}
+
+void SettingsPanel::changeEvent(QEvent *e)
+{
+    QWidget::changeEvent(e);
+    switch (e->type()) {
+    case QEvent::LanguageChange:
+        onLocalization();
+        break;
+    default:
+        break;
+    }
 }
 
 void SettingsPanel::onBeginLoadSettings()

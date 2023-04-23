@@ -170,7 +170,7 @@ void SettingsDialog::changeEvent(QEvent *e)
 
 void SettingsDialog::addSettingsPanel(ui::SettingsPanel *panel)
 {
-	m_listSettings->addItem(panel->windowTitle());
+    m_listSettings->addItem(new QListWidgetItem(panel->windowIcon(), panel->windowTitle(), m_listSettings));
 	m_panels.append(panel);
 	m_stackedSettings->addWidget(panel);
 	panel->loadSettings();

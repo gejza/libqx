@@ -28,10 +28,11 @@ protected:
 	void onEndLoadSettings();
 	void onBeginSaveSettings();
 	void onEndSaveSettings();
+    virtual void onLocalization() {}
 
 	// Settings to use to save/load.
 	//Settings* settings() const;
-
+    void changeEvent(QEvent *e) override;
 protected slots:
 
 	// Sets this settings panel as dirty (some settings are changed) and emits the signal.
@@ -52,5 +53,7 @@ private:
 
 } // namespace ui
 } // namespace qx
+
+Q_DECLARE_INTERFACE(qx::ui::SettingsPanel, "net.gejza.qx.settings")
 
 #endif // QXWIDGETS_UI_SETTINGSPANEL_H
