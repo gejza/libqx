@@ -86,6 +86,7 @@ public:
 	//bool dropMimeData(const QMimeData *data, Qt::DropAction action,
 	//				  int row, int column, const QModelIndex &parent) override;
 	Qt::ItemFlags flags(const QModelIndex &index) const override;
+    QHash<int, QByteArray> roleNames() const override;
 	using QObject::parent;
 protected:
 	//QAbstractTableModel(QAbstractItemModelPrivate &dd, QObject *parent);

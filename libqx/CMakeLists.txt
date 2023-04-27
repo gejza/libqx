@@ -119,6 +119,8 @@ qt_add_library(qx SHARED
     src/ui/abstractitemmodel.h
     src/utils.cpp
     src/utils.h
+    src/objectpropertymodel.h
+    src/objectpropertymodel.cpp
 )
 
 

@@ -139,8 +139,13 @@ Qt::ItemFlags AbstractTableModel::flags(const QModelIndex &index) const
 {
 	Qt::ItemFlags f = Super::flags(index);
 	if (index.isValid())
-		f |= Qt::ItemNeverHasChildren;
-	return f;
+        f |= Qt::ItemNeverHasChildren;
+    return f;
+}
+
+QHash<int, QByteArray> AbstractTableModel::roleNames() const
+{
+    return {{Qt::DisplayRole, "display"}};
 }
 
 QModelIndex AbstractTableModel::parent(const QModelIndex &) const
