@@ -163,7 +163,7 @@ QString ScriptEngine::runCmd(const QString &cmd)
 
 QStringList ScriptEngine::complete(const QString &cmd, QString &prefix)
 {
-	QStringList sl = cmd.split('.', Qt::KeepEmptyParts);
+    QStringList sl = cmd.isEmpty() ? QStringList() : cmd.split('.', Qt::KeepEmptyParts);
 	return vm::QJSRef::create(m_engine->globalObject())->findMember(sl)->lsm(prefix);
 }
 

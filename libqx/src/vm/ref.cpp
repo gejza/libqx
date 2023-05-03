@@ -29,7 +29,7 @@ ObjRef AbstractRef::member(const QString &n) const
 
 ObjRef AbstractRef::findMember(const QStringList &n) const
 {
-	if (n.isEmpty()) {
+    if (n.isEmpty() || n.value(0).isEmpty()) {
 		return ObjRef(this);
 	}
 	return member(n.value(0))->findMember(n.mid(1));
