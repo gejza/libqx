@@ -19,12 +19,11 @@ namespace qx {
 
 ScriptEngine* ScriptEngine::self = nullptr;
 
-ScriptEngine::ScriptEngine(QObject *parent)
-	: Super(parent)
+ScriptEngine::ScriptEngine(QJSEngine* engine, QObject *parent)
+    : Super(parent), m_engine(engine)
 {
 	Q_ASSERT(self == nullptr);
 	self = this;
-	m_engine = new QJSEngine(this);
 	m_module = new ScriptModule(this);
 	registerObject(QStringLiteral("core"), m_module);
 	registerObject(QStringLiteral("app"), QCoreApplication::instance());
@@ -41,9 +40,19 @@ ScriptEngine::~ScriptEngine()
 ScriptEngine *ScriptEngine::instance()
 {
 	if (!self) {
-		new ScriptEngine(QCoreApplication::instance());
-	}
-	return self;
+        qWarning() << "JS Engine not created, create default QJSEngine";
+        new ScriptEngine(new QJSEngine(qApp), qApp);
+    }
+    return self;
+}
+
+void ScriptEngine::initEngine(QJSEngine* engine, QObject* parent)
+{
+    if (self) {
+        //TODO assert
+        qCritical() << "Script Engine already created";
+    }
+    new ScriptEngine(engine, parent);
 }
 
 QJSValue ScriptEngine::evaluate(const QString &program,

@@ -170,7 +170,7 @@ int main(int argc, char *argv[])
 		//qx::vm::ContextStdOut cctx(nullptr);
 		//qx::vm::Env::instance()->runCmd(parser.positionalArgumentList.join(' '), &cctx);
 	}
-	c.process(true);
+    c.process(false);
 	//a.dumpObjectInfo();
 	return a.exec();
 }
