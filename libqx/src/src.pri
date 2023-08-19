@@ -49,7 +49,7 @@ include(script/script.pri)
 
 !android {
 SOURCES += \
-#	$$PWD/log.cpp \
+        $$PWD/log.cpp \
 	$$PWD/logprivate.cpp \
 	$$PWD/plugin.cpp \
 	$$PWD/pluginmanager.cpp \

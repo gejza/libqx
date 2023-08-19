@@ -6,6 +6,8 @@ add_library(qxwidgets SHARED
     src/dialog/selectitemdialog.h
     src/dialog/settingsdialog.cpp
     src/dialog/settingsdialog.h
+    src/dialog/aboutpluginsdialog.cpp
+    src/dialog/aboutpluginsdialog.h
     src/libqxwidgets_global.h
     src/mainwindow.cpp
     src/mainwindow.h
