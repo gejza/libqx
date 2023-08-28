@@ -1,3 +1,5 @@
+find_package(BerkeleyDB REQUIRED)
+
 add_library(qxdb
     src/db/dbt.h
     src/db/dbtablemodel.cpp

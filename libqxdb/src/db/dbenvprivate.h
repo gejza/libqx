@@ -39,7 +39,11 @@ public:
 	DB_TXN* pushTxn(DB_TXN* txn);
 	void popTxn(DB_TXN* txn);
 
+#ifdef Q_OS_MAC
+    static void msgcall_fn(const DB_ENV *dbenv, const char *msg, const char*);
+#else
 	static void msgcall_fn(const DB_ENV *dbenv, const char *msg);
+#endif
 	static void feedback_fn(DB_ENV *dbenv, int opcode, int percent);
 	static void errcall_fn(const DB_ENV *dbenv, const char *errpfx, const char *msg);
 	static int yield_fn(u_long sec, u_long usecs);

@@ -97,9 +97,11 @@ void DbEnvPrivate::popTxn(DB_TXN *txn)
 	_txn =txn;
 }
 
-
-
+#ifdef Q_OS_MAC
+void DbEnvPrivate::msgcall_fn(const DB_ENV *dbenv, const char *msg, const char*)
+#else
 void DbEnvPrivate::msgcall_fn(const DB_ENV *dbenv, const char *msg)
+#endif
 {
 	Q_UNUSED(dbenv);
 	dbInfo() << "msgcall:" << msg;
