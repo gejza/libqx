@@ -13,18 +13,37 @@ class ModelColumn
 {
 public:
 	QString name;
-	using RoleFnc = std::function<QVariant(T* v)>;
+    using RoleFnc = std::function<QVariant(const T* v)>;
 	using SetFnc = std::function<void(T* v, const QVariant& val)>;
 	QMap<int, RoleFnc> roles;
 	SetFnc setd;
-	virtual QVariant data(T* v, int role);
+    QVariant data(const T& v, int role) const {
+        if (roles.contains(role)) {
+            return roles.value(role)(&v);
+        }
+        if (role == Qt::DisplayRole) {
+            return data(v, Qt::EditRole);
+        }
+        return QVariant();
+    }
+    auto* setFunc(int role, RoleFnc fnc) {
+        roles.insert(role, std::move(fnc));
+        return this;
+    }
 
 	template<typename T2>
-	void bin(int role, std::function<QVariant(T2*)> fnc) {
+    void setBinFunc(int role, std::function<QVariant(T2*)> fnc) {
 		roles.insert(role, [fnc](T* v) -> QVariant {
 			return fnc(dynamic_cast<T2*>(v));
 		});
 	}
+
+    static ModelColumn* make(const QString& title, RoleFnc fnc) {
+        auto* ret = new ModelColumn();
+        ret->name = title;
+        ret->roles.insert(Qt::EditRole, std::move(fnc));
+        return ret;
+    }
 };
 
 class LIBQX_EXPORT AbstractModel : public QAbstractItemModel

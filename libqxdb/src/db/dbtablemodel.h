@@ -2,7 +2,7 @@
 #define QX_DB_DBTABLEMODEL_H
 
 #include "../libqxdb_global.h"
-#include <QAbstractTableModel>
+#include <qx/abstractmodel.h>
 
 namespace qx {
 namespace db {
@@ -12,18 +12,23 @@ class DbEnv;
 class LIBQXDB_EXPORT DbTableModel : public QAbstractTableModel
 {
 	Q_OBJECT
-	using Super = QAbstractTableModel;
+    using Super = QAbstractTableModel;
 public:
 	struct Row
 	{
 		QByteArray k;
 		QByteArray d;
 	};
-	using FStr = std::function<QVariant(const Row&)>;
+    using Column = qx::ModelColumn<Row>;
 
 	explicit DbTableModel(qx::db::DbEnv* db, int dbnum, QObject *parent = nullptr);
 
-	void addColumn(const QString& name, FStr f);
+    Column* addColumn(Column* c);
+    //template<class... Args>
+    Column* addColumn(const QString& title, Column::RoleFnc fnc) {
+        return addColumn(Column::make(title, std::move(fnc)));
+    }
+
 	// Header:
 	QVariant headerData(int section, Qt::Orientation orientation, int role = Qt::DisplayRole) const override;
 
@@ -40,13 +45,7 @@ private:
 	int m_dbNum = 0;
 	bool m_fetchMore = true;
 	QList<Row> m_rows;
-
-	struct Column
-	{
-		QString name;
-		FStr f;
-	};
-	QList<Column> m_cols;
+    QVector<Column*> m_cols;
 };
 
 } // namespace db

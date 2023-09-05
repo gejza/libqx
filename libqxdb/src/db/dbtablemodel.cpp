@@ -9,16 +9,15 @@ namespace db {
 DbTableModel::DbTableModel(qx::db::DbEnv *db, int dbnum, QObject *parent)
 	: Super(parent), m_db(db), m_dbNum(dbnum)
 {
+    qDeleteAll(m_cols);
 }
 
-void DbTableModel::addColumn(const QString &name, DbTableModel::FStr f)
+DbTableModel::Column* DbTableModel::addColumn(Column* c)
 {
 	beginInsertColumns(QModelIndex(), m_cols.count(), m_cols.count());
-	Column c;
-	c.name = name;
-	c.f = f;
 	m_cols.append(c);
 	endInsertColumns();
+    return c;
 }
 
 QVariant DbTableModel::headerData(int section, Qt::Orientation orientation, int role) const
@@ -26,8 +25,8 @@ QVariant DbTableModel::headerData(int section, Qt::Orientation orientation, int 
 	if (orientation != Qt::Horizontal || role != Qt::DisplayRole) {
 		return QVariant();
 	}
-	if (section < m_cols.count()) {
-		return m_cols.at(section).name;
+    if (section < m_cols.count()) {
+        return m_cols.at(section)->name;
 	}
 
 	return QVariant();
@@ -53,18 +52,7 @@ QVariant DbTableModel::data(const QModelIndex &index, int role) const
 {
 	if (!index.isValid())
 		return QVariant();
-
-	if (role == Qt::DisplayRole) {
-		return data(index, Qt::EditRole);
-    }
-    if (role == Qt::ToolTipRole) {
-        return data(index, Qt::EditRole);
-    }
-	if (role == Qt::EditRole) {
-		return m_cols.at(index.column()).f(m_rows.at(index.row()));
-	}
-
-	return QVariant();
+    return m_cols.at(index.column())->data(m_rows.at(index.row()), role);
 }
 
 void DbTableModel::fetchMore(const QModelIndex &parent)
