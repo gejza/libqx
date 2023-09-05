@@ -56,7 +56,10 @@ QVariant DbTableModel::data(const QModelIndex &index, int role) const
 
 	if (role == Qt::DisplayRole) {
 		return data(index, Qt::EditRole);
-	}
+    }
+    if (role == Qt::ToolTipRole) {
+        return data(index, Qt::EditRole);
+    }
 	if (role == Qt::EditRole) {
 		return m_cols.at(index.column()).f(m_rows.at(index.row()));
 	}

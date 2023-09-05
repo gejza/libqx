@@ -20,8 +20,7 @@ MainWindow::MainWindow(QWidget *parent)
 
 void MainWindow::init()
 {
-	QSettings settings;
-	readSettings(settings);
+    readSettings(appSettings());
 }
 
 void MainWindow::readSettings(QSettings &settings)
@@ -53,8 +52,7 @@ void MainWindow::writeSettings(QSettings& settings)
 
 void MainWindow::closeEvent(QCloseEvent *event)
 {
-	QSettings settings;
-	writeSettings(settings);
+    writeSettings(appSettings());
 	Super::closeEvent(event);
 }
 
@@ -67,8 +65,14 @@ QDockWidget *MainWindow::dockIt2(QWidget *widget, Qt::DockWidgetArea area)
 	dock->setWidget(widget);
 	connect(widget, &QWidget::windowTitleChanged, dock, &QDockWidget::setWindowTitle);
 	connect(widget, &QWidget::windowIconChanged, dock, &QDockWidget::setWindowIcon);
-	addDockWidget(area, dock);
-	return dock;
+    addDockWidget(area, dock);
+    return dock;
+}
+
+QSettings &MainWindow::appSettings()
+{
+    static QSettings pref;
+    return pref;
 }
 
 } // namespace qx

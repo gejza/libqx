@@ -20,6 +20,8 @@ protected:
 	virtual void writeSettings(QSettings &settings);
 	void closeEvent(QCloseEvent *event) override;
 	QDockWidget *dockIt2(QWidget* widget, Qt::DockWidgetArea area);
+
+    virtual QSettings& appSettings();
 private:
 };
 
