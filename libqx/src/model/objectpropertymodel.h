@@ -1,17 +1,18 @@
-#ifndef QX_OBJECTPROPERTYMODEL_H
-#define QX_OBJECTPROPERTYMODEL_H
+#ifndef QX_MODEL_OBJECTPROPERTYMODEL_H
+#define QX_MODEL_OBJECTPROPERTYMODEL_H
 
 #include "abstractmodel.h"
 
 namespace qx {
+namespace model {
 
-class LIBQX_EXPORT ObjectPropertyModel : public AbstractTableModel
+class LIBQX_EXPORT ObjectPropertyModel : public QAbstractTableModel
 {
     Q_OBJECT
     //QML_ELEMENT
     //QML_ADDED_IN_MINOR_VERSION(1)
 
-    using Super = AbstractTableModel;
+    using Super = QAbstractTableModel;
 public:
     explicit ObjectPropertyModel(QObject* object = nullptr, QObject* parent = nullptr);
 
@@ -33,6 +34,7 @@ private:
     QObject* _object = nullptr;
 };
 
+} // namespace model
 } // namespace qx
 
-#endif // QX_OBJECTPROPERTYMODEL_H
+#endif // QX_MODEL_OBJECTPROPERTYMODEL_H

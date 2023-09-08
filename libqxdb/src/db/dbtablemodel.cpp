@@ -12,24 +12,9 @@ DbTableModel::DbTableModel(qx::db::DbEnv *db, int dbnum, QObject *parent)
     qDeleteAll(m_cols);
 }
 
-DbTableModel::Column* DbTableModel::addColumn(Column* c)
+DbTableModel::DataType DbTableModel::fetchRow(int row) const
 {
-	beginInsertColumns(QModelIndex(), m_cols.count(), m_cols.count());
-	m_cols.append(c);
-	endInsertColumns();
-    return c;
-}
-
-QVariant DbTableModel::headerData(int section, Qt::Orientation orientation, int role) const
-{
-	if (orientation != Qt::Horizontal || role != Qt::DisplayRole) {
-		return QVariant();
-	}
-    if (section < m_cols.count()) {
-        return m_cols.at(section)->name;
-	}
-
-	return QVariant();
+    return m_rows.at(row);
 }
 
 int DbTableModel::rowCount(const QModelIndex &parent) const
@@ -38,21 +23,6 @@ int DbTableModel::rowCount(const QModelIndex &parent) const
 		return 0;
 
 	return m_rows.count();
-}
-
-int DbTableModel::columnCount(const QModelIndex &parent) const
-{
-	if (parent.isValid())
-		return 0;
-
-	return m_cols.count();
-}
-
-QVariant DbTableModel::data(const QModelIndex &index, int role) const
-{
-	if (!index.isValid())
-		return QVariant();
-    return m_cols.at(index.column())->data(m_rows.at(index.row()), role);
 }
 
 void DbTableModel::fetchMore(const QModelIndex &parent)

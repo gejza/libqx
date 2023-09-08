@@ -3,6 +3,7 @@
 #include <QMetaProperty>
 
 namespace qx {
+namespace model {
 
 ObjectPropertyModel::ObjectPropertyModel(QObject *object, QObject *parent)
     : Super(parent)
@@ -90,4 +91,5 @@ QVariant ObjectPropertyModel::data(const QModelIndex &index, int role) const
     return QVariant();
 }
 
+} // namespace model
 } // namespace qx

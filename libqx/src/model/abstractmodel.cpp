@@ -1,6 +1,7 @@
 #include "abstractmodel.h"
 
 namespace qx {
+namespace model {
 
 AbstractModel::AbstractModel(QObject *parent)
 	: QAbstractItemModel(parent)
@@ -140,12 +141,25 @@ Qt::ItemFlags AbstractTableModel::flags(const QModelIndex &index) const
 	Qt::ItemFlags f = Super::flags(index);
 	if (index.isValid())
         f |= Qt::ItemNeverHasChildren;
+    if (auto* col = getColumn(index.column())) {
+        f |= col->flags();
+    }
     return f;
 }
 
 QHash<int, QByteArray> AbstractTableModel::roleNames() const
 {
     return {{Qt::DisplayRole, "display"}};
+}
+
+QVariant AbstractTableModel::headerData(int section, Qt::Orientation orientation, int role) const
+{
+    if (orientation != Qt::Horizontal || role != Qt::DisplayRole)
+        return QVariant();
+    if (auto* col = getColumn(section)) {
+        return col->name;
+    }
+    return QVariant();
 }
 
 QModelIndex AbstractTableModel::parent(const QModelIndex &) const
@@ -160,4 +174,5 @@ bool AbstractTableModel::hasChildren(const QModelIndex &parent) const
 	return false;
 }
 
+} // namespace model
 } // namespace qx

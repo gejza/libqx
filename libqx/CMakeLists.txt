@@ -38,8 +38,12 @@ set(VM_SOURCES     src/vm/ast.cpp
 qt_add_library(qx SHARED
     ${VM_SOURCES}
     ${SCRIPT_SOURCES}
-    src/abstractmodel.cpp
-    src/abstractmodel.h
+    src/model/abstractmodel.cpp
+    src/model/abstractmodel.h
+    src/model/objectpropertymodel.h
+    src/model/objectpropertymodel.cpp
+    src/model/modelcolumn.h
+    src/model/modelcolumn.cpp
     src/cache.cpp
     src/cache.h
     src/cbor.cpp
@@ -115,12 +119,11 @@ qt_add_library(qx SHARED
     src/task/taskobject.h
     src/task/tasktimer.cpp
     src/task/tasktimer.h
-    src/ui/abstractitemmodel.cpp
-    src/ui/abstractitemmodel.h
+
+
     src/utils.cpp
     src/utils.h
-    src/objectpropertymodel.h
-    src/objectpropertymodel.cpp
+
 )
 
 

@@ -1,2 +1,0 @@
-#include "../../src/abstractmodel.h"
-

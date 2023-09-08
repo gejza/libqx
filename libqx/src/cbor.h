@@ -4,6 +4,7 @@
 #include "libqx_global.h"
 
 #include <QCborStreamWriter>
+#include <QCborStreamReader>
 
 namespace qx {
 
@@ -15,6 +16,14 @@ public:
 	QByteArray data() const {return _d;}
 private:
 	QByteArray _d;
+};
+
+class LIBQX_EXPORT CborReader : public QCborStreamReader
+{
+    using Super = QCborStreamReader;
+public:
+    QString decodeString();
+    QByteArray decodeByteArray();
 };
 
 QString LIBQX_EXPORT dumpCbor(const QByteArray& data);

@@ -76,6 +76,38 @@ CborWriter::CborWriter()
 
 }
 
+QString CborReader::decodeString()
+{
+    QString result;
+    auto r = Super::readString();
+    while (r.status == QCborStreamReader::Ok) {
+        result += r.data;
+        r = Super::readString();
+    }
+
+    if (r.status == QCborStreamReader::Error) {
+        // handle error condition
+        result.clear();
+    }
+    return result;
+}
+
+QByteArray CborReader::decodeByteArray()
+{
+    QByteArray result;
+    auto r = Super::readByteArray();
+    while (r.status == QCborStreamReader::Ok) {
+        result += r.data;
+        r = Super::readByteArray();
+    }
+
+    if (r.status == QCborStreamReader::Error) {
+        // handle error condition
+        result.clear();
+    }
+    return result;
+}
+
 /*
  * 		// Handle some basic types
 		if (type == QCborStreamReader::UnsignedInteger)
