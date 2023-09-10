@@ -23,6 +23,10 @@ add_library(qxwidgets SHARED
     src/ui/settingspanel.h
     src/ui/widget2.cpp
     src/ui/widget2.h
+    src/model/tablewidget.h
+    src/model/tablewidget.cpp
+    src/model/styleddelegate.h
+    src/model/styleddelegate.cpp
 )
 
 target_compile_definitions(qxwidgets PRIVATE LIBQXWIDGETS_LIBRARY=1)
@@ -51,6 +55,7 @@ add_library(qxpropertybrowser SHARED
     src/qtpropertybrowser/qttreepropertybrowser.h
     src/qtpropertybrowser/qtvariantproperty.cpp
     src/qtpropertybrowser/qtvariantproperty.h
+
 )
 
 if(WIN32)

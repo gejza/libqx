@@ -2,7 +2,7 @@
 #define QX_DB_DBTABLEMODEL_H
 
 #include "../libqxdb_global.h"
-#include <qx/model/abstractmodel.h>
+#include <qx/model/tablemodel.h>
 
 namespace qx {
 namespace db {

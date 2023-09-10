@@ -17,7 +17,7 @@ class LIBQX_EXPORT IModelPaintDelegate
 {
 public:
     virtual ~IModelPaintDelegate();
-    virtual void paint(QPainter* painter, const QStyleOptionViewItem &option, const QVariant& data) const = 0;
+    virtual bool paint(QPainter* painter, const QStyleOptionViewItem &option, const QVariant& data) const = 0;
     virtual QSize sizeHint(const QStyleOptionViewItem &option) const = 0;
 };
 

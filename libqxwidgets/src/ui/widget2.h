@@ -5,6 +5,8 @@
 
 #include <QWidget>
 
+QT_FORWARD_DECLARE_CLASS(QSettings)
+
 class QVBoxLayout;
 class QToolBar;
 
@@ -17,9 +19,11 @@ class LIBQXWIDGETS_EXPORT Widget2 : public QWidget
 	using Super = QWidget;
 public:
 	explicit Widget2(QWidget *parent = nullptr);
-	void addMessage(const QString& msg, const QIcon& icon);
+    void addMessage(const QString& msg, const QIcon& icon);
+    QToolBar* toolBar();
+    virtual void readSettings(QSettings &settings);
+    virtual void writeSettings(QSettings &settings);
 protected:
-	QToolBar* toolBar();
 
 	QToolBar* _tb = nullptr;
 	QVBoxLayout *layout = nullptr;

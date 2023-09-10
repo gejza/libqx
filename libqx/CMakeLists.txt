@@ -44,6 +44,10 @@ qt_add_library(qx SHARED
     src/model/objectpropertymodel.cpp
     src/model/modelcolumn.h
     src/model/modelcolumn.cpp
+    src/model/tablemodel.h
+    src/model/tablemodel.cpp
+    src/model/proxymodel.h
+    src/model/proxymodel.cpp
     src/cache.cpp
     src/cache.h
     src/cbor.cpp
@@ -123,7 +127,6 @@ qt_add_library(qx SHARED
 
     src/utils.cpp
     src/utils.h
-
 )
 
 

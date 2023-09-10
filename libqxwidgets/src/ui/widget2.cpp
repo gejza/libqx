@@ -30,8 +30,18 @@ QToolBar *Widget2::toolBar()
 		_tb = new QToolBar(this);
 		layout->insertWidget(0, _tb);
 		_infoPos++;
-	}
-	return _tb;
+    }
+    return _tb;
+}
+
+void Widget2::readSettings(QSettings& settings)
+{
+
+}
+
+void Widget2::writeSettings(QSettings& settings)
+{
+
 }
 
 } // namespace ui
