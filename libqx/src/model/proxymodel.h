@@ -7,46 +7,51 @@
 
 namespace qx {
 namespace model {
+class AbstractModel;
+class AbstractProxyModel;
 
 template<typename T>
 class TableModel;
 
-template<typename T>
-class ProxyModel : public QSortFilterProxyModel
+class LIBQX_EXPORT IFilterRule {
+public:
+    virtual ~IFilterRule();
+    void setChecked(bool check);
+    bool checked = false;
+    bool excluded = false;
+    virtual bool filter(int row, const AbstractModel* model) const = 0;
+    AbstractProxyModel* proxyModel = nullptr;
+};
+
+class LIBQX_EXPORT AbstractProxyModel : public QSortFilterProxyModel
 {
     using Super = QSortFilterProxyModel;
 public:
-    using ModelType = TableModel<T>;
-    using AcceptFnc = std::function<bool(const T& v)>;
-
     using Super::Super;
+    ~AbstractProxyModel() override;
+    bool filterAcceptsRow(int source_row, const QModelIndex& source_parent) const override;
 
-    bool filterAcceptsRow(int source_row, const QModelIndex& source_parent) const override {
-        if (!Super::filterAcceptsRow(source_row, source_parent)) {
-            return false;
-        }
-        auto* s = src();
-        if (!s) {
-            return true;
-        }
-        for (const auto& f : mFilters) {
-            if (!f(s->fetchRow(source_row))) {
-                return false;
-            }
-        }
-        return true;
-    }
-    void addFnc(AcceptFnc fnc) {
-        mFilters.append(fnc);
+    void addRule(IFilterRule* rule) {
+        rule->proxyModel = this;
+        mFilters.append(rule);
         invalidateFilter();
     }
-    QList<AcceptFnc> mFilters;
-
-    ModelType* src() const {
-        auto* s = dynamic_cast<ModelType*>(sourceModel());
-        assert(s);
-        return s;
+    void updateFilter() {
+        invalidateFilter();
     }
+    QList<IFilterRule*> mFilters;
+};
+
+template<typename T>
+class LIBQX_EXPORT FilterRule : public IFilterRule {
+    using Super = IFilterRule;
+public:
+    using ModelType = TableModel<T>;
+    using FilterFunc = std::function<bool(const T)>;
+    bool filter(int row, const AbstractModel* model) const override {
+        return fnc(dynamic_cast<const ModelType*>(model)->fetchRow(row));
+    }
+    FilterFunc fnc;
 };
 
 } // namespace model

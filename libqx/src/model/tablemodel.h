@@ -7,14 +7,10 @@ namespace qx {
 namespace model {
 
 template<typename T>
-class ProxyModel;
-
-template<typename T>
 class TableModel : public AbstractTableModel
 {
     using Super = AbstractTableModel;
 public:
-    using Proxy = ProxyModel<T>;
     using Column = ModelColumn<T>;
     using DataType = T;
 
