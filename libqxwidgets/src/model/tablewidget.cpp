@@ -1,5 +1,6 @@
 #include "tablewidget.h"
 #include "styleddelegate.h"
+#include "modelcolumnsmenu.h"
 
 #include <qx/model/abstractmodel.h>
 
@@ -9,6 +10,7 @@
 #include <QHeaderView>
 #include <QMenu>
 #include <QSettings>
+#include <QMenu>
 
 namespace qx {
 namespace model {
@@ -30,16 +32,17 @@ TableWidget::TableWidget(QWidget* parent)
     m_view->horizontalHeader()->setContextMenuPolicy(Qt::CustomContextMenu);
     connect(m_view->horizontalHeader(), &QHeaderView::customContextMenuRequested, this, [this](const QPoint& p){
         QHeaderView* header_view = m_view->horizontalHeader();
-        QMenu m;
-        for (int i = 0; i < header_view->count(); i++) {
-            QAction* act = m.addAction(header_view->model()->headerData(i, Qt::Horizontal, Qt::DisplayRole).toString());
-            act->setData(i);
-            act->setCheckable(true);
-            act->setChecked(!header_view->isSectionHidden(i));
-        }
-        QAction* a = m.exec(header_view->mapToGlobal(p));
-        if (a) {
-            header_view->setSectionHidden(a->data().toInt(), !a->isChecked());
+        ModelColumnsMenu m(header_view);
+        m.exec(header_view->mapToGlobal(p));
+    });
+    m_view->setContextMenuPolicy(Qt::CustomContextMenu);
+    connect(m_view, &QTableView::customContextMenuRequested, this, [this](const QPoint& p){
+        auto idx = m_view->indexAt(p);
+        if (idx.isValid() && m_model) {
+            const auto al = m_model->getContextActions(mapToSource(idx));
+            if (!al.isEmpty()) {
+                QMenu::exec(al, m_view->mapToGlobal(p), nullptr, this);
+            }
         }
     });
 
@@ -102,6 +105,11 @@ QByteArray TableWidget::saveHeaderState() const
 bool TableWidget::restoreHeaderState(const QByteArray& state)
 {
     return m_view->horizontalHeader()->restoreState(state);
+}
+
+QModelIndex TableWidget::mapToSource(const QModelIndex& idx) const
+{
+    return m_proxyModel ? m_proxyModel->mapToSource(idx) : idx;
 }
 
 void TableWidget::readSettings(QSettings& settings)

@@ -6,8 +6,41 @@
 #include <QVariant>
 #include <functional>
 
+
+QT_FORWARD_DECLARE_CLASS(QAction)
+
 namespace qx {
 namespace model {
+
+// base class
+class LIBQX_EXPORT IModelPaintDelegate
+{
+public:
+    virtual ~IModelPaintDelegate();
+    virtual bool paint(QPainter* painter, const QStyleOptionViewItem &option, const QVariant& data) const = 0;
+    virtual QSize sizeHint(const QStyleOptionViewItem &option) const = 0;
+};
+
+class LIBQX_EXPORT IModelEditorDelegate
+{
+public:
+    virtual ~IModelEditorDelegate();
+    virtual QWidget *createEditor(QWidget *parent, const QStyleOptionViewItem &option,
+                                  const QModelIndex &index) const = 0;
+    virtual bool setEditorData(QWidget *editor, const QModelIndex &index) const;
+    virtual bool setModelData(QWidget *editor, QAbstractItemModel *model,
+                              const QModelIndex &index) const;
+};
+
+template<typename EDITOR>
+class EditorDelegate : public qx::model::IModelEditorDelegate
+{
+public:
+    QWidget *createEditor(QWidget *parent, const QStyleOptionViewItem &option,
+                          const QModelIndex &index) const override {
+        return new EDITOR(parent);
+    }
+};
 
 class LIBQX_EXPORT AbstractModel : public QAbstractItemModel
 {
@@ -15,6 +48,11 @@ class LIBQX_EXPORT AbstractModel : public QAbstractItemModel
 
 	using Super = QAbstractItemModel;
 public:
+    enum {
+        ColumnRole = Qt::UserRole + 10,
+        PaintDelegateRole,
+        EditorDelegateRole,
+    };
 	explicit AbstractModel(QObject *parent = nullptr);
 };
 
@@ -31,6 +69,7 @@ public:
 	Qt::ItemFlags flags(const QModelIndex &index) const override;
     QHash<int, QByteArray> roleNames() const override;
 	using QObject::parent;
+    virtual QList<QAction*> getContextActions(const QModelIndex &index) const {return QList<QAction*>();}
 
     virtual IModelColumn* getColumn(int col) const = 0;
 

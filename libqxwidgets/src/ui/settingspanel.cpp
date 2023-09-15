@@ -1,6 +1,11 @@
 #include "settingspanel.h"
 
+#include "../ui/filepatheditorwidget.h"
+
 #include <QEvent>
+#include <QSpinBox>
+#include <QComboBox>
+#include <QCheckBox>
 
 namespace qx {
 namespace ui {
@@ -76,6 +81,27 @@ bool SettingsPanel::isDirty() const
 void SettingsPanel::setIsDirty(bool is_dirty)
 {
 	m_isDirty = is_dirty;
+}
+
+void SettingsPanel::autoConnectEditors(QWidget* parent) {
+    auto join = [this](QWidget*w){
+        if (auto* sw = qobject_cast<QSpinBox*>(w)) {
+            connect(sw, &QSpinBox::valueChanged, this, &SettingsPanel::dirtifySettings);
+        }
+        if (auto* sw = qobject_cast<qx::ui::FilePathEditorWidget*>(w)) {
+            connect(sw, &qx::ui::FilePathEditorWidget::pathChanged, this, &SettingsPanel::dirtifySettings);
+        }
+        if (auto* sw = qobject_cast<QComboBox*>(w)) {
+            connect(sw, &QComboBox::currentIndexChanged, this, &SettingsPanel::dirtifySettings);
+        }
+        if (auto* sw = qobject_cast<QCheckBox*>(w)) {
+            connect(sw, &QCheckBox::stateChanged, this, &SettingsPanel::dirtifySettings);
+        }
+    };
+
+    for (auto* w : parent->findChildren<QWidget*>()) {
+       join(w);
+    }
 }
 
 } // namespace ui

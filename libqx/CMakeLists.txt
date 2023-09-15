@@ -38,6 +38,7 @@ set(VM_SOURCES     src/vm/ast.cpp
 qt_add_library(qx SHARED
     ${VM_SOURCES}
     ${SCRIPT_SOURCES}
+    include/3rd/boolinq.h
     src/model/abstractmodel.cpp
     src/model/abstractmodel.h
     src/model/objectpropertymodel.h

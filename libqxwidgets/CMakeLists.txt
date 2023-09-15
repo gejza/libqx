@@ -27,6 +27,9 @@ add_library(qxwidgets SHARED
     src/model/tablewidget.cpp
     src/model/styleddelegate.h
     src/model/styleddelegate.cpp
+    src/model/modelcolumnsmenu.h
+    src/model/modelcolumnsmenu.cpp
+    src/ui/filepatheditorwidget.h src/ui/filepatheditorwidget.cpp
 )
 
 target_compile_definitions(qxwidgets PRIVATE LIBQXWIDGETS_LIBRARY=1)
@@ -55,7 +58,6 @@ add_library(qxpropertybrowser SHARED
     src/qtpropertybrowser/qttreepropertybrowser.h
     src/qtpropertybrowser/qtvariantproperty.cpp
     src/qtpropertybrowser/qtvariantproperty.h
-
 )
 
 if(WIN32)

@@ -1,7 +1,27 @@
 #include "abstractmodel.h"
+#include <QWidget>
+#include <QMetaProperty>
 
 namespace qx {
 namespace model {
+
+IModelPaintDelegate::~IModelPaintDelegate() = default;
+
+IModelEditorDelegate::~IModelEditorDelegate()
+{
+
+}
+
+bool IModelEditorDelegate::setEditorData(QWidget* editor, const QModelIndex& index) const
+{
+    editor->metaObject()->userProperty().write(editor, index.data(Qt::EditRole));
+    return true;
+}
+
+bool IModelEditorDelegate::setModelData(QWidget* editor, QAbstractItemModel* model, const QModelIndex& index) const
+{
+    model->setData(index, editor->metaObject()->userProperty().read(editor));
+}
 
 AbstractModel::AbstractModel(QObject *parent)
 	: QAbstractItemModel(parent)
@@ -154,10 +174,15 @@ QHash<int, QByteArray> AbstractTableModel::roleNames() const
 
 QVariant AbstractTableModel::headerData(int section, Qt::Orientation orientation, int role) const
 {
-    if (orientation != Qt::Horizontal || role != Qt::DisplayRole)
+    if (orientation != Qt::Horizontal)
         return QVariant();
-    if (auto* col = getColumn(section)) {
-        return col->name;
+    if (role == Qt::EditRole) {
+        if (auto* col = getColumn(section)) {
+            return col->name;
+        }
+    }
+    if (role == Qt::DisplayRole) {
+        return headerData(section, orientation, Qt::EditRole);
     }
     return QVariant();
 }

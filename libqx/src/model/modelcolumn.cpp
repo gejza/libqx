@@ -1,5 +1,7 @@
 #include "modelcolumn.h"
 
+#include <QAbstractItemModel>
+
 namespace qx {
 namespace model {
 
@@ -10,7 +12,7 @@ Qt::ItemFlags IModelColumn::flags() const
     return Qt::NoItemFlags;
 }
 
-IModelPaintDelegate::~IModelPaintDelegate() = default;
+
 
 
 } // namespace model

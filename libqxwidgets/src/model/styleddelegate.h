@@ -6,6 +6,7 @@
 
 namespace qx {
 namespace model {
+class IModelColumn;
 
 class LIBQXWIDGETS_EXPORT StyledDelegate : public QStyledItemDelegate
 {
@@ -29,6 +30,8 @@ public:
 
     QSize sizeHint(const QStyleOptionViewItem &option,
                    const QModelIndex &index) const override;
+protected:
+    IModelColumn* getColumn(const QModelIndex &index) const;
 };
 
 } // namespace model

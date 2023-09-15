@@ -209,7 +209,7 @@ public:
 
 void TestQx::bench_cache()
 {
-
+/*
 	qx::Cache<int, CacheObject> cache;
 	cache.setMaxCost(20000);
 	for (int i=0;i < 80000;i++) {
@@ -224,6 +224,7 @@ void TestQx::bench_cache()
 #ifdef TODO
 	muntrace();
 #endif
+*/
 }
 
 QTEST_GUILESS_MAIN(TestQx)

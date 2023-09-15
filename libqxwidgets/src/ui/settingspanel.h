@@ -30,6 +30,8 @@ protected:
 	void onEndSaveSettings();
     virtual void onLocalization() {}
 
+    void autoConnectEditors(QWidget* parent);
+
 	// Settings to use to save/load.
 	//Settings* settings() const;
     void changeEvent(QEvent *e) override;

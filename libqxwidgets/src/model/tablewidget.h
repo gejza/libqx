@@ -20,20 +20,20 @@ public:
     void setModel(model::AbstractTableModel* model);
     void setProxyModel(QAbstractProxyModel* proxy);
     void setDefaultProxyModel();
+    void readSettings(QSettings& settings) override;
+    void writeSettings(QSettings& settings) override;
 
     QByteArray saveHeaderState() const;
     bool restoreHeaderState(const QByteArray &state);
 
     Q_SIGNAL void activatedItem(const QModelIndex& idx);
 protected:
+    QModelIndex mapToSource(const QModelIndex& idx) const;
+
     QTableView* m_view = nullptr;
     QAbstractProxyModel* m_proxyModel = nullptr;
     model::AbstractTableModel* m_model = nullptr;
 
-    // Widget2 interface
-public:
-    void readSettings(QSettings& settings) override;
-    void writeSettings(QSettings& settings) override;
 };
 
 } // namespace ui

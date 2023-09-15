@@ -8,18 +8,12 @@
 
 QT_FORWARD_DECLARE_CLASS(QPainter)
 QT_FORWARD_DECLARE_CLASS(QStyleOptionViewItem)
+QT_FORWARD_DECLARE_CLASS(QAbstractItemModel)
 
 namespace qx {
 namespace model {
-
-// base class
-class LIBQX_EXPORT IModelPaintDelegate
-{
-public:
-    virtual ~IModelPaintDelegate();
-    virtual bool paint(QPainter* painter, const QStyleOptionViewItem &option, const QVariant& data) const = 0;
-    virtual QSize sizeHint(const QStyleOptionViewItem &option) const = 0;
-};
+class IModelPaintDelegate;
+class IModelEditorDelegate;
 
 // base class
 class LIBQX_EXPORT IModelColumn
@@ -31,6 +25,7 @@ public:
     virtual Qt::ItemFlags flags() const;
 
     IModelPaintDelegate* paintDelegate = nullptr;
+    IModelEditorDelegate* editorDelegate = nullptr;
 };
 
 // model class

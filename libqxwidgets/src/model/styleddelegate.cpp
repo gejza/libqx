@@ -1,5 +1,6 @@
 #include "styleddelegate.h"
 
+#include <qx/model/abstractmodel.h>
 #include <qx/model/modelcolumn.h>
 
 namespace qx {
@@ -7,41 +8,54 @@ namespace model {
 
 QWidget* StyledDelegate::createEditor(QWidget* parent, const QStyleOptionViewItem& option, const QModelIndex& index) const
 {
-    /*auto* col = index.data(Qt::UserRole).value<qx::model::IModelColumn*>();
-    if (col) {
-        QLineEdit* editor = new QLineEdit(parent);
-        //SelectTagEditor *editor = new SelectTagEditor(parent);
-        //editor->populateList();
-        return editor;
-    }*/
+    auto* del = index.data(AbstractModel::EditorDelegateRole).value<IModelEditorDelegate*>();
+    if (del) {
+        QWidget* e = del->createEditor(parent, option, index);
+        if (e) {
+            return e;
+        }
+    }
+    auto* col = getColumn(index);
+    if (col && col->editorDelegate) {
+        QWidget* e = col->editorDelegate->createEditor(parent, option, index);
+        if (e) {
+            return e;
+        }
+    }
     return Super::createEditor(parent, option, index);
 
 }
 
 void StyledDelegate::setEditorData(QWidget* editor, const QModelIndex& index) const
 {
-    /* auto* col = index.data(Qt::UserRole).value<qx::model::IModelColumn*>();
-    if (col) {
-        auto *e = static_cast<QLineEdit*>(editor);
-        e->setText(col->name);
-        //SelectTagEditor *editor = new SelectTagEditor(parent);
-        //editor->populateList();
+    auto* del = index.data(AbstractModel::EditorDelegateRole).value<IModelEditorDelegate*>();
+    if (del) {
+        del->setEditorData(editor, index);
         return;
-    }*/
+    }
+    auto* col = getColumn(index);
+    if (col && col->editorDelegate) {
+        if (col->editorDelegate->setEditorData(editor, index)) {
+            return;
+        }
+    }
     return Super::setEditorData(editor, index);
-
-    /*auto value = index.model()->data(index, Qt::EditRole).value<qxxx::ObjectId>();
-    auto *e = static_cast<SelectTagEditor*>(editor);
-    e->setTagId(value);*/
 }
 
 void StyledDelegate::setModelData(QWidget* editor, QAbstractItemModel* model, const QModelIndex& index) const
 {
+    auto* del = index.data(AbstractModel::EditorDelegateRole).value<IModelEditorDelegate*>();
+    if (del) {
+        del->setModelData(editor, model, index);
+        return;
+    }
+    auto* col = getColumn(index);
+    if (col && col->editorDelegate) {
+        if (col->editorDelegate->setModelData(editor, model, index)) {
+            return;
+        }
+    }
     Super::setModelData(editor, model, index);
-    /* SelectTagEditor *e = static_cast<SelectTagEditor*>(editor);
-    //spinBox->interpretText();
-    auto value = e->tagId();
-    model->setData(index, QVariant::fromValue(value), Qt::EditRole);*/
 }
 
 void StyledDelegate::updateEditorGeometry(QWidget* editor, const QStyleOptionViewItem& option, const QModelIndex& index) const
@@ -51,7 +65,13 @@ void StyledDelegate::updateEditorGeometry(QWidget* editor, const QStyleOptionVie
 
 void StyledDelegate::paint(QPainter *painter, const QStyleOptionViewItem &option, const QModelIndex &index) const
 {
-    auto* col = index.data(Qt::UserRole).value<IModelColumn*>();
+    auto* del = index.data(AbstractModel::PaintDelegateRole).value<IModelPaintDelegate*>();
+    if (del) {
+        if (del->paint(painter, option, index.data(Qt::EditRole))) {
+            return;
+        }
+    }
+    auto* col = getColumn(index);
     if (col && col->paintDelegate) {
         if (col->paintDelegate->paint(painter, option, index.data(Qt::EditRole))) {
             return;
@@ -62,11 +82,21 @@ void StyledDelegate::paint(QPainter *painter, const QStyleOptionViewItem &option
 
 QSize StyledDelegate::sizeHint(const QStyleOptionViewItem &option, const QModelIndex &index) const
 {
-    auto* col = index.data(Qt::UserRole).value<IModelColumn*>();
+    auto* del = index.data(AbstractModel::PaintDelegateRole).value<IModelPaintDelegate*>();
+    if (del) {
+        return del->sizeHint(option);
+    }
+    auto* col = getColumn(index);
     if (col && col->paintDelegate) {
         return col->paintDelegate->sizeHint(option);
     }
     return Super::sizeHint(option, index);
+}
+
+IModelColumn* StyledDelegate::getColumn(const QModelIndex& index) const
+{
+    auto* col = index.data(AbstractModel::ColumnRole).value<IModelColumn*>();
+    return col;
 }
 
 } // namespace model

@@ -44,9 +44,13 @@ public:
         if (!col) {
             return QVariant();
         }
-        if (role == Qt::UserRole) {
+        if (role == ColumnRole) {
             return QVariant::fromValue(static_cast<qx::model::IModelColumn*>(col));
         }
+        if (role == PaintDelegateRole) {
+            return QVariant::fromValue(col->paintDelegate);
+        }
+
         auto vp = fetchRow(index.row());
         if (vp) {
             return col->data(vp, role);
