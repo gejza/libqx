@@ -244,7 +244,7 @@ QtVariantProperty *ObjectPropertyBrowser::propertyFromMetaProperty(const QMetaPr
 	int type = metaProperty.userType();
 	QtVariantProperty *subProperty = nullptr;
 	if (!metaProperty.isReadable()) {
-		subProperty = m_readOnlyManager->addProperty(QVariant::String, QLatin1String(metaProperty.name()));
+        subProperty = m_readOnlyManager->addProperty(QMetaType::QString, QLatin1String(metaProperty.name()));
 		subProperty->setValue(QLatin1String("< Non Readable >"));
 	} else if (metaProperty.isEnumType()) {
 		if (metaProperty.isFlagType()) {
@@ -285,7 +285,7 @@ QtVariantProperty *ObjectPropertyBrowser::propertyFromMetaProperty(const QMetaPr
 			subProperty = m_manager->addProperty(type, QLatin1String(metaProperty.name()));
 		subProperty->setValue(val);
 	} else {
-		subProperty = m_readOnlyManager->addProperty(QVariant::String, QLatin1String(metaProperty.name()));
+        subProperty = m_readOnlyManager->addProperty(QMetaType::QString, QLatin1String(metaProperty.name()));
 		subProperty->setValue(QLatin1String("< Unknown Type >"));
 		subProperty->setEnabled(false);
 	}

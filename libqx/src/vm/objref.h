@@ -268,9 +268,8 @@ public:
 
 	T val;
 
-	//ObjRef child(const QString &n) const override;
-	QString displayName() const override {
-		return QMetaType::typeName(qMetaTypeId<T>());
+    QString displayName() const override {
+        return QMetaType::fromType<T>().name();
 	}
 };
 

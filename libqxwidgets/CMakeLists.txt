@@ -1,3 +1,6 @@
+#src/ui/consolewidget.cpp
+#src/ui/consolewidget.h
+
 add_library(qxwidgets SHARED
     src/dialog/resourceselectdialog.cpp
     src/dialog/resourceselectdialog.h
@@ -13,8 +16,6 @@ add_library(qxwidgets SHARED
     src/mainwindow.h
     src/tableview.cpp
     src/tableview.h
-    src/ui/consolewidget.cpp
-    src/ui/consolewidget.h
     src/ui/imageview.cpp
     src/ui/imageview.h
     src/ui/infobar.cpp
@@ -36,6 +37,7 @@ target_compile_definitions(qxwidgets PRIVATE LIBQXWIDGETS_LIBRARY=1)
 target_link_libraries(qxwidgets PUBLIC qx Qt6::Core Qt6::Widgets Qt6::Qml)
 target_include_directories(qxwidgets INTERFACE ${CMAKE_CURRENT_SOURCE_DIR}/include ${CMAKE_CURRENT_SOURCE_DIR}/src/qtpropertybrowse)
 
+if(ENABLE_PROPERTYBROWSER)
 add_library(qxpropertybrowser SHARED
     src/libqxwidgets_global.h
     src/objectpropertybrowser.cpp
@@ -68,3 +70,4 @@ target_compile_definitions(qxpropertybrowser PRIVATE LIBQXWIDGETS_LIBRARY=1)
 target_link_libraries(qxpropertybrowser PUBLIC qx Qt6::Core Qt6::Widgets Qt6::Qml)
 target_include_directories(qxpropertybrowser INTERFACE ${CMAKE_CURRENT_SOURCE_DIR}/include ${CMAKE_CURRENT_SOURCE_DIR}/src/qtpropertybrowse)
 
+endif()

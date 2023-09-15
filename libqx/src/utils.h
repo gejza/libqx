@@ -88,7 +88,7 @@ public:
     static QJsonObject rectToJson(const QRect& rect);
     static QRect rectFromJson(const QJsonObject& json);
 
-	static void writeCbor(QCborStreamWriter& writer, const QVariant& value);
+    Q_DECL_DEPRECATED static void writeCbor(QCborStreamWriter& writer, const QVariant& value);
 };
 
 template<typename T>

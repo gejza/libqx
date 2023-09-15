@@ -48,7 +48,7 @@ QString Utils::pathAbsolute(const QString &fp)
 {
 	QString ret = QFileInfo(fp).absoluteFilePath();
 	while (ret.endsWith('/')) {
-		ret.remove(ret.count()-1, 1);
+        ret.remove(ret.size()-1, 1);
 	}
 	return ret;
 }
@@ -251,19 +251,19 @@ QByteArray Utils::jsonToByteArray(const QJsonArray &json)
     return d.toJson();
 }
 
-QVariant toTypedVariant(QVariant::Type type, const QJsonValue& jv)
+QVariant toTypedVariant(QMetaType type, const QJsonValue& jv)
 {
-	switch (type) {
-	case QVariant::Bool:
+    switch (type.id()) {
+    case QMetaType::Bool:
 		return jv.toBool();
-	case QVariant::Int:
-	case QVariant::UInt:
-	case QVariant::LongLong:
-	case QVariant::ULongLong:
+    case QMetaType::Int:
+    case QMetaType::UInt:
+    case QMetaType::LongLong:
+    case QMetaType::ULongLong:
 		return jv.toInt();
-	case QVariant::Double:
+    case QMetaType::Double:
 		return jv.toDouble();
-	case QVariant::String:
+    case QMetaType::QString:
 		return jv.toString();
 	default:
 		qWarning() << "Convert" << jv << "to default" << type;
@@ -286,7 +286,7 @@ void Utils::loadJsonToObject(QObject *o, const QJsonObject &json)
 			continue;
 		}
 		qInfo() << "Writing" << pm.typeName() << pm.name() << it.value();
-		QVariant v = toTypedVariant(pm.type(), it.value());
+        QVariant v = toTypedVariant(pm.metaType(), it.value());
 		if (!pm.write(o, v)) {
 			qWarning() << "Failed set property" << pm.name() << "to" << v;
 		}
@@ -334,10 +334,10 @@ void Utils::writeCbor(QCborStreamWriter &writer, const QVariant &value)
 	}
 	switch (value.userType())
 	{
-	case QVariant::String:
+    case QMetaType::QString:
 		writer.append(value.toString());
 		return;
-	case QVariant::Int:
+    case QMetaType::Int:
 		writer.append(value.toInt());
 		return;
 	}

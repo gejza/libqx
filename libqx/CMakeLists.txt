@@ -3,7 +3,16 @@ set(SCRIPT_SOURCES
     src/scriptengine.cpp
     src/scriptengine.h
     src/scriptmodule.cpp
-    src/scriptmodule.h)
+    src/scriptmodule.h
+
+    src/io/console.cpp
+    src/io/console.h
+    src/io/consoletrait.cpp
+    src/io/consoletrait.h
+
+    src/dobject.cpp
+    src/dobject.h
+)
 
 set(VM_SOURCES     src/vm/ast.cpp
     src/vm/ast.h
@@ -36,8 +45,8 @@ set(VM_SOURCES     src/vm/ast.cpp
 # src/unixsignalwatcher.h
 
 qt_add_library(qx SHARED
-    ${VM_SOURCES}
-    ${SCRIPT_SOURCES}
+    #${VM_SOURCES}
+    #${SCRIPT_SOURCES}
     include/3rd/boolinq.h
     src/model/abstractmodel.cpp
     src/model/abstractmodel.h
@@ -71,16 +80,11 @@ qt_add_library(qx SHARED
     src/di/mixin.h
     src/di/traits.cpp
     src/di/traits.h
-    src/dobject.cpp
-    src/dobject.h
     src/exception.cpp
     src/exception.h
     src/htmlformater.cpp
     src/htmlformater.h
-    src/io/console.cpp
-    src/io/console.h
-    src/io/consoletrait.cpp
-    src/io/consoletrait.h
+
     src/io/inputcontrol.cpp
     src/io/inputcontrol.h
     src/io/iostream.cpp
