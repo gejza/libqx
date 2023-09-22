@@ -69,4 +69,6 @@ static const qx::Category& qx_category() \
 }
 
 
+#define QX_UNREACHABLE() qt_assert("unreachable", __FILE__, __LINE__)
+
 #endif // QX_ASSERT_H

@@ -3,6 +3,7 @@
 #include "printutils.h"
 #include "../utils.h"
 #include "../exception.h"
+#include "../string/format.h"
 
 #include <QByteArray>
 #include <QString>
@@ -294,7 +295,7 @@ void PrintOut::writeProgressSize(const QString &label, qint64 val, qint64 max, q
 	l.setBackgroundColor(Qt::green).setMargin(2);
 	l.addString(label);
 	//l->addString(QString("[%1/%2]").arg(proc, 4))->_margin = 2;
-	l.addString(QString("[%1/%2]").arg(Utils::fileSizeToString(val)).arg(Utils::fileSizeToString(max))).setMargin(2);
+    l.addString(QString("[%1/%2]").arg(string::fileSizeToString(val)).arg(string::fileSizeToString(max))).setMargin(2);
 	if (max > 0) {
 		bl.addProgress(val,max, alred).setMargin(1);
 	}

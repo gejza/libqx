@@ -1,5 +1,6 @@
 #include "stats.h"
 #include "utils.h"
+#include "string/format.h"
 
 namespace qx {
 
@@ -28,14 +29,14 @@ void ExecDurationTimer::stop()
 void ExecDurationCounter::addTime(qint64 ms)
 {
     if (_warningTime && ms > (_warningTime*1000)) {
-        qWarning() << "Function " << _fncName << "exec too long" << Utils::nsecsToString(ms);
+        qWarning() << "Function " << _fncName << "exec too long" << string::nsecsToString(ms);
     }
     _totalTime += ms;
     _count++;
     if (_count >= _maxCount) {
         qInfo() << "Function " << _fncName << "avg duration"
-                << Utils::avgToString(_count, _totalTime, Utils::TimeUnit::NanoSeconds)
-                << Utils::nsecsToString(_totalTime)
+                << string::avgToString(_count, _totalTime, string::TimeUnit::NanoSeconds)
+                << string::nsecsToString(_totalTime)
                 << _count;
         _totalTime = 0;
         _count = 0;

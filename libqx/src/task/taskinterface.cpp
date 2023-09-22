@@ -1,6 +1,7 @@
 #include "taskinterface.h"
 #include "taskcontrol.h"
 #include "../io/printout.h"
+#include "../string/format.h"
 
 #include <QDebug>
 
@@ -96,7 +97,7 @@ void TaskInterface::processEvents()
 
 QString TaskInterface::toString() const
 {
-	return QString("%1 %2").arg(m_status).arg(qx::Utils::fileSizeToString(_timer.ratio()));
+    return QString("%1 %2").arg(m_status).arg(qx::string::fileSizeToString(_timer.ratio()));
 }
 
 void TaskInterface::print()

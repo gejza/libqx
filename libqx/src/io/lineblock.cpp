@@ -1,12 +1,14 @@
 #include "lineblock.h"
 #include "lineblockrenderer.h"
 #include "printutils.h"
+#include "../string/terminal.h"
 
 #include <QMultiMap>
 #include <QStack>
 
 namespace qx {
 namespace io {
+using namespace qx::string;
 
 void LineBlockData::render(LineBlockRenderer &rn) const
 {

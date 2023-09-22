@@ -40,11 +40,7 @@ class LIBQX_EXPORT Utils
 {
 	Q_DECLARE_TR_FUNCTIONS(Utils)
 public:
-	enum class TimeUnit {
-		Seconds,
-		MiliSeconds,
-		NanoSeconds,
-	};
+
     static QString objectName(const QObject* obj);
 
 	static QString classNameString(const char* clsname);
@@ -53,16 +49,6 @@ public:
 	static QString pathAbsolute(const QString &fp);
 	static QString pathParent(const QString& p);
 	static QString pathFileName(const QString& p);
-
-	static QString fileSizeToString(qint64 size);
-	static QString nsecsToString(qint64 t);
-	static QString msecsToString(qint64 t);
-	static QString secsToString(qint64 t);
-	static QString timeToString(qint64 t, TimeUnit unit);
-	static QString avgToString(int n, qint64 t, TimeUnit tu);
-	static QString percentToString(qint64 v, qint64 tot);
-
-	static QString printable(const QByteArray& data);
 
     static QByteArray fileContent(const QString& fn);
     static bool fileWriteContent(const QString& fn, const QByteArray& data);
@@ -323,6 +309,5 @@ constexpr uint64_t Hash64_CT( const CharT ( &s )[ N ] ) {
 
 } // namespace qx
 
-#define QX_UNREACHABLE() qt_assert("unreachable", __FILE__, __LINE__)
 
 #endif // QX_UTILS_H

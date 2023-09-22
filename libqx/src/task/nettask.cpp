@@ -3,6 +3,8 @@
 #include "taskinterface.h"
 #include "../utils.h"
 
+#include <qx/string/format.h>
+
 #include <QFileInfo>
 #include <QDebug>
 #include <QNetworkReply>
@@ -65,7 +67,7 @@ void NetTask::start()
 		}
 	}
 	m_baseBytes = m_file.pos();
-	qInfo() << "Append file" << m_file.fileName() << "from pos" << qx::Utils::fileSizeToString(m_baseBytes)	;
+    qInfo() << "Append file" << m_file.fileName() << "from pos" << qx::string::fileSizeToString(m_baseBytes)	;
 	if (m_tc) {
 		m_tc->setAlready(m_baseBytes);
 	}
