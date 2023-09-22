@@ -1,7 +1,6 @@
 #include <QtTest>
 
-#include <qx/utils.h>
-#include <qx/stats.h>
+#include <qx/string/format.h>
 
 class QxTestString : public QObject
 {
