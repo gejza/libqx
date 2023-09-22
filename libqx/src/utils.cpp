@@ -16,7 +16,7 @@
 
 namespace qx {
 
-QString Utils::objectName(QObject *obj)
+QString Utils::objectName(const QObject *obj)
 {
 	if (!obj->objectName().isEmpty()) {
 		return QString("%1(0x%2,%3)").arg(obj->metaObject()->className()).arg((qintptr)obj, 0, 16).arg(obj->objectName());
@@ -395,16 +395,5 @@ void DelayTimer::onTimeout()
 	emit activated();
 }
 
-CheckTimer::CheckTimer(int nsec)
-	: _nsec(nsec)
-{
-	_timer.start();
-}
-
-CheckTimer::~CheckTimer()
-{
-	if (_timer.hasExpired(_nsec)) {
-	}
-}
 
 } // namespace qx

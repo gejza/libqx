@@ -2,8 +2,10 @@
 #define QX_UI_CONSOLEWIDGET_H
 
 #include "../libqxwidgets_global.h"
+#include "widget2.h"
 
 #include <qx/log.h>
+
 #include <qx/vm/context.h>
 
 #include <QAbstractItemModel>
@@ -121,10 +123,10 @@ public:
 	}
 };
 
-class LIBQXWIDGETS_EXPORT ConsoleWidget : public QWidget, public LogOutput
+class LIBQXWIDGETS_EXPORT ConsoleWidget : public Widget2, public LogOutput
 {
 	Q_OBJECT
-	using Super = QWidget;
+    using Super = Widget2;
 public:
 	explicit ConsoleWidget(QWidget *parent = nullptr);
 	~ConsoleWidget() override;
@@ -157,8 +159,10 @@ protected:
 private:
 	ConsoleOutput *m_output = nullptr;
 	CommandLine *m_cmdLine = nullptr;
+
 	QStringList m_history;
 	int m_historyPosition = 0;
+
 	QString m_currentInput;
 	//QPointer<qx::ScriptEngine> m_eng;
 	QString m_cmdOutput;

@@ -7,7 +7,10 @@
 namespace qx {
 namespace ui {
 
-Widget2::Widget2(QWidget *parent) : QWidget(parent)
+QX_CLASS_DEFINE_CATEGORY(Widget2, "qx.ui.Widget2")
+
+Widget2::Widget2(QWidget *parent, Flags flags)
+    : QWidget(parent), _flags(flags)
 {
 	layout = new QVBoxLayout(this);
     //QT6 layout->setMargin(0);
@@ -28,10 +31,27 @@ QToolBar *Widget2::toolBar()
 {
 	if (!_tb) {
 		_tb = new QToolBar(this);
-		layout->insertWidget(0, _tb);
+        if (_flags & ToolbarBottom) {
+            layout->addWidget(_tb);
+        }
+        else {
+            layout->insertWidget(0, _tb);
+         }
 		_infoPos++;
     }
     return _tb;
+}
+
+void Widget2::setWidget(QWidget* w)
+{
+    _widget = w;
+    layout->addWidget(w);
+    updateLayout();
+}
+
+void Widget2::setContentLayout(QLayout* contentLayout)
+{
+    layout->addLayout(contentLayout);
 }
 
 void Widget2::readSettings(QSettings& settings)
@@ -40,6 +60,11 @@ void Widget2::readSettings(QSettings& settings)
 }
 
 void Widget2::writeSettings(QSettings& settings)
+{
+
+}
+
+void Widget2::updateLayout()
 {
 
 }

@@ -1,6 +1,8 @@
 #include "filepatheditorwidget.h"
 
+#include <QCompleter>
 #include <QFileDialog>
+#include <QFileSystemModel>
 #include <QHBoxLayout>
 #include <QLineEdit>
 #include <QToolButton>
@@ -23,6 +25,10 @@ FilePathEditorWidget::FilePathEditorWidget(QWidget *parent)
 
     connect(m_edit, &QLineEdit::textChanged, this, &FilePathEditorWidget::pathChanged);
     connect(btnSelect, &QToolButton::clicked, this, &FilePathEditorWidget::onSelect);
+
+    QCompleter *completer = new QCompleter(this);
+    completer->setModel(new QFileSystemModel(completer));
+    m_edit->setCompleter(completer);
 }
 
 QString FilePathEditorWidget::path() const

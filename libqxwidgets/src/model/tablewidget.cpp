@@ -48,8 +48,7 @@ TableWidget::TableWidget(QWidget* parent)
 
     //ui->tableView->setContextMenuPolicy(Qt::CustomContextMenu);
     //connect(ui->tableView, &QWidget::customContextMenuRequested, this, &PlaylistWidget::onPlaylistContextMenu);
-
-    layout->addWidget(m_view);
+    setWidget(m_view);
 
     connect(m_view, &QTableView::activated, this, [this](const QModelIndex& idx){
         if (idx.isValid()) {

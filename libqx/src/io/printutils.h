@@ -16,9 +16,7 @@ QString LIBQX_EXPORT necrolog(QtMsgType type, const QMessageLogContext &context,
 QString LIBQX_EXPORT formatProgressBar(int proc1, int proc2, int width);
 QString LIBQX_EXPORT formatProgressBar2(qint64 val, qint64 max, int width);
 
-QString LIBQX_EXPORT escColor(Qt::GlobalColor c, bool back = false);
-QString LIBQX_EXPORT escColorReset();
-int LIBQX_EXPORT totermcolor(Qt::GlobalColor c);
+
 
 
 } // namespace io

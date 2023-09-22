@@ -138,7 +138,6 @@ ConsoleWidget::ConsoleWidget(QWidget *parent)
 	: Super(parent), m_outStr(&m_cmdOutput)
 {
 
-
 	m_output = new ConsoleOutput(this);
 	m_cmdLine = new CommandLine(this);
 	m_cmdLine->setPrompt("con>");
@@ -174,7 +173,7 @@ ConsoleWidget::ConsoleWidget(QWidget *parent)
 
 	setObjectName(QLatin1String("ConsoleDock"));
 
-	auto* layout = new QVBoxLayout(this);
+    auto* layout = new QVBoxLayout;
     layout->setContentsMargins(0,0,0,0);
 	layout->setSpacing(0);
 
@@ -223,6 +222,8 @@ ConsoleWidget::ConsoleWidget(QWidget *parent)
 
 	layout->addWidget(m_output);
 	layout->addWidget(m_cmdLine);
+
+    setContentLayout(layout);
 
 //    auto& logger = LoggingInterface::instance();
 //    connect(&logger, &LoggingInterface::info, this, &ConsoleDock::appendInfo);

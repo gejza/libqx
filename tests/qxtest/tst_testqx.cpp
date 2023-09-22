@@ -41,8 +41,6 @@ private slots:
 	void test_cl_args();
 	void test_arg_command();
 
-	void test_dobject();
-
 	void test_di_mixin();
 
 	void bench_cache();
@@ -162,16 +160,6 @@ void TestQx::test_arg_command()
 	QCOMPARE(c, cmd);
 }
 
-void TestQx::test_dobject()
-{
-	qx::DObject d;
-	d.setProperty("aaa", 4);
-	d.setProperty(23, "rrr");
-	QByteArray dp = d.pack();
-	qx::DObject d2 = qx::DObject::unpack(dp);
-	QCOMPARE(d2.prop("aaa"), 4);
-	QCOMPARE(d2.prop(23), "rrr");
-}
 
 class TestVarTraits : public qx::di::Traits
 {

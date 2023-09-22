@@ -1,4 +1,5 @@
 
+
 set(SCRIPT_SOURCES
     src/scriptengine.cpp
     src/scriptengine.h
@@ -129,10 +130,16 @@ qt_add_library(qx SHARED
     src/task/tasktimer.cpp
     src/task/tasktimer.h
 
-
     src/utils.cpp
     src/utils.h
+    src/assert.h
+    src/assert.cpp
 )
+
+qx_add_sources(qx PRIVATE src/string/*)
+
+qx_generate_headers(INCLUDE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/include/qx SRC_DIR ${CMAKE_CURRENT_SOURCE_DIR}/src
+    HEADER_MATCH src/string/*.h)
 
 
 #file(GLOB CPP_INCLUDE src/O*.h)

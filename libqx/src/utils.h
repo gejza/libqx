@@ -45,7 +45,7 @@ public:
 		MiliSeconds,
 		NanoSeconds,
 	};
-	static QString objectName(QObject* obj);
+    static QString objectName(const QObject* obj);
 
 	static QString classNameString(const char* clsname);
 	static QString classNameString(const QMetaObject* mo);
@@ -238,7 +238,7 @@ private:
 };
 
 //TODO
-class LIBQX_EXPORT CheckTimer
+/*class LIBQX_EXPORT CheckTimer
 {
 public:
 	CheckTimer(int nsec);
@@ -246,7 +246,7 @@ public:
 private:
 	int _nsec;
 	QElapsedTimer _timer;
-};
+};*/
 
 class RefCount
 {
@@ -301,20 +301,27 @@ public:
 	QAtomicInt atomic;
 };
 
+template<class CharT>
+constexpr uint32_t Hash32_CT( const CharT * str, size_t n, uint32_t basis = UINT32_C( 2166136261 ) ) {
+    return n == 0 ? basis : Hash32_CT<CharT>( str + 1, n - 1, ( basis ^ str[ 0 ] ) * UINT32_C( 16777619 ) );
+}
+
+template<class CharT>
+constexpr uint64_t Hash64_CT( const CharT * str, size_t n, uint64_t basis = UINT64_C( 14695981039346656037 ) ) {
+    return n == 0 ? basis : Hash64_CT<CharT>( str + 1, n - 1, ( basis ^ str[ 0 ] ) * UINT64_C( 1099511628211 ) );
+}
+
+template<class CharT, size_t N>
+constexpr uint32_t Hash32_CT( const CharT ( &s )[ N ] ) {
+    return Hash32_CT( s, N - 1 );
+}
+
+template<class CharT, size_t N>
+constexpr uint64_t Hash64_CT( const CharT ( &s )[ N ] ) {
+    return Hash64_CT( s, N - 1 );
+}
+
 } // namespace qx
-
-#ifndef QSL
-
-// Thin macro wrapper for literal strings.
-// They are much more memory efficient and faster.
-// Use it for all literals except for two cases:
-//  a) Methods which take QLatin1String (use QLatin1String for literal argument too),
-//  b) Construction of empty literals "", use QString() instead of QStringLiteral("").
-#define QSL(x) QStringLiteral(x)
-#endif
-#ifndef qsl
-#define qsl(x) QSL(x)
-#endif
 
 #define QX_UNREACHABLE() qt_assert("unreachable", __FILE__, __LINE__)
 

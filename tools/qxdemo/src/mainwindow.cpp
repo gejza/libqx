@@ -14,16 +14,17 @@
 MainWindow::MainWindow(QWidget *parent)
 	: Super(parent)
 {
-	/*
-	con = new qx::ui::ConsoleWidget(this);
+
+    auto* cw =  new qx::ui::ConsoleWidget(this);
 	//auto* eng = new qx::ScriptEngine(this);
 	//c->setEngine(eng);
-	qx::Log::registerOutput(con);
+    qx::Log::registerOutput(cw, false);
+    con = cw;
 	setCentralWidget(con);
-	*/
 
-	con = new qx::ui::Widget2(this);
-	setCentralWidget(con);
+    dockIt2(new qx::ui::ConsoleWidget(this), Qt::RightDockWidgetArea);
+    //con = new qx::ui::Widget2(this);
+    //setCentralWidget(con);
 //	QVBoxLayout* info_layout = new QVBoxLayout(w);
 //	info_layout->setMargin(0);
 //	info_layout->setSpacing(0);

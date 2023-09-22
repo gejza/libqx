@@ -1,6 +1,3 @@
-#src/ui/consolewidget.cpp
-#src/ui/consolewidget.h
-
 add_library(qxwidgets SHARED
     src/dialog/resourceselectdialog.cpp
     src/dialog/resourceselectdialog.h
@@ -30,7 +27,14 @@ add_library(qxwidgets SHARED
     src/model/styleddelegate.cpp
     src/model/modelcolumnsmenu.h
     src/model/modelcolumnsmenu.cpp
-    src/ui/filepatheditorwidget.h src/ui/filepatheditorwidget.cpp
+    src/ui/filepatheditorwidget.h
+    src/ui/filepatheditorwidget.cpp
+    src/dialog/assertmessagedialog.h
+    src/dialog/assertmessagedialog.cpp
+    src/ui/collapsiblewidget.h
+    src/ui/collapsiblewidget.cpp
+    src/ui/consolewidget.cpp
+    src/ui/consolewidget.h
 )
 
 target_compile_definitions(qxwidgets PRIVATE LIBQXWIDGETS_LIBRARY=1)
