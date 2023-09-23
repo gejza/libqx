@@ -2,6 +2,7 @@
 #include "lineblockrenderer.h"
 #include "printutils.h"
 #include "../string/terminal.h"
+#include "../string/format.h"
 
 #include <QMultiMap>
 #include <QStack>
@@ -164,8 +165,8 @@ void LineBlockStringData::renderInt(LineBlockRenderer &rn) const
 
 void LineBlockProgressData::renderInt(LineBlockRenderer &rn) const
 {
-	int width = 80;
-	rn.addStr(formatProgressBar(100 * (_alred-_min) / (_max-_min), 100 * (_val-_min) / (_max-_min), width));
+    int width = 80;
+    rn.addStr(string::formatProgressBar(100 * (_alred-_min) / (_max-_min), 100 * (_val-_min) / (_max-_min), width));
 }
 
 void LineBlockListData::renderInt(LineBlockRenderer &rn) const

@@ -46,9 +46,8 @@ public:
 
 } // namespace qx
 
-//#define _GET_CATEGORY qx_category()
 #define QX_MSG_CONTEXT() qx::MessageContext(__FILE__, __LINE__, __PRETTY_FUNCTION__, qx_category().categoryName())
-
+#define QX_MSG_SRCINFO() qx::MessageContext(__FILE__, __LINE__, __PRETTY_FUNCTION__, nullptr)
 
 #define QX_CLASS_CATEGORY protected: \
     static const qx::Category& qx_category();

@@ -11,6 +11,34 @@
 namespace qx {
 namespace string {
 
+QString objectName(const QObject *obj)
+{
+    if (!obj->objectName().isEmpty()) {
+        return QString("%1(0x%2,%3)").arg(obj->metaObject()->className()).arg((qintptr)obj, 0, 16).arg(obj->objectName());
+    }
+    else {
+        return QString("%1(%2)").arg(obj->metaObject()->className()).arg((qintptr)obj, 0, 16);
+    }
+}
+
+QString classNameString(const char *clsname)
+{
+    QString ret = QLatin1String(clsname);
+    int l = ret.lastIndexOf("::");
+    if (l >= 0) {
+        return ret.mid(l+2);
+    }
+    return ret;
+}
+
+QString classNameString(const QMetaObject *mo)
+{
+    if (mo) {
+        return classNameString(mo->className());
+    }
+    return QStringLiteral("null");
+}
+
 QString fileSizeToString(qint64 size)
 {
     return QLocale().formattedDataSize(size);
@@ -105,6 +133,34 @@ QString printable(const QByteArray &data)
         }
     }
     return ret;
+}
+
+QString formatProgressBar(int proc1, int proc2, int width)
+{
+    QString ret;
+    ret.append('[');
+    width -= 2;
+    int v1 = width * proc1 / 100;
+    int v2 = width * proc2 / 100;
+    for (int i=0;i < width;++i) {
+        if (i < v1) {
+            ret.append('+');
+        }
+        else if (i < v2) {
+            ret.append('#');
+        }
+        else {
+            ret.append('.');
+        }
+    }
+    ret.append(']');
+    return ret;
+}
+
+QString formatProgressBar2(qint64 val, qint64 max, int width)
+{
+    int proc = max > 0 ? val * 100 / max : 0;
+    return QString("(%1,%2)").arg(val).arg(max)+formatProgressBar(0, proc, width);
 }
 
 } // namespace string

@@ -41,11 +41,6 @@ class LIBQX_EXPORT Utils
 	Q_DECLARE_TR_FUNCTIONS(Utils)
 public:
 
-    static QString objectName(const QObject* obj);
-
-	static QString classNameString(const char* clsname);
-	static QString classNameString(const QMetaObject* mo);
-
 	static QString pathAbsolute(const QString &fp);
 	static QString pathParent(const QString& p);
 	static QString pathFileName(const QString& p);

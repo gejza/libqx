@@ -4,8 +4,8 @@
 #include <qx/mainwindow.h>
 
 namespace qx {
-namespace io {
-class ConsoleTrait;
+namespace console {
+class History;
 }
 }
 
@@ -15,7 +15,7 @@ class MainWindow : public qx::MainWindow
 
 	using Super = qx::MainWindow;
 public:
-	MainWindow(qx::io::ConsoleTrait* trait, QWidget *parent = nullptr);
+    MainWindow(qx::console::History* history, QWidget *parent = nullptr);
 	~MainWindow();
 private:
 };

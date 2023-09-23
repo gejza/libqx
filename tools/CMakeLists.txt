@@ -1,7 +1,8 @@
-if(ENABLE_SCRIPT)
-add_executable(qxconsole qxconsole/src/main.cpp qxconsole/src/mainwindow.cpp qxconsole/src/mainwindow.h)
+#if(ENABLE_SCRIPT)
+add_executable(qxconsole)
+qx_add_sources(qxconsole PRIVATE qxconsole/src/*)
 target_link_libraries(qxconsole PRIVATE qx qxwidgets)
-endif()
+#endif()
 
 add_executable(qxdemo qxdemo/src/main.cpp qxdemo/src/mainwindow.cpp qxdemo/src/mainwindow.h)
 target_link_libraries(qxdemo PRIVATE qx qxwidgets)

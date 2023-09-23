@@ -6,7 +6,7 @@
 
 #include <qx/log.h>
 
-#include <qx/vm/context.h>
+//#include <qx/vm/context.h>
 
 #include <QAbstractItemModel>
 #include <QHBoxLayout>
@@ -14,14 +14,19 @@
 #include <QLineEdit>
 #include <QPlainTextEdit>
 #include <QPointer>
+#include <QPointer>
+#include <QPointer>
 #include <QWidget>
 class QLineEdit;
 class QPlainTextEdit;
 class QJSValue;
 
 namespace qx {
-class ScriptEngine;
-namespace io { class ConsoleTrait; }
+namespace console {
+class History;
+}
+//class ScriptEngine;
+//namespace io { class ConsoleTrait; }
 namespace ui {
 
 class PromptLabel : public QLabel
@@ -131,7 +136,7 @@ public:
 	explicit ConsoleWidget(QWidget *parent = nullptr);
 	~ConsoleWidget() override;
 
-	void setTrait(qx::io::ConsoleTrait* trait) {m_trait = trait;}
+    //void setTrait(qx::io::ConsoleTrait* trait) {m_trait = trait;}
 
 	//Q_SIGNAL void execute(const QString& cmd);
 	Q_INVOKABLE void appendInfo(const QString &str);
@@ -142,14 +147,16 @@ public:
 	void appendScriptResult(const QString &tempName, const QString &result);
 
 	void logMessage(QtMsgType type, const QMessageLogContext &context, const QString &msg) override;
+
+    void setHistory(console::History* hist);
+
+    void setCmdFromHistory(const QString& cmd);
 protected:
 	void changeEvent(QEvent *e) override;
 	bool focusNextPrevChild(bool next) override;
 	void keyPressEvent(QKeyEvent *event) override;
 
 	void executeScript(const QString& cmd);
-
-	void moveHistory(int direction);
 
 	void retranslateUi();
 
@@ -160,14 +167,12 @@ private:
 	ConsoleOutput *m_output = nullptr;
 	CommandLine *m_cmdLine = nullptr;
 
-	QStringList m_history;
-	int m_historyPosition = 0;
-
+    QPointer<console::History> m_history;
 	QString m_currentInput;
 	//QPointer<qx::ScriptEngine> m_eng;
 	QString m_cmdOutput;
 	QTextStream m_outStr;
-	io::ConsoleTrait* m_trait = nullptr;
+    //io::ConsoleTrait* m_trait = nullptr;
 	QCompleter* m_comp = nullptr;
 	CompModel* m_comModel = nullptr;
 };

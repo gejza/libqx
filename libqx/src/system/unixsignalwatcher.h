@@ -1,13 +1,15 @@
 #ifndef QX_UNIXSIGNALWATCHER_H
 #define QX_UNIXSIGNALWATCHER_H
 
-#include "libqx_global.h"
+#include "../libqx_global.h"
 #include <QObject>
+
 #include <signal.h>
 
 class QSocketNotifier;
 
 namespace qx {
+namespace system {
 
 class LIBQX_EXPORT UnixSignalWatcher : public QObject
 {
@@ -32,6 +34,7 @@ private:
 	Fnc _fnc;
 };
 
+} // namespace system
 } // namespace qx
 
 #endif // QX_UNIXSIGNALWATCHER_H

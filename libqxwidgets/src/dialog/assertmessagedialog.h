@@ -7,6 +7,9 @@
 class QLabel;
 
 namespace qx {
+namespace system {
+class BackTrace;
+}
 class MessageContext;
 namespace ui {
 class CollapsibleWidget;
@@ -21,12 +24,14 @@ public:
     void setCondition(const QString& c);
     void setText(const QString& t);
     void setContext(const qx::MessageContext& ctx);
+    void setBackTrace(const system::BackTrace& bt);
 protected:
     void updateSize();
 private:
     QLabel* m_cond = nullptr;
     QLabel* m_text = nullptr;
     qx::ui::CollapsibleWidget* m_context = nullptr;
+    qx::ui::CollapsibleWidget* m_back = nullptr;
 };
 
 } // namespace dialog

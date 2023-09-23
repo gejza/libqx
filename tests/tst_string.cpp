@@ -1,12 +1,16 @@
 #include <QtTest>
 
-#include <qx/string/format.h>
+#include <qx/string.h>
 
 class QxTestString : public QObject
 {
     Q_OBJECT
 
 public:
+    enum class Enum {
+        E1,
+    };
+    Q_ENUM(Enum)
     QxTestString() = default;
     ~QxTestString() = default;
 
@@ -14,7 +18,10 @@ private slots:
     void test_format();
 };
 
-
+template<typename ... Args>
+void test_print(Args&&... args) {
+    qInfo() << (qx::string::printable(args), ...);
+}
 
 void QxTestString::test_format()
 {
@@ -25,6 +32,8 @@ void QxTestString::test_format()
     QCOMPARE(t1, t2);
     qInfo() << qx::string::avgToString(100, 100, qx::string::TimeUnit::MiliSeconds);
     qInfo() << qx::string::percentToString(200, 1000);
+
+    test_print("str", 23, QxTestString::Enum::E1, this);
 }
 
 QTEST_APPLESS_MAIN(QxTestString)

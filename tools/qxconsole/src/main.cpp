@@ -2,16 +2,17 @@
 
 #include <qx/log.h>
 #include <qx/io/console.h>
-#include <qx/vm/env.h>
-#include <qx/vm/context.h>
+#include <qx/console/history.h>
+//#include <qx/vm/env.h>
+//#include <qx/vm/context.h>
 #include <qx/cl/cmdargs.h>
 //#include <qx/script/env.h>
 #include <qx/task/taskcontrol.h>
 #include <qx/task/tasktimer.h>
 #ifdef UNIXWATCHER_ENABLED
-#include <qx/unixsignalwatcher.h>
+#include <qx/system/unixsignalwatcher.h>
 #endif
-#include <qx/io/consoletrait.h>
+//#include <qx/io/consoletrait.h>
 
 #include <QApplication>
 #include <QGraphicsView>
@@ -91,29 +92,25 @@ WorkerThread::~WorkerThread()
 
 void test(const QStringList&)
 {
-#ifdef TODO
 	qInfo() << "Task";
 	qx::task::TaskTimer tc;
 	WorkerThread nt(tc.iface());
 	tc.start();
 	nt.start();
     QEventLoop eloop;
-#ifdef UNIXSIGNALWATCHER
-	QObject::connect(qx::UnixSignalWatcher::instance(), &qx::UnixSignalWatcher::unixSignal, &nt, [&](){
+//#ifdef UNIXSIGNALWATCHER
+    QObject::connect(qx::system::UnixSignalWatcher::instance(), &qx::system::UnixSignalWatcher::unixSignal, &nt, [&](){
 		tc.cancel();
     });
-#endif
+//#endif
 	QObject::connect(&nt, &QThread::finished, &eloop, &QEventLoop::quit);
     //QTimer::singleShot(5000, &eloop, &QEventLoop::quit);
-#ifdef UNIXSIGNALWATCHER
-    qx::UnixSignalWatcher::instance()->watchForSignal(SIGINT);
-#endif
+//#ifdef UNIXSIGNALWATCHER
+
+//#endif
 	eloop.exec();
 	tc.stop();
 	qInfo() << "Total" << tc.toString();
-#else
-    qWarning() << "Not supported on windows.";
-#endif
 }
 
 int main(int argc, char *argv[])
@@ -135,29 +132,45 @@ int main(int argc, char *argv[])
 	QApplication a(argc, argv);
 	qRegisterMetaType<QScreen*>();
 
+    QObject::connect(qx::system::UnixSignalWatcher::instance(), &qx::system::UnixSignalWatcher::unixSignal, [](int sig){
+        qInfo() << "Catch signal" << sig;
+    });
+    qx::system::UnixSignalWatcher::instance()->watchForSignal(SIGINT);
+    qx::system::UnixSignalWatcher::instance()->watchForSignal(SIGABRT);
+qx::system::UnixSignalWatcher::instance()->watchForSignal(SIGTERM);
+qx::system::UnixSignalWatcher::instance()->watchForSignal(SIGQUIT);
+qx::system::UnixSignalWatcher::instance()->watchForSignal(SIGHUP);
+
 	if (parser.process()) {
 		return EXIT_FAILURE;
 	}
 
 	qx::Log::setLevel("qx.vm", QtDebugMsg);
+
+
 	qx::io::Console c;
 //	QObject::connect(&c, &qx::Console::onObjRef, [](const qx::vm::ObjRef& ref){
 //		show(ref);
 //	});
-    qx::io::ScriptTrait scriptTrait;
+    //qx::io::ScriptTrait scriptTrait;
     //ENV qx::script::Env env;
     //ENV env.registerObject("app", &a);
     //ENV env.registerObject("con", &c);
-    qx::io::ConsoleTraitAliases cta(&scriptTrait);
-    cta.addCmd("task", test);
-    c.setTrait(&cta);
+    //qx::io::ConsoleTraitAliases cta(&scriptTrait);
+    //cta.addCmd("task", test);
+    //c.setTrait(&cta);
 
 	//qx::vm::NamespaceRef::global()->registerObject("app", &a);
 	//qx::vm::NamespaceRef::global()->registerObject("con", &c);
+
+    auto* h = new qx::console::History(&a);
+    h->setFile(qx::console::History::fileHistoryPath(".qx_history"));
+    c.setHistory(h);
+
 	MainWindow* w = nullptr;
 	if (parser.positionalArgumentList.isEmpty()) {
 		if (uiopt) {
-            w = new MainWindow(&cta);
+            w = new MainWindow(h);
 			w->show();
 		}
 		else {

@@ -1,0 +1,9 @@
+#ifndef QX_CONFIG_H
+#define QX_CONFIG_H
+
+#cmakedefine FOO_ENABLE
+#cmakedefine QX_VERSION "@qx_VERSION@"
+#cmakedefine ENABLE_UNIXWATCHER
+#cmakedefine QX_GIT_HASH "@QX_GIT_HASH@"
+
+#endif // QX_CONFIG_H

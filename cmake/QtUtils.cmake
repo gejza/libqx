@@ -1,4 +1,6 @@
 
+include(CMakePrintHelpers)
+
 function(addTranslate TARGET SRC_DIR)
     message("Translate: ${TARGET}")
     file(GLOB_RECURSE ALL_SOURCES
@@ -67,7 +69,53 @@ function(qx_generate_headers)
             cmake_path(RELATIVE_PATH src_header BASE_DIRECTORY ${target_header_dir} OUTPUT_VARIABLE PATH_TO_SRC)
             message("Generate header: ${target_header} ${PATH_TO_SRC}")
             configure_file(${CMAKE_CURRENT_FUNCTION_LIST_DIR}/header.h.in ${target_header} @ONLY)
+            set_source_files_properties(${target_header} PROPERTIES GENERATED)
         endif()
     endforeach()
 
+endfunction()
+
+function(qx_check_git_info PREFIX)
+    cmake_parse_arguments(PARSE_ARGV 1 _QX_GIT "" "WORKING_DIRECTORY" "")
+    #block(SCOPE_FOR VARIABLES)
+        execute_process(
+                    COMMAND git log -1 --format=%h
+                    WORKING_DIRECTORY ${_QX_GIT_WORKING_DIRECTORY}
+                    OUTPUT_VARIABLE git_hash
+                    OUTPUT_STRIP_TRAILING_WHITESPACE
+                    )
+        message("Check git hash for directory ${_QX_GIT_WORKING_DIRECTORY} ${${PREFIX}_GIT_HASH}")
+        set(${PREFIX}_GIT_HASH ${git_hash} PARENT_SCOPE)
+        return(PROPAGATE ${${PREFIX}_GIT_HASH})
+    #endblock()
+endfunction()
+
+function(print_properties)
+    get_cmake_property(_variableNames VARIABLES)
+    foreach (_variableName ${_variableNames})
+        message(STATUS "${_variableName}=${${_variableName}}")
+    endforeach()
+    #cmake_print_variables(${_variableNames})
+endfunction()
+
+function(print_target_properties target)
+    if(NOT TARGET ${target})
+      message(STATUS "There is no target named '${target}'")
+      return()
+    endif()
+
+    foreach(property ${CMAKE_PROPERTY_LIST})
+        string(REPLACE "<CONFIG>" "${CMAKE_BUILD_TYPE}" property ${property})
+
+        # Fix https://stackoverflow.com/questions/32197663/how-can-i-remove-the-the-location-property-may-not-be-read-from-target-error-i
+        if(property STREQUAL "LOCATION" OR property MATCHES "^LOCATION_" OR property MATCHES "_LOCATION$")
+            continue()
+        endif()
+
+        get_property(was_set TARGET ${target} PROPERTY ${property} SET)
+        if(was_set)
+            get_target_property(value ${target} ${property})
+            message("${target} ${property} = ${value}")
+        endif()
+    endforeach()
 endfunction()

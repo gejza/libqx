@@ -16,34 +16,6 @@
 
 namespace qx {
 
-QString Utils::objectName(const QObject *obj)
-{
-	if (!obj->objectName().isEmpty()) {
-		return QString("%1(0x%2,%3)").arg(obj->metaObject()->className()).arg((qintptr)obj, 0, 16).arg(obj->objectName());
-	}
-	else {
-		return QString("%1(%2)").arg(obj->metaObject()->className()).arg((qintptr)obj, 0, 16);
-	}
-}
-
-QString Utils::classNameString(const char *clsname)
-{
-	QString ret = QLatin1String(clsname);
-	int l = ret.lastIndexOf("::");
-	if (l >= 0) {
-		return ret.mid(l+2);
-	}
-	return ret;
-}
-
-QString Utils::classNameString(const QMetaObject *mo)
-{
-	if (mo) {
-		return classNameString(mo->className());
-	}
-	return QStringLiteral("null");
-}
-
 QString Utils::pathAbsolute(const QString &fp)
 {
 	QString ret = QFileInfo(fp).absoluteFilePath();

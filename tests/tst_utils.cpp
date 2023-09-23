@@ -2,6 +2,7 @@
 
 #include <qx/utils.h>
 #include <qx/stats.h>
+#include <qx/system/backtrace.h>
 
 class QxTestUtils : public QObject
 {
@@ -20,6 +21,7 @@ public:
 private slots:
     void test_core1();
     void test_durationStats();
+    void test_backtrace();
 };
 
 void QxTestUtils::test_core1()
@@ -64,6 +66,14 @@ void QxTestUtils::test_durationStats()
         testMeterFunction(cnt, 20);
         testMeterFunction(cnt, 50);
         testMeterFunction(cnt, 20);
+    }
+}
+
+void QxTestUtils::test_backtrace()
+{
+    const auto bt = qx::system::BackTrace::pick();
+    for (int i=0;i < bt.size();++i) {
+        qInfo() << bt.addrAt(i);
     }
 }
 

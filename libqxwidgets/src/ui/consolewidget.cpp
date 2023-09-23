@@ -1,10 +1,11 @@
 #include "consolewidget.h"
 
-#include <qx/scriptengine.h>
+//#include <qx/scriptengine.h>
 #include <qx/scriptmodule.h>
 #include <qx/htmlformater.h>
-#include <qx/io/consoletrait.h>
+//#include <qx/io/consoletrait.h>
 #include <qx/io/iostream.h>
+#include <qx/console/history.h>
 
 #include <QAbstractItemView>
 #include <QBoxLayout>
@@ -165,9 +166,9 @@ ConsoleWidget::ConsoleWidget(QWidget *parent)
 
 	connect(m_cmdLine, &CommandLine::lineEntered, this, &ConsoleWidget::executeScript);
 	connect(m_cmdLine, &CommandLine::lineEdited, this, [this](const QString& content){
-		if (m_historyPosition >= m_history.size()) {
+        //if (m_historyPosition >= m_history.size()) {
 			m_currentInput = content;
-		}
+        //}
 	});
 
 
@@ -231,7 +232,6 @@ ConsoleWidget::ConsoleWidget(QWidget *parent)
 //    connect(&logger, &LoggingInterface::error, this, &ConsoleDock::appendError);
 
 	//mHistory = session::commandHistory;
-	m_historyPosition = m_history.size();
 
 //    connect(this, &QDockWidget::visibilityChanged, this, [this](bool visible) {
 //        if (visible)
@@ -339,8 +339,27 @@ void ConsoleWidget::logMessage(QtMsgType type, const QMessageLogContext &context
 	out << ' ';
 	out << msg.toHtmlEscaped();
 	out.finishSpan();
-	out << "</pre>";
-	m_output->appendHtml(outs);
+    out << "</pre>";
+    m_output->appendHtml(outs);
+}
+
+void ConsoleWidget::setHistory(console::History* hist)
+{
+    m_history  = hist;
+    if (hist) {
+        connect(m_history, &console::History::lineActivated, this, &ConsoleWidget::setCmdFromHistory);
+    }
+}
+
+void ConsoleWidget::setCmdFromHistory(const QString& cmd)
+{
+    if (!cmd.isEmpty()) {
+        //m_cmdLine->setText(mHistory.at(newPosition));
+        m_cmdLine->setInput(cmd);
+    }
+    else {
+        m_cmdLine->setInput(m_currentInput);
+    }
 }
 
 void ConsoleWidget::executeScript(const QString& cmd1)
@@ -352,10 +371,9 @@ void ConsoleWidget::executeScript(const QString& cmd1)
 	if (script.isEmpty())
 		return;
 	//m_cmdLine->clear();
-	if (!m_history.isEmpty() && script != m_history.last()) {
-		m_history.append(script);
-	}
-	m_historyPosition = m_history.size();
+    if (m_history) {
+        m_history->addCommand(cmd1);
+    }
 	m_currentInput.clear();
 
 	qInfo() << "Run command" << cmd1;
@@ -391,12 +409,12 @@ void ConsoleWidget::executeScript(const QString& cmd1)
 
 	m_cmdOutput.clear();
 //	ccon.con = this;
-	if (m_trait) {
+    /*if (m_trait) {
 		QString ret = m_trait->exec(script);
 		if (!ret.isEmpty()) {
 			appendScriptResult("?", ret);
 		}
-	}
+    }*/
 	/*
 	else {
 		vm::Ast sp(vm::NamespaceRef::global(), &cctx);
@@ -424,23 +442,6 @@ void ConsoleWidget::executeScript(const QString& cmd1)
 	//session::commandHistory = mHistory.mid(mHistory.size() - 10);
 }
 
-void ConsoleWidget::moveHistory(int direction)
-{
-	int newPosition = qBound(0, m_historyPosition + direction, m_history.size());
-	if (newPosition == m_historyPosition)
-		return;
-
-	if (newPosition < m_history.size()) {
-		//m_cmdLine->setText(mHistory.at(newPosition));
-		m_cmdLine->setInput(m_history.at(newPosition));
-	}
-	else {
-		m_cmdLine->setInput(m_currentInput);
-	}
-
-	m_historyPosition = newPosition;
-}
-
 void ConsoleWidget::changeEvent(QEvent *e)
 {
 	Super::changeEvent(e);
@@ -466,11 +467,11 @@ bool ConsoleWidget::focusNextPrevChild(bool next)
 
 void ConsoleWidget::keyPressEvent(QKeyEvent *event)
 {
-	if (event->key() == Qt::Key_Up) {
-		moveHistory(-1);
+    if (event->key() == Qt::Key_Up && m_history) {
+        m_history->moveHistory(-1);
 	}
-	else if (event->key() == Qt::Key_Down) {
-		moveHistory(1);
+    else if (event->key() == Qt::Key_Down && m_history) {
+        m_history->moveHistory(1);
 	}
 	else if (event->key() == Qt::Key_Tab) {
 		onTab();
@@ -527,9 +528,9 @@ void ConsoleWidget::onTab()
 
 	QStringList pp;
 	QString pref;
-	if (m_trait) {
+    /*if (m_trait) {
 		pp = m_trait->complete(cmd2, pref);
-	}
+    }*/
 	/*
 	else {
 		ConsoleContext ccon(m_output);
@@ -566,9 +567,9 @@ void ConsoleWidget::complete(const QString &txt)
 
 	QStringList pp;
 	QString pref;
-	if (m_trait) {
+    /*if (m_trait) {
 		pp = m_trait->complete(cmd2, pref);
-	}
+    }*/
 	/*
 	else {
 		ConsoleContext ccon(m_output);

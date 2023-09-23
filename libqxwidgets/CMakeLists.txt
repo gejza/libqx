@@ -1,45 +1,16 @@
-add_library(qxwidgets SHARED
-    src/dialog/resourceselectdialog.cpp
-    src/dialog/resourceselectdialog.h
-    src/dialog/resourceselectdialog.ui
-    src/dialog/selectitemdialog.cpp
-    src/dialog/selectitemdialog.h
-    src/dialog/settingsdialog.cpp
-    src/dialog/settingsdialog.h
-    src/dialog/aboutpluginsdialog.cpp
-    src/dialog/aboutpluginsdialog.h
-    src/libqxwidgets_global.h
-    src/mainwindow.cpp
-    src/mainwindow.h
-    src/tableview.cpp
-    src/tableview.h
-    src/ui/imageview.cpp
-    src/ui/imageview.h
-    src/ui/infobar.cpp
-    src/ui/infobar.h
-    src/ui/settingspanel.cpp
-    src/ui/settingspanel.h
-    src/ui/widget2.cpp
-    src/ui/widget2.h
-    src/model/tablewidget.h
-    src/model/tablewidget.cpp
-    src/model/styleddelegate.h
-    src/model/styleddelegate.cpp
-    src/model/modelcolumnsmenu.h
-    src/model/modelcolumnsmenu.cpp
-    src/ui/filepatheditorwidget.h
-    src/ui/filepatheditorwidget.cpp
-    src/dialog/assertmessagedialog.h
-    src/dialog/assertmessagedialog.cpp
-    src/ui/collapsiblewidget.h
-    src/ui/collapsiblewidget.cpp
-    src/ui/consolewidget.cpp
-    src/ui/consolewidget.h
-)
+
+qt6_add_library(qxwidgets SHARED)
+qx_add_sources(qxwidgets PRIVATE src/*)
+qx_generate_headers(INCLUDE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/include/qx
+                    SRC_DIR ${CMAKE_CURRENT_SOURCE_DIR}/src
+                    HEADER_MATCH src/ui/*.h src/dialog/*.h src/model/*.h)
 
 target_compile_definitions(qxwidgets PRIVATE LIBQXWIDGETS_LIBRARY=1)
 target_link_libraries(qxwidgets PUBLIC qx Qt6::Core Qt6::Widgets Qt6::Qml)
-target_include_directories(qxwidgets INTERFACE ${CMAKE_CURRENT_SOURCE_DIR}/include ${CMAKE_CURRENT_SOURCE_DIR}/src/qtpropertybrowse)
+target_include_directories(qxwidgets INTERFACE ${CMAKE_CURRENT_SOURCE_DIR}/include)
+#${CMAKE_CURRENT_SOURCE_DIR}/src/qtpropertybrowse)
+
+
 
 if(ENABLE_PROPERTYBROWSER)
 add_library(qxpropertybrowser SHARED
@@ -75,3 +46,6 @@ target_link_libraries(qxpropertybrowser PUBLIC qx Qt6::Core Qt6::Widgets Qt6::Qm
 target_include_directories(qxpropertybrowser INTERFACE ${CMAKE_CURRENT_SOURCE_DIR}/include ${CMAKE_CURRENT_SOURCE_DIR}/src/qtpropertybrowse)
 
 endif()
+
+qt_add_translations(qxwidgets TS_FILES "${QX_TRANSLATIONS_DIR}/qxwidgets_cs.ts")
+

@@ -2,6 +2,8 @@
 
 #include <qx.h>
 #include <qx/utils.h>
+#include <qx/config.h>
+#include <qx/system/backtrace.h>
 
 QX_CATEGORY("test.qx.cat1")
 
@@ -20,11 +22,17 @@ public:
 
     static constexpr uint64_t H1 = qx::Hash64_CT("nejaky hodne dlouhy string");
 private slots:
+    void test_config();
     void test_core1();
     void test_assert();
 };
 
 QX_CLASS_DEFINE_CATEGORY(QxTestCommon, "test.common")
+
+void QxTestCommon::test_config()
+{
+    qInfo() << QX_VERSION;
+}
 
 void QxTestCommon::test_core1()
 {
@@ -59,6 +67,8 @@ void QxTestCommon::test_assert()
     const auto ctx = QX_MSG_CONTEXT();
     QCOMPARE(ctx.category, "test.common");
 }
+
+
 
 
 QTEST_APPLESS_MAIN(QxTestCommon)

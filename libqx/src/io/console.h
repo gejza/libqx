@@ -2,9 +2,10 @@
 #define QX_IO_CONSOLE_H
 
 #include "../libqx_global.h"
+
 #include "../log.h"
 #include "stdstream.h"
-#include "../vm/context.h"
+//#include "../vm/context.h"
 #include "inputcontrol.h"
 
 
@@ -14,9 +15,12 @@
 class QSocketNotifier;
 
 namespace qx {
+namespace console {
+class History;
+}
 namespace io {
 
-class ConsoleTrait;
+//class ConsoleTrait;
 class TermInput;
 
 class LIBQX_EXPORT Console : public QObject
@@ -29,7 +33,7 @@ public:
 	explicit Console(QObject *parent = nullptr);
 	~Console() override;
 
-	void setTrait(ConsoleTrait* trait) {m_trait = trait;}
+    //void setTrait(ConsoleTrait* trait) {m_trait = trait;}
 
 	void exec(const QString& src);
 
@@ -45,11 +49,13 @@ public:
 	QString windowTitle() const {return m_windowTitle;}
 
 	//Q_SIGNAL void onCmd(char c);
-	Q_SIGNAL void onObjRef(const vm::ObjRef& ref);
+    //Q_SIGNAL void onObjRef(const vm::ObjRef& ref);
 
 	void addInputData(const char* c, size_t n);
 
 	//void logMessage(QtMsgType type, const QMessageLogContext &context, const QString &msg) override;
+    void setCmdFromHistory(const QString& cmd);
+    void setHistory(console::History* hist);
 protected:
 	void onReadyRead();
 	void onEscSeq(char c, int n);
@@ -60,18 +66,17 @@ protected:
 	//bool isPrompted() const;
 	void addChar(char c);
 	void runCmd();
-	void moveHistory(int d);
+    //void moveHistory(int d);
 
 private:
 	TermInput* m_termInput = nullptr;
 	QString m_prompt;
 	InputControl m_cmd;
-	QStringList m_history;
-	int m_historyPos = 0;
-	QIODevice* m_historyFile = nullptr;
+    QPointer<console::History> m_history;
+
 	int m_tabPressed = 0;
 	QString m_windowTitle;
-	ConsoleTrait* m_trait = nullptr;
+//	ConsoleTrait* m_trait = nullptr;
 };
 
 } // namespace io

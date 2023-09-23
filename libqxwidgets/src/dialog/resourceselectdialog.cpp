@@ -7,6 +7,7 @@
 #include <QDebug>
 #include <QImageReader>
 #include <QPushButton>
+#include <QFileIconProvider>
 
 namespace qx {
 namespace dialog {
@@ -90,6 +91,12 @@ void ResourceSelectDialog::loadImages(const QString &path)
 				i->setData(ItemPathRole, it.fileInfo().absoluteFilePath());
 				ui->fileWidget->addItem(i);
 			}
+            else {
+                static QFileIconProvider iconProvider;
+                auto* i = new QListWidgetItem(iconProvider.icon(it.fileInfo()), it.fileName());
+                i->setData(ItemPathRole, it.fileInfo().absoluteFilePath());
+                ui->fileWidget->addItem(i);
+            }
 		}
 	}
 	//QListWidgetItem *item

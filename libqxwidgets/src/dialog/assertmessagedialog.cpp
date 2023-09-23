@@ -2,6 +2,7 @@
 #include "../ui/collapsiblewidget.h"
 
 #include <qx/assert.h>
+#include <qx/system/backtrace.h>
 
 #include <QDialogButtonBox>
 #include <QFormLayout>
@@ -32,6 +33,8 @@ AssertMessageDialog::AssertMessageDialog(QWidget* parent)
     m_cond = new QLabel(this);
     m_text = new QLabel(this);
     m_context = new ui::CollapsibleWidget(this);
+    m_back = new ui::CollapsibleWidget(this);
+    m_back->setWindowTitle(tr("BackTrace"));
     auto* buttonBox = new QDialogButtonBox(QDialogButtonBox::Ok
                                            | QDialogButtonBox::Cancel, this);
     buttonBox->setCenterButtons(style()->styleHint(QStyle::SH_MessageBox_CenterButtons, nullptr, this));
@@ -44,13 +47,14 @@ AssertMessageDialog::AssertMessageDialog(QWidget* parent)
     grid->addWidget(m_cond, 0, 1, Qt::AlignLeft);
     grid->addWidget(m_text, 1, 1, Qt::AlignLeft);
     grid->addWidget(m_context, 2, 1, Qt::AlignLeft);
-    grid->addWidget(buttonBox, 3, 0, 1, -1, Qt::AlignBottom);
+    grid->addWidget(m_back, 3, 1, Qt::AlignLeft);
+    grid->addWidget(buttonBox, 4, 0, 1, -1, Qt::AlignBottom);
     grid->setRowStretch(3, 1);
     grid->setColumnStretch(1, 1);
     //grid->setSizeConstraint(QLayout::SetNoConstraint);
     setLayout(grid);
     connect(m_context, &ui::CollapsibleWidget::expandedChanged, this, &AssertMessageDialog::updateSize);
-
+    connect(m_back, &ui::CollapsibleWidget::expandedChanged, this, &AssertMessageDialog::updateSize);
 }
 
 void AssertMessageDialog::setCondition(const QString& c)
@@ -77,6 +81,18 @@ void AssertMessageDialog::setContext(const MessageContext& ctx)
     m_context->setContentLayout(*layout);
     layout->activate();
     m_context->setMinimumWidth(layout->totalMinimumSize().width());
+    updateSize();
+}
+
+void AssertMessageDialog::setBackTrace(const system::BackTrace& bt)
+{
+    auto* layout = new QVBoxLayout;
+    for (int i=0;i < bt.size();++i) {
+        layout->addWidget(new QLabel(bt.addrAt(i), m_back));
+    }
+    m_back->setContentLayout(*layout);
+    layout->activate();
+    m_back->setMinimumWidth(layout->totalMinimumSize().width());
     updateSize();
 }
 

@@ -7,6 +7,7 @@
 #include <unistd.h>
 
 namespace qx {
+namespace system {
 
 int UnixSignalWatcher::_sockpair[2] = {0};
 
@@ -72,4 +73,5 @@ void UnixSignalWatcher::_signalHandler(int signal)
 	Q_UNUSED(nBytes);
 }
 
+} // namespace system
 } // namespace qx

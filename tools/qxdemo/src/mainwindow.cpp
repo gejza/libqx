@@ -2,7 +2,7 @@
 
 #include <qx/ui/consolewidget.h>
 #include <qx/log.h>
-#include <qx/scriptengine.h>
+//#include <qx/scriptengine.h>
 #include <qx/objectpropertybrowser.h>
 
 #include <qx/ui/infobar.h>

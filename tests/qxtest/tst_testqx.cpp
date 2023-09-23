@@ -6,14 +6,14 @@
 #include <qx/utils.h>
 
 #include <qx/cache.h>
-#include <qx/dobject.h>
+//#include <qx/dobject.h>
 
 #include <qx/cl/parser.h>
 #include <qx/cl/cmds.h>
 #include <qx/cl/command.h>
 
-#include <qx/di/mixin.h>
-#include <qx/di/traits.h>
+//#include <qx/di/mixin.h>
+//#include <qx/di/traits.h>
 
 #ifdef Q_OS_UNIX2
 #include <mcheck.h>
@@ -40,7 +40,7 @@ private slots:
 	void test_cl_args();
 	void test_arg_command();
 
-	void test_di_mixin();
+    //void test_di_mixin();
 
 	void bench_cache();
 };
@@ -150,7 +150,7 @@ void TestQx::test_arg_command()
 }
 
 
-class TestVarTraits : public qx::di::Traits
+/*class TestVarTraits : public qx::di::Traits
 {
 public:
 	QVariantMap props;
@@ -158,9 +158,9 @@ public:
 	int propertyCount() const Q_DECL_OVERRIDE {return props.size();}
 	QString propertyName(int i) const Q_DECL_OVERRIDE {return props.keys().at(i);}
 	QVariant propertyValue(int i) const Q_DECL_OVERRIDE {return props.value(propertyName(i));}
-};
+};*/
 
-void TestQx::test_di_mixin()
+/*void TestQx::test_di_mixin()
 {
 	qx::di::Mixin m;
 	auto* t1 = new TestVarTraits();
@@ -176,7 +176,7 @@ void TestQx::test_di_mixin()
 	while (it.next()) {
 		qInfo() << it.key() << it.value();
 	}
-}
+}*/
 
 class CacheObject
 {

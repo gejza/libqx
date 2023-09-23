@@ -1,15 +1,18 @@
 #include "console.h"
-#include "consoletrait.h"
+//#include "consoletrait.h"
 #include "printout.h"
 #include "terminput.h"
 //#include "vm/env.h"
 //#include "vm/context.h"
 //#include "vm/ast.h"
 //#include "scriptengine.h"
+#include "../console/history.h"
 
 #include <QSocketNotifier>
 #include <QTextStream>
 #include <QDebug>
+#include <QStandardPaths>
+#include <QJSEngine>
 
 #ifndef Q_OS_WIN
 #define ENABLE_TERM
@@ -144,12 +147,25 @@ Console::~Console()
 
 void Console::exec(const QString &src)
 {
-	if (m_trait) {
+    static QJSEngine* eng = nullptr;
+    if (!eng) {
+        eng = new QJSEngine(this);
+        QJSValue objectValue = eng->newQObject(qApp);
+        eng->globalObject().setProperty("app", objectValue);
+        auto sym = eng->newSymbol("symbol");
+        eng->globalObject().setProperty("sym", sym);
+    }
+
+    QJSValue evaluationResult = eng->evaluate(src);
+    PrintOut::global().writeToOutLn(PrintOut::Channel::StdOut, evaluationResult.toString());
+
+    /*if (m_trait) {
 		QString ret = m_trait->exec(src);
 		if (!ret.isEmpty()) {
 			PrintOut::global().writeToOutLn(PrintOut::Channel::StdOut, ret);
-		}
-	}
+        }d
+    }*/
+
 	/*
 	ConsoleContext ccon(this);
 	{
@@ -192,24 +208,6 @@ void Console::grabInput()
 	if (!m_termInput) {
 		m_termInput = new TermInput(this);
 		connect(m_termInput, &TermInput::readyRead, this, &Console::onReadyRead);
-	}
-
-	//QFile* fo = new QFile("/home/gejza/.bash_history", this);
-	QFile* fo = new QFile("/home/gejza/.qx_history", this);
-	if (!fo->open(QIODevice::ReadWrite|QIODevice::Text)) {
-		qWarning() << fo->errorString();
-		delete fo;
-	}
-	else {
-		m_historyFile = fo;
-		while (1) {
-			QByteArray l = m_historyFile->readLine();
-			if (l.isEmpty()) {
-				break;
-			}
-			m_history.append(QString::fromUtf8(l).trimmed());
-		}
-		m_historyPos = m_history.size();
 	}
 
 	setWindowTitle(QCoreApplication::applicationName());
@@ -301,8 +299,23 @@ void Console::addInputData(const char *c, size_t n)
 
 		}
 		m_tabPressed = 0;
-		addChar(cc);
-	}
+        addChar(cc);
+    }
+}
+
+void Console::setCmdFromHistory(const QString& cmd)
+{
+    hidePrompt();
+    m_cmd.set(cmd);
+    showPrompt();
+}
+
+void Console::setHistory(console::History* hist)
+{
+    m_history = hist;
+    if (m_history) {
+        connect(m_history, &console::History::lineActivated, this, &Console::setCmdFromHistory);
+    }
 }
 
 void Console::onReadyRead()
@@ -323,11 +336,11 @@ void Console::onTab()
 
 	QStringList pp;
 	QString pref;
-	if (m_trait) {
+    /*if (m_trait) {
 		pp = m_trait->complete(m_cmd.beforeCursor(), pref);
-	}
+    }
 	else {
-		/*
+
 		ConsoleContext ccon(this);
 		ccon.con = this;
 		vm::Ast ctx(vm::NamespaceRef::global(), &ccon);
@@ -335,8 +348,8 @@ void Console::onTab()
 		qInfo() << "Return" << ret->displayName() << ret->dumpAll();
 		pref = ctx.remainStr();
 		pp = ret->lsm(pref);
-		*/
-	}
+
+    }*/
 
 	if (pp.isEmpty()) {
 		return;
@@ -362,13 +375,14 @@ void Console::onTab()
 
 void Console::onEscSeq(char c, int n)
 {
+    qInfo() << "Escape" << c << n;
 	Q_UNUSED(n)
-	if (c == 'A') {
-		moveHistory(-1);
+    if (c == 'A' && m_history) {
+        m_history->moveHistory(-1);
 		return;
 	}
-	if (c == 'B') {
-		moveHistory(1);
+    if (c == 'B' && m_history) {
+        m_history->moveHistory(1);
 		return;
 	}
 	if (c == 'D') {
@@ -434,29 +448,8 @@ void Console::runCmd()
 	QString cmd = m_cmd.text;
 	hidePrompt(true);
 	m_cmd.clear();
-	m_history.append(cmd);
+    m_history->addCommand(cmd);
 	exec(cmd);
-	if (m_historyFile) {
-		m_historyFile->write(cmd.toUtf8());
-		m_historyFile->write("\n", 1);
-	}
-	m_historyPos = m_history.size();
-	showPrompt();
-}
-
-void Console::moveHistory(int d)
-{
-	int newPosition = qBound(0, m_historyPos + d, m_history.size());
-	if (newPosition == m_historyPos)
-		return;
-	hidePrompt();
-	if (newPosition < m_history.size()) {
-		m_cmd.set(m_history.at(newPosition));
-	}
-	else {
-		m_cmd.clear();
-	}
-	m_historyPos = newPosition;
 	showPrompt();
 }
 
