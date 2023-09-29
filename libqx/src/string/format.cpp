@@ -96,6 +96,7 @@ QString timeToString(qint64 t, TimeUnit unit)
         return secsToString(t);
     }
     QX_UNREACHABLE();
+    return QString();
 }
 
 QString avgToString(int n, qint64 t, TimeUnit tu)

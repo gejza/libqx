@@ -5,8 +5,8 @@
 #include <QJSValueIterator>
 //#include <QMessageBox>
 
-
 namespace qx {
+namespace vm {
 Q_LOGGING_CATEGORY(logJs, "qx.vm.js", QtInfoMsg)
 
 ScriptModule::ScriptModule(QObject *parent)
@@ -70,7 +70,5 @@ void ScriptModule::warn(const QString &text, QJSValue activated)
 	jsWarning() << text;
 }
 
-
-
-
+} // namespace vm
 } // namespace qx

@@ -3,7 +3,9 @@
 namespace qx {
 namespace vm {
 
-Runner::Runner()
+QX_CLASS_DEFINE_CATEGORY(Runner, "qx.vm.runner");
+
+Runner::Runner(QObject* parent) : Super(parent)
 {
 
 }

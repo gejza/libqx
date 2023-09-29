@@ -1,8 +1,13 @@
 #include "stats.h"
-#include "utils.h"
+#include "assert.h"
 #include "string/format.h"
+#include "utils.h"
 
 namespace qx {
+
+namespace {
+QX_CATEGORY ("qx.stats");
+}
 
 Stats::Stats()
 {
@@ -21,8 +26,8 @@ ExecDurationTimer::~ExecDurationTimer() {
 
 void ExecDurationTimer::stop()
 {
-    Q_ASSERT(_timer.isValid());
-    _cnt->addTime(_timer.nsecsElapsed());
+	QX_ASSERT (_timer.isValid ());
+	_cnt->addTime(_timer.nsecsElapsed());
     _timer.invalidate();
 }
 

@@ -32,14 +32,14 @@ void DbTableModel::fetchMore(const QModelIndex &parent)
 	}
 	beginResetModel();
 	qx::db::DbCursor crx = m_db->cursor(m_dbNum);
-	while (crx.next()) {
-		Row r;
-		r.k = QByteArray::fromStdString(crx.key().toStdString());
+    while (crx.next()) {
+        KeyValue r;
+        r.k = QByteArray::fromStdString(crx.key().toStdString());
 		r.d = QByteArray::fromStdString(crx.value().toStdString());
 		m_rows.append(r);
-	}
-	crx.free();
-	m_fetchMore = false;
+    }
+    crx.close();
+    m_fetchMore = false;
 	endResetModel();
 }
 

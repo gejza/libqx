@@ -1,7 +1,7 @@
 #include "consolewidget.h"
 
-//#include <qx/scriptengine.h>
-#include <qx/scriptmodule.h>
+#include <qx/vm/runner.h>
+
 #include <qx/htmlformater.h>
 //#include <qx/io/consoletrait.h>
 #include <qx/io/iostream.h>
@@ -147,8 +147,8 @@ ConsoleWidget::ConsoleWidget(QWidget *parent)
 	for (int i=0;i < metaObject()->propertyCount();i++) {
 		m_comModel->_rows.append(metaObject()->property(i).name());
 	}
-	m_comp = new QCompleter(m_comModel, this);
-	//m_comp->setCompletionMode(QCompleter::UnfilteredPopupCompletion);
+    m_comp = new QCompleter(m_comModel, this);
+    m_comp->setCompletionMode(QCompleter::PopupCompletion);
 	m_comp->setWidget(m_cmdLine->editor());
 
 	connect(m_cmdLine, &CommandLine::lineCurrent, this, &ConsoleWidget::complete);
@@ -156,11 +156,11 @@ ConsoleWidget::ConsoleWidget(QWidget *parent)
 
 	//m_cmdLine->editor()->setCompleter(m_comp);
 	connect(m_comp, QOverload<const QString &>::of(&QCompleter::highlighted),
-		 [=](const QString &text){
+         [this](const QString &text){
 		m_cmdLine->setHiglight(text);
 	});
 	connect(m_comp, QOverload<const QString &>::of(&QCompleter::activated),
-		 [=](const QString &text){
+         [this](const QString &text){
 		qInfo() << "Activate" << text;
 	});
 
@@ -351,6 +351,11 @@ void ConsoleWidget::setHistory(console::History* hist)
     }
 }
 
+void ConsoleWidget::setRunner(vm::Runner* runner)
+{
+    m_runner = runner;
+}
+
 void ConsoleWidget::setCmdFromHistory(const QString& cmd)
 {
     if (!cmd.isEmpty()) {
@@ -408,6 +413,13 @@ void ConsoleWidget::executeScript(const QString& cmd1)
 	//ConsoleContext cctx(m_output);
 
 	m_cmdOutput.clear();
+
+    if (m_runner) {
+        QString ret = m_runner->exec(script);
+        if (!ret.isEmpty()) {
+            appendScriptResult("?", ret);
+        }
+    }
 //	ccon.con = this;
     /*if (m_trait) {
 		QString ret = m_trait->exec(script);
@@ -528,6 +540,9 @@ void ConsoleWidget::onTab()
 
 	QStringList pp;
 	QString pref;
+    if (m_runner) {
+        pp = m_runner->complete(cmd2, pref);
+    }
     /*if (m_trait) {
 		pp = m_trait->complete(cmd2, pref);
     }*/
@@ -565,22 +580,13 @@ void ConsoleWidget::complete(const QString &txt)
 		return;
 	}
 
-	QStringList pp;
-	QString pref;
-    /*if (m_trait) {
-		pp = m_trait->complete(cmd2, pref);
-    }*/
-	/*
-	else {
-		ConsoleContext ccon(m_output);
-		//ccon.con = this;
-		vm::Ast ctx(vm::NamespaceRef::global(), &ccon);
-		vm::ObjRef ret = ctx.parse(cmd, true);
-		qInfo() << "Return" << ret->displayName() << ret->dumpAll();
-		pref = ctx.remainStr();
-		pp = ret->lsm("");
-	}
-	*/
+    QStringList pp;
+    QString pref;
+    if (m_runner) {
+        pp = m_runner->complete(cmd2, pref);
+    }
+
+
 	if (pp.isEmpty()) {
 		m_comp->popup()->hide();
 		return;

@@ -7,6 +7,7 @@
 //#include "vm/ast.h"
 //#include "scriptengine.h"
 #include "../console/history.h"
+#include "../vm/runner.h"
 
 #include <QSocketNotifier>
 #include <QTextStream>
@@ -147,22 +148,16 @@ Console::~Console()
 
 void Console::exec(const QString &src)
 {
-    static QJSEngine* eng = nullptr;
-    if (!eng) {
-        eng = new QJSEngine(this);
-        QJSValue objectValue = eng->newQObject(qApp);
-        eng->globalObject().setProperty("app", objectValue);
-        auto sym = eng->newSymbol("symbol");
-        eng->globalObject().setProperty("sym", sym);
+    if (m_runner) {
+        QString out = m_runner->exec(src);
+        if (!out.isEmpty()) {
+            PrintOut::global().writeToOutLn(PrintOut::Channel::StdOut, out);
+        }
     }
-
-    QJSValue evaluationResult = eng->evaluate(src);
-    PrintOut::global().writeToOutLn(PrintOut::Channel::StdOut, evaluationResult.toString());
 
     /*if (m_trait) {
 		QString ret = m_trait->exec(src);
 		if (!ret.isEmpty()) {
-			PrintOut::global().writeToOutLn(PrintOut::Channel::StdOut, ret);
         }d
     }*/
 
@@ -318,6 +313,11 @@ void Console::setHistory(console::History* hist)
     }
 }
 
+void Console::setRunner(vm::Runner* runner)
+{
+    m_runner = runner;
+}
+
 void Console::onReadyRead()
 {
 	QByteArray d = m_termInput->readAll();
@@ -336,10 +336,12 @@ void Console::onTab()
 
 	QStringList pp;
 	QString pref;
-    /*if (m_trait) {
-		pp = m_trait->complete(m_cmd.beforeCursor(), pref);
+
+    qInfo() << "Tab" << m_cmd.beforeCursor();
+    if (m_runner) {
+        pp = m_runner->complete(m_cmd.beforeCursor(), pref);
     }
-	else {
+    /*else {
 
 		ConsoleContext ccon(this);
 		ccon.con = this;
@@ -350,6 +352,37 @@ void Console::onTab()
 		pp = ret->lsm(pref);
 
     }*/
+
+
+
+    /*	MemberList ret;
+    {
+        QJSValueIterator it(val.prototype());
+        if (!it.hasNext()) {
+            vmInfo() << val.toString();
+        }
+        while (it.hasNext()) {
+            it.next();
+            if (it.name() == "chapters") {
+                continue;
+            }
+            ret << Member{Member::Type::Child, it.name()};
+        }
+    }
+    {
+        QJSValueIterator it(val);
+        if (!it.hasNext()) {
+            qInfo() << val.toString();
+        }
+        while (it.hasNext()) {
+            it.next();
+            if (it.name() == "chapters") {
+                continue;
+            }
+            ret << Member{Member::Type::Property, it.name()};
+        }
+    }
+    return ret;*/
 
 	if (pp.isEmpty()) {
 		return;

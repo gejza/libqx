@@ -10,12 +10,12 @@
 MainWindow::MainWindow(qx::console::History* history, QWidget *parent)
 	: Super(parent)
 {
-    auto* c = new qx::ui::ConsoleWidget(this);
-    c->setHistory(history);
+    con = new qx::ui::ConsoleWidget(this);
+    con->setHistory(history);
     //auto* eng = new qx::ScriptEngine(new QJSEngine(this), this);
     //c->setTrait(trait);
-	qx::Log::registerOutput(c, false);
-	setCentralWidget(c);
+    qx::Log::registerOutput(con, false);
+    setCentralWidget(con);
 
 //	auto* m_ctrl = new qx::ObjectPropertyBrowser(this);
 //	dockIt2(m_ctrl, Qt::RightDockWidgetArea);

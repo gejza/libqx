@@ -5,6 +5,7 @@
 #include <QDir>
 #include <QGridLayout>
 #include <QHeaderView>
+#include <QJsonArray>
 #include <QLabel>
 #include <QPluginLoader>
 #include <QPushButton>
@@ -16,16 +17,18 @@
 namespace qx {
 namespace dialog {
 
-AboutPluginsDialog::AboutPluginsDialog(QWidget *parent) :
+AboutPluginsDialog::AboutPluginsDialog(ParseFnc&& fnc, QWidget *parent) :
     Super(parent),
+    _fnc(fnc),
     label(new QLabel),
     treeWidget(new QTreeWidget),
     okButton(new QPushButton(tr("OK")))
 {
     treeWidget->setAlternatingRowColors(false);
     treeWidget->setSelectionMode(QAbstractItemView::NoSelection);
-    treeWidget->setColumnCount(1);
-    treeWidget->header()->hide();
+    treeWidget->setColumnCount(2);
+    treeWidget->header()->setSectionResizeMode(QHeaderView::ResizeToContents);
+    //treeWidget->header()->hide();
 
     okButton->setDefault(true);
 
@@ -68,11 +71,47 @@ AboutPluginsDialog::AboutPluginsDialog(QWidget *parent) :
                 fn += tr(" (Static Plugin)");
             }
         }
-        populateTreeWidget(it->object, fn);
+        populateTreeWidget(&*it, fn);
     }
 }
 
-void AboutPluginsDialog::populateTreeWidget(QObject *plugin, const QString &text)
+QTreeWidgetItem* fromJsonObj(const QString& name, const QJsonObject& obj);
+QTreeWidgetItem* fromJsonArr(const QString& name, const QJsonArray& arr);
+QTreeWidgetItem* fromJson(const QString& name, const QJsonValue& v) {
+    if (v.isObject()) {
+        return fromJsonObj(name, v.toObject());
+    }
+    if (v.isArray()) {
+        return fromJsonArr(name, v.toArray());
+    }
+    auto* t = new QTreeWidgetItem();
+    t->setText(0, name);
+    t->setText(1, v.toString());
+    return t;
+}
+
+QTreeWidgetItem* fromJsonArr(const QString& name, const QJsonArray& arr) {
+    auto* t = new QTreeWidgetItem();
+    t->setText(0, name);
+            t->setExpanded(true);
+    for (int i=0;i < arr.size();++i) {
+        t->addChild(fromJson(QString::number(i), arr.at(i)));
+    }
+    return t;
+}
+
+QTreeWidgetItem* fromJsonObj(const QString& name, const QJsonObject& obj) {
+    auto* t = new QTreeWidgetItem();
+    t->setText(0, name);
+        t->setExpanded(true);
+    for (auto it = obj.begin(); it != obj.end(); ++it) {
+        auto* p = fromJson(it.key(), it.value());
+        t->addChild(p);
+    }
+    return t;
+}
+
+void AboutPluginsDialog::populateTreeWidget(const qx::PluginManager::Object *plugin, const QString &text)
 {
     auto pluginItem = new QTreeWidgetItem(treeWidget);
     pluginItem->setText(0, text);
@@ -82,6 +121,13 @@ void AboutPluginsDialog::populateTreeWidget(QObject *plugin, const QString &text
     boldFont.setBold(true);
     pluginItem->setFont(0, boldFont);
 
+    if (_fnc) {
+        _fnc(plugin->object, pluginItem);
+    }
+    if (plugin->loader) {
+        auto* tr = fromJson("Meta", plugin->loader->metaData());
+        pluginItem->addChild(tr);
+    }
     /*if (plugin) {
         auto di = qobject_cast<higui::driver::DriverInterface*>(plugin);
         if (di) {

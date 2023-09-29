@@ -133,6 +133,22 @@ QStringList Log::catNames()
     return __logInstance->cat.childs.keys();
 }
 
+static void traverseCat2(const QString& prefix, qx::LogCat& cat, QStringList& names)
+{
+    QHashIterator it(cat.childs);
+    while (it.hasNext()) {
+        it.next();
+        auto n = prefix + it.key();
+        names << n;
+        traverseCat2(n+".", *it.value(), names);
+    }
+}
+
+void Log::traverseCat(const QString& prefix, QStringList& names)
+{
+    traverseCat2(prefix, __logInstance->cat, names);
+}
+
 void Log::setLevel(const QString &cat, QtMsgType lvl)
 {
 	auto l = LogPrivate::levelFromMsgType(lvl);

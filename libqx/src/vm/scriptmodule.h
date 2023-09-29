@@ -1,19 +1,20 @@
 #ifndef QX_SCRIPTMODULE_H
 #define QX_SCRIPTMODULE_H
 
-#include "libqx_global.h"
+#include "../libqx_global.h"
 #include <QObject>
 #include <QLoggingCategory>
 #include <QJSValue>
 
 namespace qx {
+namespace vm {
 
 class LIBQX_EXPORT ScriptModule : public QObject
 {
 	Q_OBJECT
-	Q_PROPERTY(QString version READ version)
-	Q_PROPERTY(QString platform READ platform)
-	Q_PROPERTY(QString arch READ arch)
+    Q_PROPERTY(QString version READ version CONSTANT)
+    Q_PROPERTY(QString platform READ platform CONSTANT)
+    Q_PROPERTY(QString arch READ arch CONSTANT)
 
 //	Q_PROPERTY(QStringList actions READ actions)
 //	Q_PROPERTY(QStringList menus READ menus)
@@ -54,6 +55,7 @@ Q_DECLARE_LOGGING_CATEGORY(logJs)
 #define jsWarning() qCWarning(logJs)
 #define jsCritical() qCCritical(logJs)
 
+} // namespace vm
 } // namespace qx
 
 #endif // QX_SCRIPTMODULE_H

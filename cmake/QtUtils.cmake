@@ -75,6 +75,23 @@ function(qx_generate_headers)
 
 endfunction()
 
+function(qx_install_headers)
+	cmake_parse_arguments(QX_ARG "" "SOURCE;DESTINATION" "" ${ARGV})  # Argumenty předané funkci
+	if (${QX_ARG_SOURCE} STREQUAL "")
+		message(FATAL_ERROR "unexpected: missing SOURCE")
+	endif()
+	message("Install header: ${src_headers} ${QX_ARG_SOURCE}")
+	file(GLOB_RECURSE src_headers ${QX_ARG_SOURCE}/*.h)
+
+	foreach(src_header ${src_headers})
+		cmake_path(RELATIVE_PATH src_header BASE_DIRECTORY ${QX_ARG_SOURCE} OUTPUT_VARIABLE base_header)
+		#cmake_path(APPEND target_header ${QX_ARG_DESTINATION} ${base_header})
+		cmake_path(GET base_header PARENT_PATH base_header_dir)
+		message("Install header: ${src_header} ${base_header_dir}")
+		install(FILE ${src_header} DESTINATION ${QX_ARG_DESTINATION}/${target_header_dir})
+	endforeach()
+endfunction()
+
 function(qx_check_git_info PREFIX)
     cmake_parse_arguments(PARSE_ARGV 1 _QX_GIT "" "WORKING_DIRECTORY" "")
     #block(SCOPE_FOR VARIABLES)

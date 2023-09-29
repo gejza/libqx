@@ -62,10 +62,18 @@ void QxTestCommon::test_core1()
     //}
 }
 
+
 void QxTestCommon::test_assert()
 {
-    const auto ctx = QX_MSG_CONTEXT();
-    QCOMPARE(ctx.category, "test.common");
+	QTest::ignoreMessage (QtWarningMsg, "Warning log");
+	qxDebug () << "Debug log";
+	qxInfo () << "Debug log";
+	qxWarning () << "Warning log";
+
+	const auto ctx = QX_MSG_CONTEXT ();
+	QCOMPARE(ctx.category, "test.common");
+
+
 }
 
 

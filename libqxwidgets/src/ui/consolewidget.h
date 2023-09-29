@@ -25,8 +25,9 @@ namespace qx {
 namespace console {
 class History;
 }
-//class ScriptEngine;
-//namespace io { class ConsoleTrait; }
+namespace vm {
+class  Runner;
+}
 namespace ui {
 
 class PromptLabel : public QLabel
@@ -149,6 +150,7 @@ public:
 	void logMessage(QtMsgType type, const QMessageLogContext &context, const QString &msg) override;
 
     void setHistory(console::History* hist);
+    void setRunner(vm::Runner* runner);
 
     void setCmdFromHistory(const QString& cmd);
 protected:
@@ -167,6 +169,7 @@ private:
 	ConsoleOutput *m_output = nullptr;
 	CommandLine *m_cmdLine = nullptr;
 
+    QPointer<vm::Runner> m_runner;
     QPointer<console::History> m_history;
 	QString m_currentInput;
 	//QPointer<qx::ScriptEngine> m_eng;

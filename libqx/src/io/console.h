@@ -4,11 +4,12 @@
 #include "../libqx_global.h"
 
 #include "../log.h"
-#include "stdstream.h"
+//#include "stdstream.h"
 //#include "../vm/context.h"
 #include "inputcontrol.h"
 
 
+#include <QObject>
 #include <QPointer>
 #include <QTextStream>
 
@@ -17,6 +18,9 @@ class QSocketNotifier;
 namespace qx {
 namespace console {
 class History;
+}
+namespace vm {
+class  Runner;
 }
 namespace io {
 
@@ -56,6 +60,7 @@ public:
 	//void logMessage(QtMsgType type, const QMessageLogContext &context, const QString &msg) override;
     void setCmdFromHistory(const QString& cmd);
     void setHistory(console::History* hist);
+    void setRunner(vm::Runner* runner);
 protected:
 	void onReadyRead();
 	void onEscSeq(char c, int n);
@@ -73,6 +78,7 @@ private:
 	QString m_prompt;
 	InputControl m_cmd;
     QPointer<console::History> m_history;
+    QPointer<vm::Runner> m_runner;
 
 	int m_tabPressed = 0;
 	QString m_windowTitle;

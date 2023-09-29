@@ -1,7 +1,7 @@
 #ifndef QX_OBJECTPROPERTYBROWSER_H
 #define QX_OBJECTPROPERTYBROWSER_H
 
-#include "libqxwidgets_global.h"
+#include "../src/libqxwidgets_global.h"
 #include <QMap>
 #include <QWidget>
 

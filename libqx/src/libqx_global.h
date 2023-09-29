@@ -22,4 +22,21 @@
 #define qsl(x) QSL(x)
 #endif
 
+#if __has_cpp_attribute(nodiscard) && (!defined(Q_CC_CLANG) || __cplusplus > 201402L) // P0188R1
+// Can't use [[nodiscard]] with Clang and C++11/14, see https://bugs.llvm.org/show_bug.cgi?id=33518
+#define QX_NODISCARD [[nodiscard]]
+#endif
+
+#if __has_cpp_attribute(maybe_unused)
+#define QX__UNUSED [[maybe_unused]]
+#endif
+
+#if __has_cpp_attribute(noreturn)
+#define QX_NORETURN [[noreturn]]
+#endif
+
+#if __has_cpp_attribute(deprecated)
+#define QX_DEPRECATED [[deprecated]]
+#endif
+
 #endif // LIBQX_GLOBAL_H

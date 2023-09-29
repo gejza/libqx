@@ -12,11 +12,13 @@
 #ifdef UNIXWATCHER_ENABLED
 #include <qx/system/unixsignalwatcher.h>
 #endif
-//#include <qx/io/consoletrait.h>
+#include <qx/vm/runnerjs.h>
 
 #include <QApplication>
 #include <QGraphicsView>
 #include <QScreen>
+#include <QStyle>
+#include <QStyleFactory>
 #include <QThread>
 
 //#include <QGVScene.h>
@@ -98,12 +100,12 @@ void test(const QStringList&)
 	tc.start();
 	nt.start();
     QEventLoop eloop;
-//#ifdef UNIXSIGNALWATCHER
+#ifdef UNIXWATCHER_ENABLED
     QObject::connect(qx::system::UnixSignalWatcher::instance(), &qx::system::UnixSignalWatcher::unixSignal, &nt, [&](){
 		tc.cancel();
     });
-//#endif
-	QObject::connect(&nt, &QThread::finished, &eloop, &QEventLoop::quit);
+#endif
+    QObject::connect(&nt, &QThread::finished, &eloop, &QEventLoop::quit);
     //QTimer::singleShot(5000, &eloop, &QEventLoop::quit);
 //#ifdef UNIXSIGNALWATCHER
 
@@ -131,17 +133,17 @@ int main(int argc, char *argv[])
 
 	QApplication a(argc, argv);
 	qRegisterMetaType<QScreen*>();
-
+#ifdef UNIXWATCHER_ENABLED
     QObject::connect(qx::system::UnixSignalWatcher::instance(), &qx::system::UnixSignalWatcher::unixSignal, [](int sig){
         qInfo() << "Catch signal" << sig;
     });
     qx::system::UnixSignalWatcher::instance()->watchForSignal(SIGINT);
     qx::system::UnixSignalWatcher::instance()->watchForSignal(SIGABRT);
-qx::system::UnixSignalWatcher::instance()->watchForSignal(SIGTERM);
-qx::system::UnixSignalWatcher::instance()->watchForSignal(SIGQUIT);
-qx::system::UnixSignalWatcher::instance()->watchForSignal(SIGHUP);
-
-	if (parser.process()) {
+    qx::system::UnixSignalWatcher::instance()->watchForSignal(SIGTERM);
+    qx::system::UnixSignalWatcher::instance()->watchForSignal(SIGQUIT);
+    qx::system::UnixSignalWatcher::instance()->watchForSignal(SIGHUP);
+#endif
+    if (parser.process()) {
 		return EXIT_FAILURE;
 	}
 
@@ -149,6 +151,12 @@ qx::system::UnixSignalWatcher::instance()->watchForSignal(SIGHUP);
 
 
 	qx::io::Console c;
+    auto* r = new qx::vm::RunnerJS(&c);
+    r->init();
+    c.setRunner(r);
+    auto* h = new qx::console::History(&a);
+    h->setFile(qx::console::History::fileHistoryPath(".qx_history"));
+    c.setHistory(h);
 //	QObject::connect(&c, &qx::Console::onObjRef, [](const qx::vm::ObjRef& ref){
 //		show(ref);
 //	});
@@ -162,15 +170,14 @@ qx::system::UnixSignalWatcher::instance()->watchForSignal(SIGHUP);
 
 	//qx::vm::NamespaceRef::global()->registerObject("app", &a);
 	//qx::vm::NamespaceRef::global()->registerObject("con", &c);
-
-    auto* h = new qx::console::History(&a);
-    h->setFile(qx::console::History::fileHistoryPath(".qx_history"));
-    c.setHistory(h);
+    QApplication::setStyle(QStyleFactory::create("Fusily"));
+    QApplication::setPalette(QApplication::style()->standardPalette());
 
 	MainWindow* w = nullptr;
 	if (parser.positionalArgumentList.isEmpty()) {
 		if (uiopt) {
             w = new MainWindow(h);
+            w->con->setRunner(r);
 			w->show();
 		}
 		else {

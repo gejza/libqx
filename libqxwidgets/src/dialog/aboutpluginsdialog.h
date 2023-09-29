@@ -5,6 +5,8 @@
 #include <QDialog>
 #include <QIcon>
 
+#include <qx/pluginmanager.h>
+
 QT_FORWARD_DECLARE_CLASS(QLabel)
 QT_FORWARD_DECLARE_CLASS(QPushButton)
 QT_FORWARD_DECLARE_CLASS(QTreeWidget)
@@ -19,10 +21,12 @@ class LIBQXWIDGETS_EXPORT AboutPluginsDialog : public QDialog
 
     using Super = QDialog;
 public:
-    AboutPluginsDialog(QWidget *parent = nullptr);
+    using ParseFnc = std::function<void(QObject*, QTreeWidgetItem*)>;
+    AboutPluginsDialog(ParseFnc&& fnc, QWidget *parent = nullptr);
 
 private:
-    void populateTreeWidget(QObject *plugin, const QString &text);
+    ParseFnc _fnc;
+    void populateTreeWidget(const qx::PluginManager::Object* plugin, const QString &text);
 
     QLabel *label = nullptr;
     QTreeWidget *treeWidget = nullptr;

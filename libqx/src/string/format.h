@@ -57,6 +57,12 @@ inline QString printable(const T* o) {
 }
 
 template<typename T>
+requires  std::is_base_of_v<QMetaObject, T>
+inline QString printable(const T* o) {
+    return classNameString(o);
+}
+
+template<typename T>
 requires (!std::is_const_v<T>)
 QString printable(T* p) {
     return printable(const_cast<const T*>(p));

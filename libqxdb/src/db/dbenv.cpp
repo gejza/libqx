@@ -9,7 +9,7 @@
 #include <QFileInfo>
 #include <QElapsedTimer>
 
-Q_LOGGING_CATEGORY(logDb,"qx.db", QtWarningMsg)
+Q_LOGGING_CATEGORY(logDb, "qx.db", QtInfoMsg)
 
 #  define dbWarning2(file, line, func) \
 	for (bool qt_category_enabled = logDb().isWarningEnabled(); qt_category_enabled; qt_category_enabled = false) \
@@ -327,9 +327,35 @@ int DbEnv::allkeys(int db, DbEnv::KeyEnumFunc ef)
 	dbInfo() << "Count of keys is" << cnt;
 	if (ret != DB_NOTFOUND) {
 		_db->err(_db, ret, "Enumerate cursor return error");
-	}
-	cursorp->close(cursorp);
-	return cnt;
+    }
+    cursorp->close(cursorp);
+    return cnt;
+}
+
+void DbEnv::dump(int db, QDataStream &out)
+{
+    Q_D(DbEnv);
+    DB *_db = d->db(db);
+    Q_CHECK_PTR(_db);
+    DBC *cursorp;
+    int ret = _db->cursor(_db, d->_txn, &cursorp, 0);
+    CHECK_RET(ret);
+    //QSet<QByteArray> aa;
+    BBT<1024> key;
+    BBT<2048> data;
+    // Iterate over the database, retrieving each record in turn.
+    int cnt = 0;
+    while ((ret = cursorp->get(cursorp, &key, &data, DB_NEXT)) == 0) {
+        cnt++;
+        // Do interesting things with the Dbts here.
+        out << key.toByteArray();
+        out << data.toByteArray();
+    }
+    dbInfo() << "Dumped of keys is" << cnt;
+    if (ret != DB_NOTFOUND) {
+        _db->err(_db, ret, "Enumerate cursor return error");
+    }
+    cursorp->close(cursorp);
 }
 
 DbCursor DbEnv::cursor(int db)
@@ -431,7 +457,7 @@ QByteArray DbCursor::value() const
 	return d_ptr->data;
 }
 
-void DbCursor::free()
+void DbCursor::close()
 {
 	d_ptr.reset();
 }

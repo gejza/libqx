@@ -19,7 +19,7 @@ class LIBQXWIDGETS_EXPORT CollapsibleWidget : public QWidget
     Q_OBJECT
     using Super = QWidget;
 public:
-    explicit CollapsibleWidget(QWidget *parent = nullptr);
+    Q_INVOKABLE explicit CollapsibleWidget(QWidget *parent = nullptr);
 
     // set layout of content
     void setContentLayout(QLayout& contentLayout);

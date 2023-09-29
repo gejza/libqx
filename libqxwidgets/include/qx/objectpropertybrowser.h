@@ -1,2 +1,2 @@
-#include "../../src/objectpropertybrowser.h"
+#include "../../qtpropertybrowser/objectpropertybrowser.h"
 

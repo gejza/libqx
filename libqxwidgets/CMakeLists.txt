@@ -1,42 +1,30 @@
 
 qt6_add_library(qxwidgets SHARED)
-qx_add_sources(qxwidgets PRIVATE src/*)
+
+#set(IGNORE_FILES)
+#option(ENABLE_DYNAMIC_UI "Enable dynamic ui" OFF)
+#if(NOT ENABLE_DYNAMIC_UI)
+#	list(APPEND IGNORE_FILES src/ui/loader.h src/ui/loader.cpp)
+#endif()
+qx_add_sources(qxwidgets PRIVATE src/* )
+# IGNORE_FILES ${IGNORE_FILES}
+
 qx_generate_headers(INCLUDE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/include/qx
                     SRC_DIR ${CMAKE_CURRENT_SOURCE_DIR}/src
-                    HEADER_MATCH src/ui/*.h src/dialog/*.h src/model/*.h)
+                    HEADER_MATCH src/ui/*.h src/dialog/*.h src/model/*.h src/code/*.h)
+
+set_source_files_properties(src/objectpropertybrowser.cpp PROPERTIES LANGUAGE NONE)
 
 target_compile_definitions(qxwidgets PRIVATE LIBQXWIDGETS_LIBRARY=1)
-target_link_libraries(qxwidgets PUBLIC qx Qt6::Core Qt6::Widgets Qt6::Qml)
+target_link_libraries(qxwidgets PUBLIC qx Qt6::Core Qt6::Widgets Qt6::Qml Qt6::UiTools)
 target_include_directories(qxwidgets INTERFACE ${CMAKE_CURRENT_SOURCE_DIR}/include)
+
 #${CMAKE_CURRENT_SOURCE_DIR}/src/qtpropertybrowse)
 
 
-
 if(ENABLE_PROPERTYBROWSER)
-add_library(qxpropertybrowser SHARED
-    src/libqxwidgets_global.h
-    src/objectpropertybrowser.cpp
-    src/objectpropertybrowser.h
-    src/qtpropertybrowser/qtbuttonpropertybrowser.cpp
-    src/qtpropertybrowser/qtbuttonpropertybrowser.h
-    src/qtpropertybrowser/qteditorfactory.cpp
-    src/qtpropertybrowser/qteditorfactory.h
-    src/qtpropertybrowser/qtgroupboxpropertybrowser.cpp
-    src/qtpropertybrowser/qtgroupboxpropertybrowser.h
-    src/qtpropertybrowser/qtpropertybrowser.cpp
-    src/qtpropertybrowser/qtpropertybrowser.h
-    src/qtpropertybrowser/qtpropertybrowser.pri
-    src/qtpropertybrowser/qtpropertybrowser.qrc
-    src/qtpropertybrowser/qtpropertybrowserutils.cpp
-    src/qtpropertybrowser/qtpropertybrowserutils_p.h
-    src/qtpropertybrowser/qtpropertymanager.cpp
-    src/qtpropertybrowser/qtpropertymanager.h
-    src/qtpropertybrowser/qttreepropertybrowser.cpp
-    src/qtpropertybrowser/qttreepropertybrowser.h
-    src/qtpropertybrowser/qtvariantproperty.cpp
-    src/qtpropertybrowser/qtvariantproperty.h
-)
-
+add_library(qxpropertybrowser SHARED)
+qx_add_sources(qxpropertybrowser PRIVATE qxpropertybrowser/*)
 if(WIN32)
 	target_compile_options(qxpropertybrowser PRIVATE -Wa,-mbig-obj)
 endif()

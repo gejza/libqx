@@ -3,7 +3,7 @@
 #include "taskinterface.h"
 #include "../utils.h"
 
-#include <qx/string/format.h>
+#include "../string/format.h"
 
 #include <QFileInfo>
 #include <QDebug>

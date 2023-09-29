@@ -16,7 +16,7 @@ class LIBQXWIDGETS_EXPORT FilePathEditorWidget : public QWidget
 
     using Super = QWidget;
 public:
-    explicit FilePathEditorWidget(QWidget *parent = nullptr);
+    Q_INVOKABLE explicit FilePathEditorWidget(QWidget *parent = nullptr);
 
     QString path() const;
     void setPath(const QString& path);

@@ -37,6 +37,7 @@ public:
 	static void save(QSettings& s);
 
 	static QStringList catNames();
+    static void traverseCat(const QString& prefix, QStringList& names);
 
 	static void setLevel(const QString& cat, QtMsgType lvl);
 	static void setVerboseLevel(int lvl);

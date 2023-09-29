@@ -2,17 +2,17 @@
 #include "pluginmanager.h"
 
 #include <QCoreApplication>
-#include <QDirIterator>
-#include <QPluginLoader>
 #include <QDebug>
+#include <QDirIterator>
+#include <QJsonArray>
+#include <QPluginLoader>
+#include <QUiLoader>
 
 namespace qx {
 
 PluginManager::PluginManager(QObject *parent)
 	: Super(parent)
-{
-
-}
+{}
 
 PluginManager::~PluginManager()
 {
@@ -20,17 +20,30 @@ PluginManager::~PluginManager()
 
 PluginManager *PluginManager::instance()
 {
-	static PluginManager* man = new PluginManager(QCoreApplication::instance());
-	return man;
+    static PluginManager *man = new PluginManager(QCoreApplication::instance());
+    return man;
 }
 
 void PluginManager::addObject(QObject *object, const QString& fileName)
 {
 	Q_ASSERT(object);
-	//Q_ASSERT(!instance()->mObjects.contains(object));
+	// Q_ASSERT(!instance()->mObjects.contains(object));
 
-	Object o{Object::Type::BuildIn,object,fileName};
+	Object o(Object::Type::BuildIn);
+	o.object = object;
+	o.fileName = fileName;
 	instance()->m_objects.append(o);
+}
+
+QJsonArray PluginManager::pluginsMetadata() const
+{
+    QJsonArray arr;
+    for (const auto& l : instance()->m_objects) {
+        if (l.loader) {
+            arr.append(l.loader->metaData());
+        }
+    }
+    return arr;
 }
 
 void PluginManager::loadPlugins(const QString& pluginsdir)
@@ -65,20 +78,27 @@ void PluginManager::loadPlugins(const QString& pluginsdir)
 		if (Plugin *plugin = qobject_cast<Plugin*>(o)) {
 			plugin->initialize();
 		}
-		instance()->m_objects.append(Object{Object::Type::PluginStatic,o,QString()});
+		instance()->m_objects.append(Object(Object::Type::PluginStatic, o));
 	}
 
 	// Load dynamic plugins
 	const auto entryList = dir.entryList(QDir::Files);
 	for (const QString &fileName : entryList) {
-		QPluginLoader loader(dir.absoluteFilePath(fileName));
-		QObject *po = loader.instance();
-		if (po) {
-			qInfo() << "PLUGIN" << loader.metaData() << loader.fileName();
-			if (Plugin *plugin = qobject_cast<Plugin*>(po)) {
+        auto* loader = new QPluginLoader(dir.absoluteFilePath(fileName), this);
+        if (loader->metaData().isEmpty()) {
+            qWarning() << "Failed load info from file" << loader->fileName();
+            loader->deleteLater();
+            continue;
+        }
+        qInfo() << "PLUGIN" << loader->metaData() << loader->fileName();
+        auto& od = m_objects.emplaceBack(Object::Type::Plugin);
+        od.loader = loader;
+        od.object = loader->instance();
+        if (od.object) {
+            //qInfo() << "LOADED" << loader.metaData() << loader.fileName();
+            if (Plugin *plugin = qobject_cast<Plugin*>(od.object)) {
 				plugin->initialize();
 			}
-			instance()->m_objects.append(Object{Object::Type::Plugin,po,loader.fileName()});
 		}
 	}
 }

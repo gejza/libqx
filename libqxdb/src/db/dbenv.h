@@ -8,6 +8,7 @@
 #include <QSharedPointer>
 #include <functional>
 
+#include <qx/db/idb.h>
 #include <qx/exception.h>
 
 QT_BEGIN_NAMESPACE
@@ -46,7 +47,7 @@ private:
 	mutable QSharedPointer<DbTrxPrivate> d_ptr;
 };
 
-class LIBQXDB_EXPORT DbCursor
+class LIBQXDB_EXPORT DbCursor : public ICursor
 {
 	Q_DECLARE_PRIVATE(DbCursor)
 public:
@@ -56,10 +57,11 @@ public:
 
 	DbCursor& operator=(DbCursor&& o);
 
-	bool next();
-	QByteArray key() const;
-	QByteArray value() const;
-	void free();
+    bool next() override;
+    QByteArray key() const override;
+    QByteArray value() const override;
+    void close() override;
+
 private:
 	mutable QSharedPointer<DbCursorPrivate> d_ptr;
 };
@@ -106,7 +108,8 @@ public:
 	void enumerate(int db, KeyDataEnumFunc ef);
 	void search(int db, const QByteArray& key, KeyDataEnumFunc ef);
 	int allkeys(int db, KeyEnumFunc ef);
-	DbCursor cursor(int db);
+    void dump(int db, QDataStream &out);
+    DbCursor cursor(int db);
 
 	DbTrx beginRead(const char* name = nullptr) {return begin(false, name);}
 	DbTrx beginWrite(const char* name = nullptr) {return begin(true, name);}
