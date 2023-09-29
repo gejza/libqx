@@ -1,4 +1,6 @@
 
+find_package(Backtrace)
+
 qt6_add_library(qx SHARED include/3rd/boolinq.h src/config.h.in ${CMAKE_BINARY_DIR}/include/qx/config.h)
 set_target_properties(qx PROPERTIES VERSION ${PROJECT_VERSION} SOVERSION ${PROJECT_VERSION_MAJOR})
 
@@ -9,7 +11,7 @@ set_source_files_properties(${CMAKE_BINARY_DIR}/include/qx/config.h PROPERTIES G
 qx_add_sources(qx PRIVATE src/*)
 
 qx_generate_headers(INCLUDE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/include/qx SRC_DIR ${CMAKE_CURRENT_SOURCE_DIR}/src
-	HEADER_MATCH src/string/*.h src/system/*.h src/console/*.h src/vm/*.h src/tree/*.h src/db/*.h)
+        HEADER_MATCH src/string/*.h src/system/*.h src/console/*.h src/vm/*.h src/tree/*.h src/db/*.h src/utils/*.h)
 
 target_compile_definitions(qx PRIVATE LIBQX_LIBRARY=1)
 target_link_libraries(qx PUBLIC Qt6::Core Qt6::Widgets Qt6::Network Qt6::Qml Qt6::UiTools)

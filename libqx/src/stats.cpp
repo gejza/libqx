@@ -14,21 +14,16 @@ Stats::Stats()
 
 }
 
-ExecDurationTimer::ExecDurationTimer(ExecDurationCounter* cnt) : _cnt(cnt) {
-    start();
-}
+/*
+
 
 ExecDurationTimer::~ExecDurationTimer() {
-    if (_timer.isValid()) {
-        stop();
-    }
+
 }
 
 void ExecDurationTimer::stop()
 {
-	QX_ASSERT (_timer.isValid ());
-	_cnt->addTime(_timer.nsecsElapsed());
-    _timer.invalidate();
+
 }
 
 void ExecDurationCounter::addTime(qint64 ms)
@@ -46,6 +41,6 @@ void ExecDurationCounter::addTime(qint64 ms)
         _totalTime = 0;
         _count = 0;
     }
-}
+}*/
 
 } // namespace qx

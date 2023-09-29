@@ -17,7 +17,7 @@ set_source_files_properties(src/objectpropertybrowser.cpp PROPERTIES LANGUAGE NO
 
 target_compile_definitions(qxwidgets PRIVATE LIBQXWIDGETS_LIBRARY=1)
 target_link_libraries(qxwidgets PUBLIC qx Qt6::Core Qt6::Widgets Qt6::Qml Qt6::UiTools)
-target_include_directories(qxwidgets INTERFACE ${CMAKE_CURRENT_SOURCE_DIR}/include)
+target_include_directories(qxwidgets PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 
 #${CMAKE_CURRENT_SOURCE_DIR}/src/qtpropertybrowse)
 

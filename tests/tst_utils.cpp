@@ -22,6 +22,7 @@ private slots:
     void test_core1();
     void test_durationStats();
     void test_backtrace();
+    void test_decodesymbol();
 };
 
 void QxTestUtils::test_core1()
@@ -52,20 +53,23 @@ void QxTestUtils::test_core1()
     //}
 }
 
-void testMeterFunction(qx::ExecDurationCounter& cnt, int mstime) {
+void testMeterFunction(auto &cnt, auto mstime)
+{
     qx::ExecDurationTimer dt(&cnt);
     dt.start();
-    QTest::qWait(mstime);
+    QTest::qWait(std::chrono::duration_cast<std::chrono::milliseconds>(mstime).count());
     dt.stop();
 }
 
+using namespace std::chrono_literals;
+
 void QxTestUtils::test_durationStats()
 {
-    qx::ExecDurationCounter cnt(100, __PRETTY_FUNCTION__);
+    qx::ExecDurationCounter cnt(100ms, __PRETTY_FUNCTION__);
     for (int i=0;i < 100;++i) {
-        testMeterFunction(cnt, 20);
-        testMeterFunction(cnt, 50);
-        testMeterFunction(cnt, 20);
+        testMeterFunction(cnt, 20ms);
+        testMeterFunction(cnt, 50ms);
+        testMeterFunction(cnt, 20ms);
     }
 }
 
@@ -77,6 +81,18 @@ void QxTestUtils::test_backtrace()
     }
 }
 
+void QxTestUtils::test_decodesymbol()
+{
+    QCOMPARE(qx::system::BackTrace::decodeSymbol(
+                 "/lib/libc.so.6(__libc_start_main+0xf3) [0x4a937413]")
+                 .function,
+             "__libc_start_main");
+    QCOMPARE(qx::system::BackTrace::decodeSymbol(
+                 "0   qxtest_utils                        0x00000001028e8b0c "
+                 "_ZN11QxTestUtils14test_backtraceEv + 28")
+                 .function,
+             "QxTestUtils::test_backtrace");
+}
 
 QTEST_APPLESS_MAIN(QxTestUtils)
 

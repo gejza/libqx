@@ -9,11 +9,41 @@
 namespace qx {
 namespace string {
 
+///////////////////////////////////////////////
+/// Time
 enum class TimeUnit {
     Seconds,
     MiliSeconds,
     NanoSeconds,
 };
+LIBQX_EXPORT QString nsecsToString(qint64 t);
+LIBQX_EXPORT QString msecsToString(qint64 t);
+LIBQX_EXPORT QString secsToString(qint64 t);
+LIBQX_EXPORT QString timeToString(qint64 t, TimeUnit unit);
+
+template<typename TT>
+QString durationToString(TT t);
+
+template<>
+inline QString durationToString(std::chrono::nanoseconds t)
+{
+    return nsecsToString(t.count());
+}
+
+template<>
+inline QString durationToString(std::chrono::milliseconds t)
+{
+    return msecsToString(t.count());
+}
+
+template<>
+inline QString durationToString(std::chrono::seconds t)
+{
+    return secsToString(t.count());
+}
+
+//////////////////////////////////////////////////////////
+/// Object
 
 LIBQX_EXPORT QString objectName(const QObject* obj);
 
@@ -21,10 +51,7 @@ LIBQX_EXPORT QString classNameString(const char* clsname);
 LIBQX_EXPORT QString classNameString(const QMetaObject* mo);
 
 LIBQX_EXPORT QString fileSizeToString(qint64 size);
-LIBQX_EXPORT QString nsecsToString(qint64 t);
-LIBQX_EXPORT QString msecsToString(qint64 t);
-LIBQX_EXPORT QString secsToString(qint64 t);
-LIBQX_EXPORT QString timeToString(qint64 t, TimeUnit unit);
+
 LIBQX_EXPORT QString avgToString(int n, qint64 t, TimeUnit tu);
 LIBQX_EXPORT QString percentToString(qint64 v, qint64 tot);
 

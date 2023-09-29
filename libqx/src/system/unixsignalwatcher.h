@@ -1,6 +1,11 @@
 #ifndef QX_UNIXSIGNALWATCHER_H
 #define QX_UNIXSIGNALWATCHER_H
 
+#ifndef UNIXWATCHER_ENABLED
+#warning "Unix signal watcher not specified"
+#endif
+#if UNIXWATCHER_ENABLED
+
 #include "../libqx_global.h"
 #include <QObject>
 
@@ -36,5 +41,7 @@ private:
 
 } // namespace system
 } // namespace qx
+
+#endif
 
 #endif // QX_UNIXSIGNALWATCHER_H

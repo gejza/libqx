@@ -1,5 +1,6 @@
 #include "unixsignalwatcher.h"
 
+#if UNIXWATCHER_ENABLED
 #include <QCoreApplication>
 #include <QSocketNotifier>
 #include <QDebug>
@@ -75,3 +76,5 @@ void UnixSignalWatcher::_signalHandler(int signal)
 
 } // namespace system
 } // namespace qx
+
+#endif

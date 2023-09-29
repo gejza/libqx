@@ -100,7 +100,7 @@ void test(const QStringList&)
 	tc.start();
 	nt.start();
     QEventLoop eloop;
-#ifdef UNIXWATCHER_ENABLED
+#if UNIXWATCHER_ENABLED
     QObject::connect(qx::system::UnixSignalWatcher::instance(), &qx::system::UnixSignalWatcher::unixSignal, &nt, [&](){
 		tc.cancel();
     });
@@ -133,7 +133,7 @@ int main(int argc, char *argv[])
 
 	QApplication a(argc, argv);
 	qRegisterMetaType<QScreen*>();
-#ifdef UNIXWATCHER_ENABLED
+#if UNIXWATCHER_ENABLED
     QObject::connect(qx::system::UnixSignalWatcher::instance(), &qx::system::UnixSignalWatcher::unixSignal, [](int sig){
         qInfo() << "Catch signal" << sig;
     });

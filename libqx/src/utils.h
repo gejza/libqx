@@ -97,20 +97,6 @@ inline T unpack_be(const QByteArray& v) {
 	return qFromBigEndian(*reinterpret_cast<const T*>(v.constData()));
 }
 
-class LIBQX_EXPORT AvgCounter
-{
-public:
-	void add(qint64 n) {
-		_cnt++;
-		_tot += n;
-	}
-	qint64 count() const {return _cnt;}
-	qint64 avg() const {return _cnt ? (_tot/_cnt):0;}
-protected:
-	qint64 _cnt = 0;
-	qint64 _tot = 0;
-};
-
 /**
  * @brief The TimerWatch class
  *

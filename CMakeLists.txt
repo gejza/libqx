@@ -23,7 +23,7 @@ add_compile_options(-fvisibility=hidden)
 include(GNUInstallDirs)
 
 find_package(Qt6 REQUIRED COMPONENTS Core Widgets Network Qml LinguistTools UiTools OPTIONAL_COMPONENTS WebSockets)
-find_package(BerkeleyDB QUIET)
+find_package(BerkeleyDB)
 qt_standard_project_setup()
 
 set(QX_PUBLIC_INCLUDE_DIR "include/qx")
@@ -32,16 +32,18 @@ set(QX_TRANSLATIONS_DIR ${QX_SOURCE_DIR}/translations)
 
 if (ENABLE_UNIXWATCHER)
     add_compile_definitions(UNIXWATCHER_ENABLED=1)
+else()
+    add_compile_definitions(UNIXWATCHER_ENABLED=0)
 endif()
 
 qx_check_git_info(QX WORKING_DIRECTORY ${QX_SOURCE_DIR})
 
 add_subdirectory(libqx)
 add_subdirectory(libqxwidgets)
-if(DB_FOUND)
+if(BerkeleyDB_FOUND)
     add_subdirectory(libqxdb)
 endif()
-set(QX_COMPONENT_DB ${DB_FOUND} PARENT_SCOPE)
+#set(QX_COMPONENT_DB ${DB_FOUND} PARENT_SCOPE)
 add_subdirectory(libqxext)
 add_subdirectory(libqxeditor)
 if(QX_BUILD_TESTS)
@@ -80,3 +82,5 @@ install(
 print_target_properties(qx)
 
 #set(QX_QM_FILES ${QX_QM_FILES} ${QXWIDGETS_QM_FILES} PARENT_SCOPE)
+
+print_properties()

@@ -75,7 +75,7 @@ QStringList BackTrace::symbols(void* const* ptr, int size)
 #ifdef Q_OS_UNIX
     QScopedPointer<char*, QScopedPointerPodDeleter> strings(::backtrace_symbols(ptr, size));
     for (int i=0;i < size;++i) {
-        names << decodeSymbol(QString::fromLatin1(strings.data()[i]));
+        names << decodeSymbol(QString::fromLatin1(strings.data()[i])).function;
     }
 #endif
     return names;
@@ -113,35 +113,43 @@ QStringList BackTrace::symbols(void* const* ptr, int size)
 */
 }
 
-QString BackTrace::decodeSymbol(const QString& sym)
+BackTrace::Symbol BackTrace::decodeSymbol(const QString &sym)
 {
-    static const QRegularExpression rx(qsl("^(?:[^(]*/)?([^(/]+)\\(([^+]*)(?:[\\+[a-f0-9x]*)?\\) \\[[a-f0-9x]*\\]$"));
-    QRegularExpressionMatch m = rx.match(sym);
+    Symbol ret;
+    //qInfo() << "Decode" << sym;
+    static const QRegularExpression rx1(
+        qsl(R"(^(?:[^(]*/)?([^(/]+)\(([^+]*)(?:[\+[a-f0-9x]*)?\) \[[a-f0-9x]*\]$)"));
+    QRegularExpressionMatch m = rx1.match(sym);
     if (m.hasMatch()) {
-        QString library = m.captured(1);
-        QString function = m.captured(2);
-        // skip the trace from QtCore that are because of the qDebug itself
-        //if (!numberPrinted && library.contains(QLatin1String("Qt5Core"))
-         //   && (function.isEmpty() || function.contains(QLatin1String("Message"), Qt::CaseInsensitive)
-        //        || function.contains(QLatin1String("QDebug")))) {
-        //    continue;
-        //}
-        if (function.startsWith(QLatin1String("_Z"))) {
-            QScopedPointer<char, QScopedPointerPodDeleter> demangled(
-                                abi::__cxa_demangle(function.toUtf8(), 0, 0, 0));
-            if (demangled) {
-                function = QString::fromUtf8(cleanupFuncinfo(demangled.data()));
-            }
-        }
-        if (function.isEmpty()) {
-            return (QLatin1Char('?') + library + QLatin1Char('?'));
-        } else {
-            return function;
-        }
+        ret.module = m.captured(1);
+        ret.function = m.captured(2);
     } else {
-        ///qsl("???");
-        return sym;
+        static const QRegularExpression rx2(qsl(R"(^\d+\s+(\S+)\s+[0-9a-fx]+\s+(\S+))"));
+        m = rx2.match(sym);
+        if (m.hasMatch()) {
+            ret.module = m.captured(1);
+            ret.function = m.captured(2);
+        }
     }
+
+    // skip the trace from QtCore that are because of the qDebug itself
+    //if (!numberPrinted && library.contains(QLatin1String("Qt5Core"))
+    //   && (function.isEmpty() || function.contains(QLatin1String("Message"), Qt::CaseInsensitive)
+    //        || function.contains(QLatin1String("QDebug")))) {
+    //    continue;
+    //}
+    if (ret.function.startsWith(QLatin1String("_Z"))) {
+        QScopedPointer<char, QScopedPointerPodDeleter> demangled(
+            abi::__cxa_demangle(ret.function.toUtf8(), 0, 0, 0));
+        if (demangled) {
+            ret.function = QString::fromUtf8(cleanupFuncinfo(demangled.data()));
+        }
+    }
+    if (ret.function.isEmpty()) {
+        ret.function = (QLatin1Char('?') + ret.module + QLatin1Char('?'));
+    }
+
+    return ret;
 }
 
 QByteArray BackTrace::cleanupFuncinfo(QByteArray info) {

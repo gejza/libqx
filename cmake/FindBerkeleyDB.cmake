@@ -3,48 +3,110 @@
 # - Find BerkeleyDB
 # Find the BerkeleyDB includes and library
 # This module defines
-#  DB_INCLUDE_DIR, where to find db.h, etc.
-#  DB_LIBRARIES, the libraries needed to use BerkeleyDB.
-#  DB_FOUND, If false, do not try to use BerkeleyDB.
+#  BerkeleyDB_INCLUDE_DIR, where to find db.h, etc.
+#  BerkeleyDB_LIBRARIES, the libraries needed to use BerkeleyDB.
+#  BerkeleyDB_FOUND, If false, do not try to use BerkeleyDB.
 # also defined, but not for general use are
-#  DB_LIBRARY, where to find the BerkeleyDB library.
+#  BerkeleyDB_LIBRARY, where to find the BerkeleyDB library.
 
-FIND_PATH(DB_INCLUDE_DIR db.h
-/usr/local/include/db4
-/usr/local/include
-/usr/include/db4
-/usr/include
-)
+if(BerkeleyDB_FIND_COMPONENTS AND NOT BerkeleyDB_FIND_QUIETLY)
+  message(AUTHOR_WARNING
+    "BerkeleyDB does not provide any COMPONENTS.  Calling\n"
+    "  find_package(BerkeleyDB COMPONENTS ...)\n"
+    "will always fail."
+    )
+endif()
 
-SET(DB_NAMES ${DB_NAMES} db)
-FIND_LIBRARY(DB_LIBRARY
-  NAMES ${DB_NAMES}
-  PATHS /usr/lib /usr/local/lib
-  )
+set(BerkeleyDB_DIR "${BerkeleyDB_ROOT}"
+        CACHE
+        PATH
+        "Root directory to look in")
 
-IF (DB_LIBRARY AND DB_INCLUDE_DIR)
-    SET(DB_LIBRARIES ${DB_LIBRARY})
-    SET(DB_FOUND "YES")
-ELSE (DB_LIBRARY AND DB_INCLUDE_DIR)
-  SET(DB_FOUND "NO")
-ENDIF (DB_LIBRARY AND DB_INCLUDE_DIR)
+set(_BerkeleyDB_SEARCHES)
+
+# Search ZLIB_ROOT first if it is set.
+if(BerkeleyDB_DIR)
+  set(_BerkeleyDB_SEARCH_ROOT PATHS ${BerkeleyDB_DIR} NO_DEFAULT_PATH)
+  list(APPEND _BerkeleyDB_SEARCHES _BerkeleyDB_SEARCH_ROOT)
+endif()
+
+#set(_BerkeleyDB_SEARCH_NORMAL
+#    PATHS "/usr")
+#list(APPEND _BerkeleyDB_SEARCHES _BerkeleyDB_SEARCH_NORMAL)
+
+message(CHECK_START "Finding BerkeleyDB")
+
+foreach(search ${_BerkeleyDB_SEARCHES})
+    find_path(BerkeleyDB_INCLUDE_DIR NAMES db.h ${${search}} PATH_SUFFIXES include)
+endforeach()
+
+message(INFO "Include dir ${BerkeleyDB_INCLUDE_DIR}/db.h")
+
+foreach(search ${_BerkeleyDB_SEARCHES})
+    find_library(BerkeleyDB_LIBRARY NAMES db ${${search}} PATH_SUFFIXES lib)
+endforeach()
+
+mark_as_advanced(BerkeleyDB_INCLUDE_DIR)
+
+if(BerkeleyDB_INCLUDE_DIR AND EXISTS "${BerkeleyDB_INCLUDE_DIR}/db.h")
+
+  #file(STRINGS "${BerkeleyDB_INCLUDE_DIR}/db.h" BerkeleyDB_H REGEX "^#define DB_VERSION \"[^\"]*\"$")
+  file(STRINGS "${BerkeleyDB_INCLUDE_DIR}/db.h" BerkeleyDB_H REGEX "^#define DB_VERSION.*$")
+  if(BerkeleyDB_H MATCHES "DB_VERSION_MAJOR.*([0-9]+)")
+    set(BerkeleyDB_VERSION_MAJOR "${CMAKE_MATCH_1}")
+  else()
+    set(BerkeleyDB_VERSION_MAJOR "")
+  endif()
+  if(BerkeleyDB_H MATCHES "DB_VERSION_MINOR.*([0-9]+)")
+    set(BerkeleyDB_VERSION_MINOR "${CMAKE_MATCH_1}")
+  else()
+    set(BerkeleyDB_VERSION_MINOR "")
+  endif()
+  if(BerkeleyDB_H MATCHES "DB_VERSION_PATCH.*([0-9]+)")
+    set(BerkeleyDB_VERSION_PATCH "${CMAKE_MATCH_1}")
+  else()
+    set(BerkeleyDB_VERSION_PATCH "")
+  endif()
+  if(BerkeleyDB_H MATCHES "DB_VERSION_STRING.*\"([^\"]*)\"")
+    set(BerkeleyDB_VERSION_STRING "${CMAKE_MATCH_1}")
+  else()
+    set(BerkeleyDB_VERSION_STRING "")
+  endif()
+  set(BerkeleyDB_MAJOR_VERSION "${BerkeleyDB_VERSION_MAJOR}")
+  set(BerkeleyDB_MINOR_VERSION "${BerkeleyDB_VERSION_MINOR}")
+  set(BerkeleyDB_PATCH_VERSION "${BerkeleyDB_VERSION_PATCH}")
+  set(BerkeleyDB_VERSION "${BerkeleyDB_VERSION_STRING}")
+endif()
+
+include(FindPackageHandleStandardArgs)
 
 
-IF (DB_FOUND)
-   IF (NOT DB_FIND_QUIETLY)
-      MESSAGE(STATUS "Found BerkeleyDB: ${DB_LIBRARIES}")
-   ENDIF (NOT DB_FIND_QUIETLY)
-ELSE (DB_FOUND)
-   IF (DB_FIND_REQUIRED)
-      MESSAGE(FATAL_ERROR "Could not find BerkeleyDB library")
-   ENDIF (DB_FIND_REQUIRED)
-ENDIF (DB_FOUND)
+find_package_handle_standard_args(BerkeleyDB REQUIRED_VARS BerkeleyDB_LIBRARY BerkeleyDB_INCLUDE_DIR
+                            VERSION_VAR BerkeleyDB_VERSION HANDLE_COMPONENTS)
 
-# Deprecated declarations.
-SET (NATIVE_DB_INCLUDE_PATH ${DB_INCLUDE_DIR} )
-#GET_FILENAME_COMPONENT (NATIVE_DB_LIB_PATH ${DB_LIBRARY} PATH)
+if(BerkeleyDB_FOUND)
+    set(BerkeleyDB_INCLUDE_DIRS ${BerkeleyDB_INCLUDE_DIR})
+    if(NOT BerkeleyDB_LIBRARIES)
+      set(BerkeleyDB_LIBRARIES ${BerkeleyDB_LIBRARY})
+    endif()
 
-MARK_AS_ADVANCED(
-  DB_LIBRARY
-  DB_INCLUDE_DIR
-  )
+    if(NOT TARGET BerkeleyDB::db)
+          add_library(BerkeleyDB::db UNKNOWN IMPORTED)
+          set_target_properties(BerkeleyDB::db PROPERTIES
+            INTERFACE_INCLUDE_DIRECTORIES "${BerkeleyDB_INCLUDE_DIRS}")
+           set_property(TARGET BerkeleyDB::db APPEND PROPERTY
+              IMPORTED_LOCATION "${BerkeleyDB_LIBRARY}")
+    endif()
+endif()
+
+
+if (BerkeleyDB_FOUND)
+   message(CHECK_PASS "Found BerkeleyDB: ${BerkeleyDB_INCLUDE_DIRS} ${BerkeleyDB_LIBRARIES}")
+else (BerkeleyDB_FOUND)
+   message(CHACK_FAIL "Could not find BerkeleyDB library")
+endif ()
+
+if(BerkeleyDB_FOUND)
+        mark_as_advanced(BerkeleyDB_DIR)
+endif()
+
