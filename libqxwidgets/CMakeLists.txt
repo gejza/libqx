@@ -1,5 +1,6 @@
 
-qt6_add_library(qxwidgets SHARED)
+qt6_add_library(qxwidgets SHARED
+	qxwidgets.qrc)
 
 #set(IGNORE_FILES)
 #option(ENABLE_DYNAMIC_UI "Enable dynamic ui" OFF)
@@ -11,7 +12,7 @@ qx_add_sources(qxwidgets PRIVATE src/* )
 
 qx_generate_headers(INCLUDE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/include/qx
                     SRC_DIR ${CMAKE_CURRENT_SOURCE_DIR}/src
-                    HEADER_MATCH src/ui/*.h src/dialog/*.h src/model/*.h src/code/*.h)
+					HEADER_MATCH src/ui/*.h src/dialog/*.h src/model/*.h src/code/*.h src/graphics/*.h)
 
 set_source_files_properties(src/objectpropertybrowser.cpp PROPERTIES LANGUAGE NONE)
 

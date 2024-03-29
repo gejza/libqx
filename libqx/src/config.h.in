@@ -4,6 +4,7 @@
 #cmakedefine FOO_ENABLE
 #cmakedefine QX_VERSION "@qx_VERSION@"
 #cmakedefine ENABLE_UNIXWATCHER
+#cmakedefine UNIXWATCHER_ENABLED
 #cmakedefine QX_GIT_HASH "@QX_GIT_HASH@"
 
 #if __has_cpp_attribute(nodiscard) && (!defined(Q_CC_CLANG) || __cplusplus > 201402L) // P0188R1

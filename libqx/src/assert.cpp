@@ -1,6 +1,8 @@
 #include "assert.h"
 
 #include <QString>
+#include <atomic>
+#include <iostream>
 
 namespace qx {
 
@@ -32,6 +34,12 @@ QString Assert::toString(bool full) const
 
 void _assert_v(const Assert& data)
 {
+    static std::atomic_bool inasr = false;
+    if (inasr) {
+        std::cerr << data.toString(true).toStdString() << std::endl;
+        return;
+    }
+    inasr = true;
     if (_assert_handler) {
         data.context.logger().warning() << data;
         _assert_handler(data);
@@ -39,6 +47,7 @@ void _assert_v(const Assert& data)
     else {
         data.context.logger().critical() << data;
     }
+    inasr = false;
     if (!data.canContinue) {
         std::abort();
     }

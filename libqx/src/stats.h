@@ -37,7 +37,7 @@ public:
         _tot += n;
     }
     qint64 count() const { return _cnt; }
-    T avg() const { return _cnt ? (_tot / _cnt) : T::zero(); }
+    T avg() const { return _cnt ? T(_tot / _cnt) : T::zero(); }
     void reset()
     {
         _cnt = 0;

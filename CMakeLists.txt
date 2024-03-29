@@ -13,7 +13,7 @@ list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
 include(QtUtils)
 
 option(ENABLE_PROPERTYBROWSER "Property browser enabled" OFF)
-option(ENABLE_UNIXWATCHER "Enable unix watcher" OFF)
+
 option(QX_BUILD_TESTS "Build QX's unit tests" ON)
 option(QX_BUILD_TOOLS "Build QX's tools" ON)
 option(QX_INSTALL "Install QX's header and library" ON)
@@ -30,11 +30,7 @@ set(QX_PUBLIC_INCLUDE_DIR "include/qx")
 set(QX_SOURCE_DIR ${CMAKE_CURRENT_SOURCE_DIR})
 set(QX_TRANSLATIONS_DIR ${QX_SOURCE_DIR}/translations)
 
-if (ENABLE_UNIXWATCHER)
-    add_compile_definitions(UNIXWATCHER_ENABLED=1)
-else()
-    add_compile_definitions(UNIXWATCHER_ENABLED=0)
-endif()
+
 
 qx_check_git_info(QX WORKING_DIRECTORY ${QX_SOURCE_DIR})
 

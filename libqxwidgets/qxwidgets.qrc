@@ -1,0 +1,8 @@
+<RCC>
+    <qresource prefix="/">
+        <file>image/placeholder-image.jpg</file>
+        <file>image/placeholder-image2.jpg</file>
+        <file>image/placeholder2.svg</file>
+        <file>image/anim.gif</file>
+    </qresource>
+</RCC>

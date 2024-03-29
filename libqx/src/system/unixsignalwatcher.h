@@ -16,6 +16,8 @@ class QSocketNotifier;
 namespace qx {
 namespace system {
 
+class Backtrace;
+
 class LIBQX_EXPORT UnixSignalWatcher : public QObject
 {
 	Q_OBJECT
@@ -38,6 +40,8 @@ private:
 	QList<int> _watchedSignals;
 	Fnc _fnc;
 };
+
+LIBQX_EXPORT void registerDefaultSignalHandler(std::function<void(Backtrace &)> fnc = nullptr);
 
 } // namespace system
 } // namespace qx

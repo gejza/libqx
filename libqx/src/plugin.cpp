@@ -20,7 +20,12 @@ QString Plugin::localizationFile() const
 
 ui::SettingsPanel *Plugin::settingsPanel(QWidget *parent)
 {
-	return nullptr;
+    return nullptr;
+}
+
+QToolBar *Plugin::toolBar(QWidget *parent)
+{
+    return nullptr;
 }
 
 } // namespace higui

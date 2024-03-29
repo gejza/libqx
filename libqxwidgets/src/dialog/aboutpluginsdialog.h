@@ -26,7 +26,7 @@ public:
 
 private:
     ParseFnc _fnc;
-    void populateTreeWidget(const qx::PluginManager::Object* plugin, const QString &text);
+    void populateTreeWidget(const qx::PluginManager::PluginInfo *plugin, const QString &text);
 
     QLabel *label = nullptr;
     QTreeWidget *treeWidget = nullptr;

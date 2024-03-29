@@ -30,9 +30,9 @@ if(BerkeleyDB_DIR)
   list(APPEND _BerkeleyDB_SEARCHES _BerkeleyDB_SEARCH_ROOT)
 endif()
 
-#set(_BerkeleyDB_SEARCH_NORMAL
-#    PATHS "/usr")
-#list(APPEND _BerkeleyDB_SEARCHES _BerkeleyDB_SEARCH_NORMAL)
+set(_BerkeleyDB_SEARCH_NORMAL
+	PATHS "/usr")
+list(APPEND _BerkeleyDB_SEARCHES _BerkeleyDB_SEARCH_NORMAL)
 
 message(CHECK_START "Finding BerkeleyDB")
 
@@ -40,7 +40,7 @@ foreach(search ${_BerkeleyDB_SEARCHES})
     find_path(BerkeleyDB_INCLUDE_DIR NAMES db.h ${${search}} PATH_SUFFIXES include)
 endforeach()
 
-message(INFO "Include dir ${BerkeleyDB_INCLUDE_DIR}/db.h")
+#message(INFO "Include dir ${BerkeleyDB_INCLUDE_DIR}/db.h")
 
 foreach(search ${_BerkeleyDB_SEARCHES})
     find_library(BerkeleyDB_LIBRARY NAMES db ${${search}} PATH_SUFFIXES lib)
@@ -49,15 +49,15 @@ endforeach()
 mark_as_advanced(BerkeleyDB_INCLUDE_DIR)
 
 if(BerkeleyDB_INCLUDE_DIR AND EXISTS "${BerkeleyDB_INCLUDE_DIR}/db.h")
-
+	message(STATUS "Parse ${BerkeleyDB_INCLUDE_DIR}/db.h")
   #file(STRINGS "${BerkeleyDB_INCLUDE_DIR}/db.h" BerkeleyDB_H REGEX "^#define DB_VERSION \"[^\"]*\"$")
-  file(STRINGS "${BerkeleyDB_INCLUDE_DIR}/db.h" BerkeleyDB_H REGEX "^#define DB_VERSION.*$")
+  file(STRINGS "${BerkeleyDB_INCLUDE_DIR}/db.h" BerkeleyDB_H REGEX ".*DB_VERSION.*")
   if(BerkeleyDB_H MATCHES "DB_VERSION_MAJOR.*([0-9]+)")
     set(BerkeleyDB_VERSION_MAJOR "${CMAKE_MATCH_1}")
   else()
     set(BerkeleyDB_VERSION_MAJOR "")
   endif()
-  if(BerkeleyDB_H MATCHES "DB_VERSION_MINOR.*([0-9]+)")
+  if(BerkeleyDB_H MATCHES "DB_VERSION_MINOR[ \t]+([0-9]+)")
     set(BerkeleyDB_VERSION_MINOR "${CMAKE_MATCH_1}")
   else()
     set(BerkeleyDB_VERSION_MINOR "")

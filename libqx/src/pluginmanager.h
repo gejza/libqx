@@ -15,17 +15,37 @@ namespace qx {
 class LIBQX_EXPORT PluginManager : public QObject
 {
     Q_OBJECT
-
     using Super = QObject;
 
 public:
-    struct Object
+    enum class Type {
+        BuildIn,
+        PluginStatic,
+        Plugin,
+    };
+    class PluginInfo
     {
-        enum class Type {
-            BuildIn,
-            PluginStatic,
-            Plugin,
-        } type;
+    public:
+        PluginInfo(Type t, QObject *parent)
+            : type(t)
+            , loader(parent)
+        {}
+        Type type;
+        QPluginLoader loader;
+        QString fileName;
+        bool enableLoad = true;
+        bool initialized = false;
+        QObject *obj();
+        QObject *obj() const;
+        QString name() const;
+        QJsonObject metaData() const { return loader.metaData(); }
+
+    protected:
+        QObject *object = nullptr;
+    };
+    /*struct Object
+    {
+        Type type;
         Object(Type t, QObject *o = nullptr)
             : type(t)
             , object(o)
@@ -34,7 +54,7 @@ public:
         QObject *object = nullptr;
         QString fileName;
         QPluginLoader *loader = nullptr;
-    };
+    };*/
 
     /**
 	 * Returns the plugin manager instance.
@@ -45,6 +65,8 @@ public:
 	 * Scans the plugin directory for plugins and attempts to load them.
 	 */
     void loadPlugins(const QString &dir);
+
+    QList<PluginInfo *> getByKey(const QString &tag);
 
     /**
 	 * Returns the list of plugins found by the plugin manager.
@@ -69,8 +91,8 @@ public:
     static QList<T *> objects()
     {
         QList<T *> ret;
-        for (auto it = instance()->m_objects.rbegin(); it != instance()->m_objects.rend(); ++it) {
-            if (T *o = qobject_cast<T *>(it->object)) {
+        for (auto it = instance()->m_plugins.rbegin(); it != instance()->m_plugins.rend(); ++it) {
+            if (T *o = qobject_cast<T *>((*it)->obj())) {
                 ret.append(o);
             }
         }
@@ -83,8 +105,8 @@ public:
     template<typename T>
     static void each(std::function<void(T *)> function)
     {
-        for (auto it = instance()->m_objects.rbegin(); it != instance()->m_objects.rend(); ++it) {
-            if (T *o = qobject_cast<T *>(it->object)) {
+        for (auto it = instance()->m_plugins.rbegin(); it != instance()->m_plugins.rend(); ++it) {
+            if (T *o = qobject_cast<T *>((*it)->obj())) {
                 function(o);
             }
         }
@@ -97,8 +119,8 @@ public:
     template<typename T>
     static T *find(std::function<bool(T *)> function)
     {
-        for (auto it = instance()->m_objects.rbegin(); it != instance()->m_objects.rend(); ++it) {
-            if (T *o = qobject_cast<T *>(it->object)) {
+        for (auto it = instance()->m_plugins.rbegin(); it != instance()->m_plugins.rend(); ++it) {
+            if (T *o = qobject_cast<T *>((*it)->obj())) {
                 if (function(o)) {
                     return o;
                 }
@@ -107,8 +129,8 @@ public:
         return nullptr;
     }
 
-    static auto begin() { return instance()->m_objects.constBegin(); }
-    static auto end() { return instance()->m_objects.constEnd(); }
+    static auto begin() { return instance()->m_plugins.constBegin(); }
+    static auto end() { return instance()->m_plugins.constEnd(); }
 
     QJsonArray pluginsMetadata() const;
 
@@ -121,9 +143,12 @@ private:
     PluginManager(QObject *parent = nullptr);
     ~PluginManager();
 
-    QList<Object> m_objects;
+    //QList<Object> m_objects;
+    QList<PluginInfo *> m_plugins;
 };
 
 } // namespace qx
+
+LIBQX_EXPORT QDebug operator<<(QDebug dbg, const qx::PluginManager::PluginInfo &pi);
 
 #endif // QX_PLUGINMANAGER_H

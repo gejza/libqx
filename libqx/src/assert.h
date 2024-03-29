@@ -118,8 +118,17 @@ protected:                                                                      
 #define QX_ASSERT2(cond, ...) ((cond) ? true : (qx::_assert<true>(#cond, QX_MSG_SRCINFO() __VA_OPT__(, )  __VA_ARGS__), false))
 #define QX_ASSERT_C(cond, ...) ((cond) ? static_cast<void>(0) : qx::_assert<false>(#cond, QX_MSG_CONTEXT() __VA_OPT__(, )  __VA_ARGS__))
 #define QX_ASSERT2_C(cond, ...) ((cond) ? static_cast<void>(0) : qx::_assert<false>(#cond, QX_MSG_SRCINFO() __VA_OPT__(, )  __VA_ARGS__))
+#define QX_ASSERT_R(cond, ret, ...) \
+  do { \
+      if (!(cond)) { \
+          qx::_assert<false>(#cond, QX_MSG_CONTEXT() __VA_OPT__(, ) __VA_ARGS__); \
+          ret; \
+      } \
+  } while (0)
 #define QX_WARNING(...) (qx::_assert<true>("warning", QX_MSG_CONTEXT(), __VA_ARGS__))
 #define QX_UNREACHABLE() (qx::_assert<false>("unreachable", QX_MSG_SRCINFO()))
+#define QX_NOT_IMPLEMENTED(...) \
+  (qx::_assert<false>("not implemented", QX_MSG_SRCINFO() __VA_OPT__(, ) __VA_ARGS__))
 
 #define QX_ERROR(...) (qx::_assert<true>("error", QX_MSG_CONTEXT(), __VA_ARGS__))
 

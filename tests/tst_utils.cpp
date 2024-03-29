@@ -1,8 +1,8 @@
 #include <QtTest>
 
-#include <qx/utils.h>
 #include <qx/stats.h>
-#include <qx/system/backtrace.h>
+#include <qx/system/stacktrace.h>
+#include <qx/utils.h>
 
 class QxTestUtils : public QObject
 {
@@ -76,22 +76,27 @@ void QxTestUtils::test_durationStats()
 void QxTestUtils::test_backtrace()
 {
     const auto bt = qx::system::BackTrace::pick();
-    for (int i=0;i < bt.size();++i) {
-        qInfo() << bt.addrAt(i);
+    for (const auto &s : bt) {
+        qInfo() << s;
     }
+    /*for (int i=0;i < bt.size();++i) {
+        qInfo() << bt.addrAt(i);
+    }*/
 }
 
 void QxTestUtils::test_decodesymbol()
 {
     QCOMPARE(qx::system::BackTrace::decodeSymbol(
-                 "/lib/libc.so.6(__libc_start_main+0xf3) [0x4a937413]")
-                 .function,
+                 QLatin1StringView("/lib/libc.so.6(__libc_start_main+0xf3) [0x4a937413]"),
+                 qx::system::BackTrace::Demangle)
+                 .function(),
              "__libc_start_main");
     QCOMPARE(qx::system::BackTrace::decodeSymbol(
-                 "0   qxtest_utils                        0x00000001028e8b0c "
-                 "_ZN11QxTestUtils14test_backtraceEv + 28")
-                 .function,
-             "QxTestUtils::test_backtrace");
+                 QLatin1StringView("0   qxtest_utils                        0x00000001028e8b0c "
+                                   "_ZN11QxTestUtils14test_backtraceEv + 28"),
+                 qx::system::BackTrace::Demangle)
+                 .function(),
+             "QxTestUtils::test_backtrace()");
 }
 
 QTEST_APPLESS_MAIN(QxTestUtils)

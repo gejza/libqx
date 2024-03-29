@@ -1,10 +1,12 @@
 #include "assertmessagedialog.h"
+#include "qgridlayout.h"
+#include "qheaderview.h"
 #include "ui_assertmessagedialog.h"
 
 #include "../ui/collapsiblewidget.h"
 
 #include <qx/assert.h>
-#include <qx/system/backtrace.h>
+#include <qx/system/stacktrace.h>
 
 #include <QDialogButtonBox>
 #include <QFormLayout>
@@ -12,6 +14,8 @@
 #include <QLabel>
 #include <QPushButton>
 #include <QStyle>
+
+#include <ranges>
 
 namespace qx {
 namespace dialog {
@@ -92,12 +96,20 @@ void AssertMessageDialog::setContext(const MessageContext& ctx)
 
 void AssertMessageDialog::setBackTrace(const system::BackTrace& bt)
 {
-    auto* layout = new QVBoxLayout;
-    for (int i=0;i < bt.size();++i) {
-        layout->addWidget(new QLabel(bt.addrAt(i), ui->backtrace));
+    auto *layout = new QGridLayout;
+    // )
+    //auto even = [](int i) { return 0 == i % 2; };
+    //auto square = [](int i) { return i * i; };
+    int row = 0;
+    for (const auto &s : bt.tofunc(qsl("qx::_assert"))) {
+        layout->addWidget(new QLabel(s.module(), ui->backtrace), row, 0);
+        layout->addWidget(new QLabel(s.function(), ui->backtrace), row, 1);
+        layout->addWidget(new QLabel(s.source(), ui->backtrace), row, 2);
+        row++;
     }
     ui->backtrace->setContentLayout(*layout);
     //layout->activate();
+    ui->layou->activate();
     //ui->backtrace->setMinimumWidth(layout->totalMinimumSize().width());
     //updateSize();
 }

@@ -4,6 +4,7 @@
 #include "libqx_global.h"
 
 #include <QObject>
+class QToolBar;
 
 namespace qx {
 namespace ui { class SettingsPanel; }
@@ -18,6 +19,7 @@ public:
 	virtual QString localizationFile() const;
 
 	virtual ui::SettingsPanel* settingsPanel(QWidget* parent);
+    virtual QToolBar *toolBar(QWidget *parent);
 };
 
 } // namespace qx

@@ -1,6 +1,7 @@
 #include "aboutpluginsdialog.h"
 
 #include <qx/pluginmanager.h>
+#include <qx/string/format.h>
 
 #include <QDir>
 #include <QGridLayout>
@@ -52,26 +53,19 @@ AboutPluginsDialog::AboutPluginsDialog(ParseFnc&& fnc, QWidget *parent) :
 
     label->setText(tr("Plug & Paint found the following plugins:"));
 
-    for (auto it=qx::PluginManager::begin();it != qx::PluginManager::end();++it) {
+    for (const auto *pi : *qx::PluginManager::instance()) {
         QString fn;
-        if (it->type == qx::PluginManager::Object::Type::Plugin) {
-            fn = it->fileName;
-        }
-        else {
-            if (!it->object->objectName().isEmpty()) {
-                fn = it->object->objectName();
-            }
-            else {
-                fn = it->object->metaObject()->className();
-            }
-            if (it->type == qx::PluginManager::Object::Type::BuildIn) {
+        if (pi->type == qx::PluginManager::Type::Plugin) {
+            fn = pi->fileName;
+        } else {
+            fn = qx::string::objectName(pi->obj());
+            if (pi->type == qx::PluginManager::Type::BuildIn) {
                 fn += tr(" (BuildIn)");
-            }
-            else {
+            } else {
                 fn += tr(" (Static Plugin)");
             }
         }
-        populateTreeWidget(&*it, fn);
+        populateTreeWidget(pi, fn);
     }
 }
 
@@ -111,7 +105,8 @@ QTreeWidgetItem* fromJsonObj(const QString& name, const QJsonObject& obj) {
     return t;
 }
 
-void AboutPluginsDialog::populateTreeWidget(const qx::PluginManager::Object *plugin, const QString &text)
+void AboutPluginsDialog::populateTreeWidget(const PluginManager::PluginInfo *plugin,
+                                            const QString &text)
 {
     auto pluginItem = new QTreeWidgetItem(treeWidget);
     pluginItem->setText(0, text);
@@ -122,12 +117,10 @@ void AboutPluginsDialog::populateTreeWidget(const qx::PluginManager::Object *plu
     pluginItem->setFont(0, boldFont);
 
     if (_fnc) {
-        _fnc(plugin->object, pluginItem);
+        _fnc(plugin->obj(), pluginItem);
     }
-    if (plugin->loader) {
-        auto* tr = fromJson("Meta", plugin->loader->metaData());
-        pluginItem->addChild(tr);
-    }
+    auto *tr = fromJson("Meta", plugin->metaData());
+    pluginItem->addChild(tr);
     /*if (plugin) {
         auto di = qobject_cast<higui::driver::DriverInterface*>(plugin);
         if (di) {

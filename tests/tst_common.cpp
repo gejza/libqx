@@ -1,9 +1,9 @@
 #include <QtTest>
 
 #include <qx.h>
-#include <qx/utils.h>
 #include <qx/config.h>
-#include <qx/system/backtrace.h>
+#include <qx/system/stacktrace.h>
+#include <qx/utils.h>
 
 QX_CATEGORY("test.qx.cat1")
 
