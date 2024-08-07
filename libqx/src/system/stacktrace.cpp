@@ -15,9 +15,9 @@
 
 //#endif
 #define UNW_LOCAL_ONLY
-#include <backtrace.h>
-#include <libunwind.h>
-#include <link.h>
+//#include <backtrace.h>
+//#include <libunwind.h>
+//#include <link.h>
 
 namespace qx {
 namespace system {
@@ -289,6 +289,7 @@ QString BackTrace::demangle(QStringView sym, bool clean)
 
 void BackTrace::dumpToFile(const char *filename)
 {
+#if 0
     const int fd = ::open(filename,
                           O_CREAT | O_WRONLY | O_TRUNC,
 #if defined(S_IWUSR) && defined(S_IRUSR) // Workarounds for some Android OSes
@@ -339,6 +340,7 @@ void BackTrace::dumpToFile(const char *filename)
     } while (unw_step(&cursor) > 0);
 
     ::close(fd);
+#endif
 }
 
 QByteArray BackTrace::cleanupFuncinfo(QByteArray info)

@@ -69,7 +69,7 @@ function(qx_generate_headers)
             cmake_path(RELATIVE_PATH src_header BASE_DIRECTORY ${target_header_dir} OUTPUT_VARIABLE PATH_TO_SRC)
             message("Generate header: ${target_header} ${PATH_TO_SRC}")
             configure_file(${CMAKE_CURRENT_FUNCTION_LIST_DIR}/header.h.in ${target_header} @ONLY)
-            set_source_files_properties(${target_header} PROPERTIES GENERATED)
+            #set_source_files_properties(${target_header} PROPERTIES GENERATED)
         endif()
     endforeach()
 

@@ -23,7 +23,7 @@ qx_generate_headers(INCLUDE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/include/qx SRC_DIR $
         HEADER_MATCH src/string/*.h src/system/*.h src/console/*.h src/vm/*.h src/tree/*.h src/db/*.h src/utils/*.h)
 
 target_compile_definitions(qx PRIVATE LIBQX_LIBRARY=1)
-target_link_libraries(qx PUBLIC Qt6::Core Qt6::Widgets Qt6::Network Qt6::Qml Qt6::UiTools backtrace unwind)
+target_link_libraries(qx PUBLIC Qt6::Core Qt6::Widgets Qt6::Network Qt6::Qml Qt6::UiTools) # backtrace unwind)
 #target_include_directories(qx INTERFACE ${CMAKE_CURRENT_SOURCE_DIR}/include PUBLIC ${CMAKE_BINARY_DIR}/includes)
 target_include_directories(qx
   INTERFACE

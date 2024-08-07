@@ -13,5 +13,5 @@ add_library(qxdb
 )
 
 target_compile_definitions(qxdb PRIVATE LIBQXDB_LIBRARY=1)
-target_link_libraries(qxdb PUBLIC qx Qt6::Core BerkeleyDB::db)
+target_link_libraries(qxdb PUBLIC qx Qt6::Core db)#BerkeleyDB::db)
 target_include_directories(qxdb INTERFACE ${CMAKE_CURRENT_SOURCE_DIR}/include)
