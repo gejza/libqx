@@ -1,5 +1,4 @@
 #include "unixsignalwatcher.h"
-#include "src/system/stacktrace.h"
 #include "stacktrace.h"
 #include <cstdio>
 #include <iostream>
