@@ -16,8 +16,10 @@ void TreeModel::setRoot(ITreeModelItem *root)
         delete _root;
     }
     _root = root;
-    _root->model = this;
-    _root->preload();
+    if (_root) {
+        _root->model = this;
+        _root->preload();
+    }
     endResetModel();
 }
 
