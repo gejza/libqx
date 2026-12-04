@@ -286,7 +286,7 @@ void DbEnv::search(int db, const QByteArray &key, DbEnv::KeyDataEnumFunc ef)
 	key2.append(key);
 	// Iterate over the database, retrieving each record in turn.
 	uint f = DB_SET_RANGE;
-	while ((ret = cursorp->get(cursorp, &key2, &data, f)) == 0) {
+	while ((ret = get_from_cursor(cursorp, &key2, &data, f)) == 0) {
 		if (!key2.startsWith(key)) {
 			ret = DB_NOTFOUND;
 			break;
@@ -315,7 +315,8 @@ int DbEnv::allkeys(int db, DbEnv::KeyEnumFunc ef)
 	QByteArray last;
 	// Iterate over the database, retrieving each record in turn.
 	int cnt = 0;
-	while ((ret = cursorp->get(cursorp, &key, &data, DB_NEXT)) == 0) {
+	// zaznam vetsi nez buffer by jinak vypis ukoncil a zbytek by "zmizel"
+	while ((ret = get_from_cursor(cursorp, &key, &data, DB_NEXT)) == 0) {
 		cnt++;
 		// Do interesting things with the Dbts here.
 		QByteArray k = key.toByteArray();
@@ -345,7 +346,8 @@ void DbEnv::dump(int db, QDataStream &out)
     BBT<2048> data;
     // Iterate over the database, retrieving each record in turn.
     int cnt = 0;
-    while ((ret = cursorp->get(cursorp, &key, &data, DB_NEXT)) == 0) {
+    // zaznam vetsi nez buffer by jinak vypis ukoncil a zbytek by "zmizel"
+	while ((ret = get_from_cursor(cursorp, &key, &data, DB_NEXT)) == 0) {
         cnt++;
         // Do interesting things with the Dbts here.
         out << key.toByteArray();
