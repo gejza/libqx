@@ -89,7 +89,7 @@ void PluginManager::loadPlugins(const QString& pluginsdir)
     // Load dynamic plugins
     const auto entryList = dir.entryList(QDir::Files);
     for (const QString &fileName : entryList) {
-        std::unique_ptr<PluginInfo> pi(new PluginInfo(Type::Plugin, this));
+        std::unique_ptr<PluginInfo> pi(new PluginInfo(Type::Plugin, nullptr));
         pi->fileName = fileName;
         pi->loader.setFileName(dir.absoluteFilePath(fileName));
         if (pi->metaData().isEmpty()) {
